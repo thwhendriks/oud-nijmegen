@@ -1,0 +1,1423 @@
+'use strict'
+const $ = (id) => document.getElementById(id),
+  view = $('view'),
+  sheet = $('sheet'),
+  mode = $('mode')
+const entries = Object.values(C),
+  keys = Object.keys(C),
+  papers = Object.keys(D),
+  codes = Object.keys(S)
+const esc = (x) =>
+  String(x ?? '').replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+  )
+const norm = (s) =>
+  String(s)
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[-.,_/:·]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+const match = (s, q) => q.split(' ').every((t) => s.includes(t) || s.replaceAll(' ', '').includes(t))
+const uniq = (a) => [...new Set(a)],
+  has = (o, k) => Object.hasOwn(o, k)
+const gradesByMode = {
+  recon: { g: 'Sterk in Nijmegen', b: 'Met voorbeelden', y: 'Deels bekend', r: 'Onvoldoende houvast' },
+  local: { g: 'Veel bekend', y: 'Deels bekend', r: 'Weinig bekend' },
+  photo: {
+    g: 'Binnenfoto',
+    b: 'Deel of route',
+    y: 'Context of vergelijking',
+    x: 'Alleen buiten het spoor',
+    r: 'Geen foto',
+  },
+  extra: { b: names.v, y: names.d, r: names.q, n: 'Buiten deze 24' },
+}
+let chosen = 'B1-04',
+  grades = gradesByMode.recon,
+  shown = new Set(),
+  mapped = false,
+  tint = '',
+  current = '',
+  section = '',
+  sourcePage = 0
+const dirs = [
+  'all',
+  'ground',
+  'west',
+  'east',
+  'upper',
+  'towers',
+  'customs',
+  'goods',
+  'flat',
+  'engine',
+  'rail',
+]
+const isFront = (k) => !!C[k]?.outside,
+  grade = (k) => C[k].grades[mode.value] || 'n'
+const frontView = (k) => (C[k].phase === 'Eerder' ? 'oud' : 'plein')
+const { render, zones } = teken()
+const keyLink = (k, title) => '<a href="#' + k + '">' + esc(title || k + ' · ' + C[k].title) + '</a>'
+const ext = (u, t) =>
+  u ? '<a target="_blank" rel="noopener" href="' + esc(u) + '">' + esc(t) + ' ↗</a>' : ''
+const docurl = (u, fragment = '') =>
+  '#lees/' + encodeURIComponent(u) + (fragment ? '/' + encodeURIComponent(fragment) : '')
+const docLink = (u, t) => '<a href="' + esc(docurl(u)) + '">' + esc(t || D[u].title) + '</a>'
+const urlBase = new URL('.', location.href)
+function urlTo(raw, base) {
+  if (publicSite && raw.startsWith('#')) return [raw, false]
+  if (publicSite && !/^https?:\/\//i.test(raw)) return ['', false]
+  return [raw, true]
+}
+function link(raw, t, base) {
+  const [url, out] = urlTo(raw, base)
+  if (!url) return esc(t)
+  return out ? ext(url, t) : '<a href="' + esc(url) + '">' + esc(t) + '</a>'
+}
+function inline(s, base) {
+  let out = '',
+    i = 0
+  for (const m of s.matchAll(
+    /\[([^\]\n]+)\]\((?:<([^>\n]+)>|([^)\n]+))\)|\*\*([^*\n]+)\*\*|\x60([^\x60\n]+)\x60/g,
+  )) {
+    out += esc(s.slice(i, m.index))
+    out += m[1]
+      ? link(m[2] || m[3], m[1], base)
+      : m[4]
+        ? '<b>' + esc(m[4]) + '</b>'
+        : '<code>' + esc(m[5]) + '</code>'
+    i = m.index + m[0].length
+  }
+  return out + esc(s.slice(i))
+}
+function prose(txt, base) {
+  let out = '',
+    ul = false,
+    tab = false,
+    quote = false
+  const stop = () => {
+    if (ul) out += '</ul>'
+    if (tab) out += '</table></div>'
+    tab = ul = false
+  }
+  for (let s of txt.split('\n')) {
+    if (s.startsWith('\x60\x60\x60')) {
+      stop()
+      out += quote ? '</code></pre>' : '<pre><code>'
+      quote = !quote
+      continue
+    }
+    if (quote) {
+      out += esc(s) + '\n'
+      continue
+    }
+    s = s.trim()
+    if (s.startsWith('|') && s.endsWith('|')) {
+      if (ul) stop()
+      if (/^[| :\-]+$/.test(s)) continue
+      const tag = tab ? 'td' : 'th'
+      if (!tab) out += '<div class="scroll"><table>'
+      tab = true
+      out +=
+        '<tr>' +
+        s
+          .slice(1, -1)
+          .split('|')
+          .map((v) => '<' + tag + '>' + inline(v.trim(), base) + '</' + tag + '>')
+          .join('') +
+        '</tr>'
+    } else if (/^[-*] /.test(s)) {
+      if (tab) stop()
+      if (!ul) out += '<ul>'
+      ul = true
+      out += '<li>' + inline(s.slice(2), base) + '</li>'
+    } else {
+      stop()
+      if (!s) continue
+      const head = s.match(/^(#{1,5}) (.*)/)
+      if (head) {
+        let h = head[1].length <= 2 ? 'h2' : 'h3'
+        out +=
+          '<' +
+          h +
+          ' id="' +
+          esc(norm(head[2]).replaceAll(' ', '-')) +
+          '">' +
+          inline(head[2], base) +
+          '</' +
+          h +
+          '>'
+      } else if (s === '---') out += '<hr>'
+      else out += '<p>' + inline(s, base) + '</p>'
+    }
+  }
+  stop()
+  return '<div class="prose">' + out + '</div>'
+}
+function opt(el, arr, prompt) {
+  el.replaceChildren(new Option(prompt, ''), ...arr.map((x) => new Option(x, x)))
+}
+const srcText = Object.fromEntries(
+  codes.map((k) => [
+    k,
+    norm(
+      [
+        ...['title', 'subject', 'code', 'archive', 'info', 'kind', 'origin', 'date', 'url', 'more'].map(
+          (f) => S[k][f],
+        ),
+        ...S[k].cards,
+      ].join(' '),
+    ),
+  ]),
+)
+const titleText = (d) =>
+  norm(
+    [
+      d.id,
+      d.title,
+      d.group,
+      d.terms,
+      d.outside
+        ? 'bijgebouw ' +
+          (d.id === 'NOORD' ? 'paviljoen fietsenstalling rijwielstalling noordeiland' : '')
+        : '',
+      ...d.uses.map((u) => S[u.ref].code),
+    ].join(' '),
+  )
+const smallText = Object.fromEntries(entries.map((d) => [d.id, titleText(d)]))
+const allText = Object.fromEntries(
+  entries.map((d) => [
+    d.id,
+    smallText[d.id] +
+      ' ' +
+      norm(
+        [
+          d.summary.join(' '),
+          d.sections.flat(2).join(' '),
+          ...d.uses.map((u) => u.text + ' ' + srcText[u.ref]),
+        ].join(' '),
+      ),
+  ]),
+)
+const docText = Object.fromEntries(
+  papers.map((k) => [k, norm([k, D[k].title, D[k].group, D[k].body || ''].join(' '))]),
+)
+const starts = keys.filter((k) => isFront(k) && C[k].part !== 'Eerder')
+const order = [
+  ...starts,
+  ...keys.filter((k) => !isFront(k)),
+  ...keys.filter((k) => isFront(k) && !starts.includes(k)),
+]
+const groupNames = uniq(order.map((k) => C[k].group))
+for (const g of groupNames) $('groups').append(new Option(g, g))
+const groupsOpen = new Set(['Stationsplein', 'Hal en gaanderijen'])
+let filtered = []
+function byTerm(q, fields) {
+  q = norm(q)
+  const exact = keys.filter((k) => norm(k) === q)
+  if (!exact.length && exactSrc(q)) return S[exactSrc(q)].cards
+  if (exact.length) return exact
+  const score = (k) =>
+    norm(C[k].title) === q ? 0 : norm(C[k].title).includes(q) ? 1 : match(smallText[k], q) ? 2 : 3
+  const res = order.filter((k) => match(fields[k], q))
+  return q ? res.sort((a, b) => score(a) - score(b)) : res
+}
+function sidebar(scroll = false) {
+  const q = $('narrow').value,
+    scope = $('scope').value
+  filtered = byTerm(q, allText).filter((k) => {
+    const d = C[k]
+    return (
+      (!scope || [d.group, d.part].includes(scope)) &&
+      (!mapped || shown.has(k)) &&
+      (!tint || (has(facts, k) && grade(k) === tint))
+    )
+  })
+  $('count').textContent = filtered.length + ' / ' + keys.length
+  $('mobile').replaceChildren(
+    new Option('Kies een onderdeel…', ''),
+    ...filtered.map((k) => new Option(k + ' · ' + C[k].title, k)),
+  )
+  $('mobile').value = filtered.includes(chosen) ? chosen : ''
+  let list = ''
+  for (const g of uniq(filtered.map((k) => C[k].group))) {
+    const ks = filtered.filter((k) => C[k].group === g)
+    const opened = q || scope || mapped || tint || groupsOpen.has(g) || ks.includes(chosen)
+    list +=
+      '<details data-group="' +
+      esc(g) +
+      '" ' +
+      (opened ? 'open' : '') +
+      '><summary>' +
+      esc(g) +
+      '<small>' +
+      ks.length +
+      '</small></summary>' +
+      ks
+        .map(
+          (k) =>
+            '<a href="#' +
+            k +
+            '" ' +
+            (chosen === k ? 'aria-current="page"' : '') +
+            '><span class="num">' +
+            k +
+            '</span><span>' +
+            esc(C[k].title) +
+            '</span></a>',
+        )
+        .join('') +
+      '</details>'
+  }
+  $('items').innerHTML =
+    list || '<p class="hint">Geen resultaat. Probeer een andere zoekterm of herstel de filters.</p>'
+  $('reset').hidden = !(q || scope || mapped || tint)
+  $('mobile').disabled = !filtered.length
+  if (!filtered.length) $('mobile').options[0].text = 'Geen onderdelen gevonden'
+  if (innerWidth <= 840 && (q || scope)) openFilters(true)
+  $('onmap').textContent = mapped ? 'Alle onderdelen' : 'Toon kaartselectie in lijst'
+  const cur = $('items').querySelector('[aria-current]')
+  if (scroll && cur) {
+    const box = $('items').getBoundingClientRect(),
+      r = cur.getBoundingClientRect()
+    if (r.top < box.top || r.bottom > box.bottom) $('items').scrollTop += r.top - box.top - 55
+  }
+}
+$('items').addEventListener(
+  'toggle',
+  (e) => {
+    if (
+      !e.isTrusted ||
+      e.target.tagName !== 'DETAILS' ||
+      $('scope').value ||
+      $('narrow').value ||
+      tint ||
+      mapped
+    )
+      return
+    const g = e.target.dataset.group
+    if (e.target.open) groupsOpen.add(g)
+    else groupsOpen.delete(g)
+  },
+  true,
+)
+function openFilters(open) {
+  $('filters').setAttribute('aria-expanded', open)
+  $('filtervelden').classList.toggle('open', open)
+}
+$('filters').onclick = () => openFilters($('filters').getAttribute('aria-expanded') !== 'true')
+function resetSide() {
+  mapped = false
+  tint = ''
+  $('scope').value = $('narrow').value = ''
+  sidebar(true)
+  legend()
+}
+$('reset').onclick = resetSide
+$('scope').onchange = $('narrow').oninput = () => {
+  mapped = false
+  tint = ''
+  sidebar()
+  legend()
+}
+$('narrow').onkeydown = (e) => {
+  if (e.key === 'Enter' && filtered.length) selectCard(filtered[0])
+}
+$('mobile').onchange = (e) => {
+  if (e.target.value) selectCard(e.target.value)
+}
+$('onmap').onclick = () => {
+  const v = !mapped
+  resetSide()
+  mapped = v
+  sidebar()
+  if (innerWidth <= 840) $('mobile').focus()
+}
+function plaza(compact = false) {
+  const historic = view.value === 'oud'
+  const items = historic ? vroeger : compact ? plekken.slice(0, 5) : plekken
+  let result = compact
+    ? '<svg viewBox="0 195 1160 202" aria-label="Stationsplein">'
+    : '<svg viewBox="0 0 1160 418" aria-label="Bijgebouwen op het Stationsplein">'
+  result +=
+    '<path fill="#dbe4d2" d="M153 207h95l109 71v101H153z M672 205h171v72l-137 91-34-43z"/><path fill="#e9e3d4" d="M402 221h188v125h-59l-129-78z"/>'
+  result +=
+    '<path d="M12 382H347Q390 382 443 392 M1156 360Q1080 360 935 338T760 395" stroke="#cbc4af" stroke-width="1.7" fill="none" stroke-dasharray="6 6"/>'
+  if (!compact)
+    result +=
+      '<a href="#B1-04"><path fill="#e0ded0" stroke="#9e9d8b" d="M278 17h549v126h-58v-11H636v28H484v-28H336v11h-58z"/><text x="552" y="77" text-anchor="middle" letter-spacing="2">HOOFDGEBOUW</text><text x="552" y="107" text-anchor="middle">Naar de hal →</text></a><text x="540" y="197" text-anchor="middle" letter-spacing="2">STATIONSPLEIN</text><text x="1092" y="113">N →</text>'
+  for (const [k, t, x, y, l, m, w, v] of items) {
+    shown.add(k)
+    result +=
+      '<a href="#' +
+      k +
+      '" class="' +
+      (chosen === k ? 'open' : '') +
+      '" aria-label="' +
+      esc(C[k].title) +
+      '"><title>' +
+      esc(C[k].title) +
+      '</title><path d="' +
+      v +
+      '" class="shape" ' +
+      (C[k].phase === 'Onderzoeksgebied' || k === 'STOOM' ? 'opacity=".5"' : '') +
+      '/><path class="lead" d="M' +
+      x +
+      ' ' +
+      y +
+      ' L' +
+      l +
+      ' ' +
+      m +
+      '"/><rect x="' +
+      (l - w / 2) +
+      '" y="' +
+      (m - 17) +
+      '" width="' +
+      w +
+      '" height="34" rx="5"/><text text-anchor="middle" x="' +
+      l +
+      '" y="' +
+      (m + 5) +
+      '">' +
+      t +
+      '</text></a>'
+  }
+  $('fore').innerHTML = result + '</svg>'
+}
+function legend() {
+  const front = ['plein', 'oud'].includes(view.value)
+  $('mode').hidden = front
+  $('legend').innerHTML = front
+    ? ''
+    : Object.entries(grades)
+        .map(
+          ([v, t]) =>
+            '<button data-tint="' +
+            v +
+            '" aria-pressed="' +
+            (v === tint) +
+            '"><i class="dot ' +
+            v +
+            '"></i>' +
+            t +
+            ' · ' +
+            Object.keys(facts).filter((k) => grade(k) === v).length +
+            '</button>',
+        )
+        .join('') + (view.value === 'all' ? '<span><i class="dot o"></i> Plein</span>' : '')
+}
+$('legend').onclick = (e) => {
+  const b = e.target.closest('button')
+  if (!b) return
+  const v = b.dataset.tint === tint ? '' : b.dataset.tint
+  resetSide()
+  tint = v
+  legend()
+  sidebar()
+  $('legend')
+    .querySelector('[data-tint="' + b.dataset.tint + '"]')
+    ?.focus({ preventScroll: true })
+}
+const viewsFor = (k) =>
+  k.startsWith('D1')
+    ? ['customs']
+    : k.startsWith('D2')
+      ? ['goods']
+      : k.startsWith('D3')
+        ? ['engine']
+        : k.startsWith('C')
+          ? ['rail']
+          : k.startsWith('M')
+            ? ['flat']
+            : /^[ZN]-/.test(k)
+              ? ['upper', 'towers']
+              : /^A/.test(k)
+                ? ['towers']
+                : ['ground', 'west', 'east']
+let scale = 1
+function scaleMap(next) {
+  const panel = $('mapscroll')
+  const center = (panel.scrollLeft + panel.clientWidth / 2) / panel.scrollWidth
+  scale = Math.max(1, Math.min(4, next))
+  layout()
+  panel.scrollLeft = center * panel.scrollWidth - panel.clientWidth / 2
+}
+$('smaller').onclick = () => scaleMap(scale / 1.5)
+$('bigger').onclick = () => scaleMap(scale * 1.5)
+$('fit').onclick = () => scaleMap(1)
+function layout(seek = false) {
+  if ($('mapbody').hidden || $('atlas').hidden) return
+  const width = $('mapscroll').clientWidth
+  $('drawing').style.width = Math.max(690, width) + 'px'
+  $('smaller').disabled = $('fit').disabled = scale === 1
+  $('bigger').disabled = scale === 4
+  grades = gradesByMode[mode.value]
+  const draw = () => {
+    shown = new Set()
+    sheet.replaceChildren()
+    $('fore').replaceChildren()
+    if (dirs.includes(view.value)) shown = render()
+    if (view.value === 'all') plaza(true)
+    else if (['plein', 'oud'].includes(view.value)) plaza()
+  }
+  draw()
+  if (seek && !shown.has(chosen)) {
+    if (isFront(chosen)) {
+      view.value = frontView(chosen)
+      draw()
+    } else if (has(facts, chosen)) {
+      const old = view.value
+      for (const v of uniq([...viewsFor(chosen), ...dirs])) {
+        view.value = v
+        draw()
+        if (shown.has(chosen)) break
+      }
+      if (!shown.has(chosen)) {
+        view.value = old
+        draw()
+      }
+    }
+  }
+  $('drawing').style.width = scale * 100 + '%'
+  const accessible = new Set()
+  for (const p of sheet.querySelectorAll('path[data-room]')) {
+    const k = p.dataset.room
+    if (accessible.has(k)) continue
+    accessible.add(k)
+    p.setAttribute('tabindex', '0')
+    p.setAttribute('role', 'link')
+    p.setAttribute('aria-label', k + ' · ' + C[k].title)
+  }
+  const areas = Object.keys(zones).filter((k) => shown.has(k))
+  $('areas').hidden = !areas.length
+  $('areas').querySelector('summary').textContent =
+    areas.length +
+    ' ' +
+    (areas.length === 1 ? 'onderdeel met onzekere ligging' : 'onderdelen met onzekere ligging')
+  $('uncertain').innerHTML = areas.map((k) => keyLink(k, C[k].title)).join('')
+  $('mapinfo').textContent =
+    (!shown.has(chosen)
+      ? 'Gekozen onderdeel niet op dit blad. '
+      : zones[chosen]
+        ? zones[chosen][1] + ' '
+        : '') +
+    (view.value === 'oud'
+      ? 'Vroegere aanleg, schematisch.'
+      : view.value === 'plein'
+        ? 'Schematisch · lichtere vormen zijn onderzoeksgebieden.'
+        : 'Schematische kaart · aantallen voor alle 156 binnenruimtes.')
+  legend()
+  if (mapped) sidebar()
+  if (seek && $('mapscroll').scrollWidth > $('mapscroll').clientWidth) {
+    const scroll = $('mapscroll'),
+      target = $('fore').querySelector('.open rect') || sheet.querySelector('.selected')
+    const delta = target
+      ? target.getBoundingClientRect().left - scroll.getBoundingClientRect().left + scroll.scrollLeft
+      : scroll.scrollWidth / 2
+    scroll.scrollLeft = delta - scroll.clientWidth / 2
+  }
+}
+function selectCard(k) {
+  if (location.hash === '#' + k) route()
+  else location.hash = k
+}
+sheet.onclick = (e) => {
+  const el = e.target.closest('[data-room]')
+  if (el) selectCard(el.dataset.room)
+}
+sheet.onkeydown = (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.room) {
+    e.preventDefault()
+    selectCard(e.target.dataset.room)
+  }
+}
+function unfold(flag, seek = true) {
+  $('mapbody').hidden = !flag
+  $('fold').textContent = flag ? 'Kaart inklappen' : 'Kaart uitklappen'
+  $('fold').setAttribute('aria-expanded', flag)
+  $('map').classList.toggle('compact', !flag)
+  if (flag) layout(seek)
+}
+$('fold').onclick = () => unfold($('mapbody').hidden)
+view.onchange = () => {
+  scale = 1
+  tint = ''
+  mapped = false
+  unfold(true, false)
+  sidebar()
+}
+mode.onchange = () => {
+  tint = ''
+  unfold(true, false)
+  sidebar()
+}
+let resized
+window.addEventListener('resize', () => {
+  clearTimeout(resized)
+  resized = setTimeout(() => layout(false), 120)
+})
+
+let album = [],
+  idx = 0,
+  zoom = 1,
+  full = false,
+  collection = [],
+  activeGroup = ''
+const med = (u, whole = false, lazy = false) => {
+  const s = S[u.ref],
+    v = whole || !u.crop?.length ? [0, 0, ...s.size] : u.crop
+  if (!s.img) return ''
+  if ((lazy || publicSite) && !u.crop?.length)
+    return (
+      '<img loading="' +
+      (lazy ? 'lazy' : 'eager') +
+      '" decoding="async" alt="' +
+      esc(s.title) +
+      '" src="' +
+      esc(s.img) +
+      '">'
+    )
+  return (
+    '<svg viewBox="0 0 ' +
+    v[2] +
+    ' ' +
+    v[3] +
+    '" role="img" aria-label="' +
+    esc(s.title) +
+    '"><svg width="' +
+    v[2] +
+    '" height="' +
+    v[3] +
+    '" overflow="hidden"><image href="' +
+    esc(s.img) +
+    '" x="' +
+    -v[0] +
+    '" y="' +
+    -v[1] +
+    '" width="' +
+    s.size[0] +
+    '" height="' +
+    s.size[1] +
+    '"/></svg></svg>'
+  )
+}
+document.addEventListener(
+  'error',
+  (e) => {
+    const target = e.target
+    if (!target.closest || !target.matches('img,image')) return
+    const box = target.closest('.shot,#canvas')
+    if (!box) return
+    const ref = box.id === 'canvas' ? album[idx].ref : box.dataset.ref
+    box.classList.add('unavailable')
+    box.innerHTML =
+      '<span>Voorbeeld niet beschikbaar. ' +
+      (box.id === 'canvas' ? 'Gebruik de vindplaats hieronder.' : 'Open de vindplaats ↗') +
+      '</span>'
+    if (box.id !== 'canvas' && S[ref]?.url) {
+      const a = document.createElement('a')
+      a.href = S[ref].url
+      a.target = '_blank'
+      a.rel = 'noopener'
+      a.className = box.className
+      a.innerHTML = box.innerHTML
+      box.replaceWith(a)
+    }
+  },
+  true,
+)
+const shot = (u, key, lazy = false) =>
+  '<button class="shot" data-ref="' +
+  esc(u.ref) +
+  '" data-image="' +
+  esc(key) +
+  '" aria-label="Vergroot ' +
+  esc(S[u.ref].title) +
+  '">' +
+  med(u, false, lazy) +
+  '<span>Vergroot ↗</span></button>'
+function refLinks(s) {
+  const m = s.url?.split('#')
+  return [
+    s.img ? ext(s.img, 'Voorbeeld openen') : '',
+    ...(s.variants || []).map((x) => ext(x.img, x.size.join(' × ') + ' px')),
+    s.large ? ext(s.large, 'Groter bij Spoorwegmuseum') : '',
+    s.rights ? ext(s.rights, s.credit) : '',
+    s.url && has(D, m[0])
+      ? docLink(m[0], 'Lees dossier')
+      : ext(s.url, s.url.startsWith('http') ? 'Vindplaats' : 'Document'),
+  ]
+    .filter(Boolean)
+    .join('　')
+}
+function sourceTitle(s) {
+  return s.subject && s.title.endsWith(s.code) ? s.subject : s.title
+}
+function caption(u) {
+  const s = S[u.ref]
+  return (
+    '<b>' +
+    esc(sourceTitle(s)) +
+    '</b>' +
+    (s.date ? ' · ' + esc(s.date) : '') +
+    '<p>' +
+    esc(u.text || s.info) +
+    '</p>' +
+    (s.rights ? '<small>' + esc([s.archive, s.more].filter(Boolean).join(' · ')) + '</small>' : '') +
+    '<div class="links">' +
+    refLinks(s) +
+    '</div>'
+  )
+}
+function figure(id, i) {
+  const d = C[chosen],
+    u = d.uses[i]
+  if (!u) return ''
+  return (
+    '<select aria-label="Kies beeld ' +
+    id +
+    '" data-slot="' +
+    id +
+    '">' +
+    d.uses
+      .map((a, n) => {
+        const s = S[a.ref]
+        return s.img
+          ? '<option value="' +
+              n +
+              '" ' +
+              (n === i ? 'selected' : '') +
+              '>' +
+              (a.slot || n + 1) +
+              ' · ' +
+              esc(
+                s.code +
+                  '　' +
+                  sourceTitle(s) +
+                  (s.date ? ' · ' + s.date : '') +
+                  (a.crop.length ? '　· uitsnede' : ''),
+              ) +
+              '</option>'
+          : ''
+      })
+      .join('') +
+    '</select>' +
+    shot(u, i) +
+    '<figcaption><span class="kind">' +
+    esc(u.origin + '　·　' + u.role) +
+    '</span><div>' +
+    caption(u) +
+    '</div></figcaption>'
+  )
+}
+function paint() {
+  const u = album[idx],
+    s = S[u.ref]
+  $('vtitle').textContent = s.code + ' · ' + sourceTitle(s) + (s.date ? ' · ' + s.date : '')
+  $('progress').textContent = idx + 1 + ' / ' + album.length
+  $('prev').disabled = $('next').disabled = album.length < 2
+  $('whole').hidden = !u.crop?.length
+  $('whole').textContent = full ? 'Naar uitsnede' : 'Hele blad'
+  $('vlinks').innerHTML = refLinks(s)
+  $('desc').innerHTML =
+    '<small>' +
+    esc(uniq([u.origin || s.origin, u.role, s.archive, s.more].filter(Boolean)).join(' · ')) +
+    '</small><p>' +
+    esc(u.text || s.info) +
+    '</p><div class="tags">' +
+    s.cards.map((k) => keyLink(k)).join('') +
+    '</div>'
+  $('canvas').classList.remove('unavailable')
+  $('canvas').innerHTML = med(u, full)
+  sizeMedia()
+}
+function sizeMedia() {
+  const target = $('canvas').querySelector('svg,img')
+  if (target) target.style.height = target.style.width = zoom * 100 + '%'
+  $('less').disabled = zoom <= 1
+  $('more').disabled = zoom >= 12
+}
+function media(key) {
+  const item = String(key).startsWith('@') ? { ref: key.slice(1) } : C[chosen].uses[Number(key)]
+  if (!item || !S[item.ref].img) return
+  album = (
+    String(key).startsWith('@')
+      ? collection
+      : section === 'foto' || section === 'materiaal'
+        ? selection()
+        : C[chosen].uses
+  ).filter((u) => S[u.ref].img)
+  idx = album.findIndex((u) => u === item || (u.ref === item.ref && String(key).startsWith('@')))
+  if (idx < 0) {
+    album = [item]
+    idx = 0
+  }
+  full = false
+  zoom = 1
+  $('viewer').showModal()
+  paint()
+}
+function step(n) {
+  idx = (idx + n + album.length) % album.length
+  full = false
+  zoom = 1
+  paint()
+}
+$('prev').onclick = () => step(-1)
+$('next').onclick = () => step(1)
+$('whole').onclick = () => {
+  full = !full
+  zoom = 1
+  paint()
+}
+function magnify(n) {
+  const c = $('canvas'),
+    x = (c.scrollLeft + c.clientWidth / 2) / c.scrollWidth,
+    y = (c.scrollTop + c.clientHeight / 2) / c.scrollHeight
+  zoom = Math.max(1, Math.min(12, zoom * n))
+  sizeMedia()
+  c.scrollLeft = x * c.scrollWidth - c.clientWidth / 2
+  c.scrollTop = y * c.scrollHeight - c.clientHeight / 2
+}
+$('more').onclick = () => magnify(1.6)
+$('less').onclick = () => magnify(1 / 1.6)
+function sourceRow(u, key, context = false) {
+  const s = S[u.ref],
+    info = u.text || s.info,
+    related = s.cards.filter((k) => context || k !== chosen)
+  return (
+    '<div class="row">' +
+    (s.img ? shot(u, key, true) : '') +
+    '<div><div class="kind">' +
+    esc(uniq([s.code, s.kind, u.origin || s.origin, u.role, s.date].filter(Boolean)).join(' · ')) +
+    '</div><h3>' +
+    esc(sourceTitle(s)) +
+    '</h3>' +
+    (s.subject && s.subject !== s.title && !s.title.endsWith(s.code)
+      ? '<p>' + esc(s.subject) + '</p>'
+      : '') +
+    (info ? '<p>' + esc(info) + '</p>' : '') +
+    (s.archive || s.more
+      ? '<p class="hint">' +
+        esc(uniq([s.archive, s.more].filter((v) => v && v !== info && v !== s.title)).join(' · ')) +
+        '</p>'
+      : '') +
+    '<div class="links">' +
+    refLinks(s) +
+    '</div>' +
+    (related.length
+      ? '<details><summary>' +
+        (context ? 'Onderdelen' : 'Ook gebruikt bij') +
+        ' (' +
+        related.length +
+        ')</summary><div class="tags">' +
+        related.map((k) => keyLink(k)).join('') +
+        '</div></details>'
+      : '') +
+    '</div></div>'
+  )
+}
+const isPhoto = (u) => S[u.ref].kind === 'Foto'
+const selection = () =>
+  C[chosen].uses.filter(
+    (u) =>
+      (section === 'foto' ? isPhoto(u) : !isPhoto(u)) &&
+      (!activeGroup || activeGroup === (section === 'foto' ? u.origin : S[u.ref].kind)),
+  )
+function material() {
+  const d = C[chosen],
+    photo = section === 'foto',
+    arr = d.uses.filter((u) => photo === isPhoto(u)),
+    category = (u) => (photo ? u.origin : S[u.ref].kind)
+  const buttons = ['', ...uniq(arr.map(category))]
+    .map(
+      (g) =>
+        '<button data-group-filter="' +
+        esc(g) +
+        '" ' +
+        (activeGroup === g ? 'aria-current="true"' : '') +
+        '>' +
+        esc(g || 'Alles') +
+        ' · ' +
+        arr.filter((u) => !g || category(u) === g).length +
+        '</button>',
+    )
+    .join('')
+  const selected = selection()
+  return (
+    '<div class="tags chips">' +
+    buttons +
+    '</div><p class="hint">' +
+    (photo
+      ? 'De bijschriften onderscheiden een interieurfoto, de omgeving en vergelijkingsmateriaal. '
+      : '') +
+    'Elke uitsnede heeft een eigen vermelding.</p>' +
+    selected.map((u) => sourceRow(u, d.uses.indexOf(u))).join('')
+  )
+}
+function summary(d, base) {
+  return d.summary
+    .map(
+      (t, i) =>
+        '<p class="' +
+        (i === 0 ? 'intro' : /^\*\*(Let op|Nog onzeker|Open vraag)/.test(t) ? 'warn' : '') +
+        '">' +
+        inline(t, base) +
+        '</p>',
+    )
+    .join('')
+}
+function block(title, s) {
+  return s ? '<div class="section"><h2>' + esc(title) + '</h2>' + s + '</div>' : ''
+}
+function details(d, all = false) {
+  const rows = d.sections.filter(
+    ([t]) =>
+      all ||
+      !/^(Foto’s|Nijmeegse bronnen|Andere stations|Overdracht|Samen controleren|Omgeving en aanvullende)/.test(
+        t,
+      ),
+  )
+  return rows
+    .map(
+      ([t, lines], i) =>
+        '<details ' +
+        (!all && i < 2 ? 'open' : '') +
+        '><summary>' +
+        esc(t) +
+        '</summary>' +
+        prose(lines.join('\n'), '') +
+        '</details>',
+    )
+    .join('')
+}
+function renderCard() {
+  const d = C[chosen],
+    base = '',
+    uses = d.uses,
+    imgs = uses.map((u, i) => (S[u.ref].img ? i : -1)).filter((i) => i >= 0)
+  const index = Number(section) - 1
+  const num = publicSite ? uses.findIndex((u) => u.slot === index + 1) : index,
+    tab = section && isNaN(index) ? section : ''
+  let first = imgs.includes(num)
+    ? num
+    : (imgs.find(
+        (i) =>
+          isPhoto(uses[i]) &&
+          uses[i].origin === 'Nijmegen' &&
+          ['Binnenfoto', 'Route', 'Deel in beeld'].includes(uses[i].role),
+      ) ?? imgs[0])
+  if (
+    imgs.length &&
+    !d.outside &&
+    !imgs.includes(num) &&
+    isPhoto(uses[first]) &&
+    uses[first].origin !== 'Nijmegen'
+  )
+    first = imgs.find((i) => uses[i].origin === 'Nijmegen') ?? first
+  const second =
+    imgs.find(
+      (i) => i !== first && uses[i].ref !== uses[first].ref && (d.outside || !isPhoto(uses[i])),
+    ) ?? imgs.find((i) => i !== first)
+  const mediaCount = uses.filter(isPhoto).length
+  const tabs = [
+    ['', 'Overzicht'],
+    ['foto', 'Foto’s', mediaCount],
+    ['materiaal', 'Bronnen', uses.length - mediaCount],
+    ['vergelijk', 'Vergelijk beelden', imgs.length > 1 ? null : 0],
+  ]
+  const valid = tabs.filter(([, t, n]) => n !== 0)
+  const currentTab = valid.some(([key]) => key === tab) ? tab : ''
+  let content = ''
+  if (currentTab === 'foto' || currentTab === 'materiaal')
+    content = '<div id="mediaList">' + material() + '</div>'
+  else if (currentTab === 'vergelijk')
+    content =
+      '<div class="duo"><figure id="a">' +
+      figure('a', first) +
+      '</figure><figure id="b">' +
+      figure('b', second) +
+      '</figure></div>'
+  else {
+    const focus =
+      chosen === 'NOORD'
+        ? '<div class="tags chips">' +
+          [
+            ['PG21977', 'Opschrift'],
+            ['GL230321', 'Rood dak'],
+            ['PG20754', 'Ligging'],
+            ['PG21990', 'Advertentie'],
+          ]
+            .map(([nr, t]) => '<a href="' + ('#bronnen/' + nr) + '">' + t + '</a>')
+            .join('') +
+          '<a href="#NOORD/materiaal">Bouwvergunningen</a></div>'
+        : ''
+    const short = summary({ ...d, summary: d.summary.slice(0, 4) }, base)
+    const selectedSource =
+      publicSite && uses[num] && !imgs.includes(num) ? sourceRow(uses[num], num) : ''
+    const guide = d.guide
+      ? '<div class="links chips">' + docLink(d.guide, D[d.guide].title + ' →') + '</div>'
+      : ''
+    content =
+      guide +
+      focus +
+      selectedSource +
+      '<div class="' +
+      (imgs.length ? 'columns' : '') +
+      '"><div class="facts">' +
+      short +
+      '</div>' +
+      (imgs.length ? '<figure id="a">' + figure('a', first) + '</figure>' : '') +
+      '</div>'
+    if (d.summary.length > 4)
+      content += '<div class="facts">' + summary({ ...d, summary: d.summary.slice(4) }, base) + '</div>'
+    if (!imgs.length && uses.length && !selectedSource)
+      content += block('Uit het bronnenregister', sourceRow(uses[0], 0))
+    content +=
+      block('Verder lezen', d.links ? '<div class="prose">' + inline(d.links, base) + '</div>' : '') +
+      block('Toelichting', details(d))
+  }
+  const related = d.related.filter((k) => isFront(k) !== isFront(chosen)),
+    same = d.related.filter((k) => isFront(k) === isFront(chosen))
+  const taglist = (ks) =>
+    ks.length ? '<div class="tags">' + ks.map((k) => keyLink(k)).join('') + '</div>' : ''
+  const rel =
+    (currentTab === '' && related.length <= 3
+      ? ''
+      : block(
+          isFront(chosen) ? 'Gekoppelde binnenruimtes' : 'Gekoppelde bijgebouwen',
+          taglist(related),
+        )) + block('Samen bekijken', taglist(same))
+  $('card').innerHTML =
+    '<div class="head"><div><div class="crumbs">' +
+    esc(chosen) +
+    '　/　' +
+    esc(d.group) +
+    '<span>' +
+    esc(d.phase) +
+    '</span></div><h1 tabindex="-1">' +
+    esc(d.title) +
+    '</h1><p class="status">' +
+    (has(facts, chosen) ? '<i class="dot ' + d.grades.recon + '"></i>' : '') +
+    esc(d.status) +
+    '</p></div><div class="links"><button id="mapup" class="plain">Kaart ↑</button>' +
+    '<button id="share" class="primary">Kopieer link</button>' +
+    '</div></div><textarea hidden readonly id="copytext" aria-label="Overdracht"></textarea>' +
+    '<nav class="tabs" aria-label="Informatie over het onderdeel">' +
+    valid
+      .map(
+        ([key, t, n]) =>
+          '<a href="#' +
+          chosen +
+          (key ? '/' + key : '') +
+          '" ' +
+          (key === currentTab ? 'aria-current="page"' : '') +
+          '>' +
+          t +
+          (n ? ' <span>' + n + '</span>' : '') +
+          '</a>',
+      )
+      .join('') +
+    '</nav>' +
+    (currentTab === '' && related.length && related.length <= 3
+      ? '<div class="links chips">' +
+        related.map((k) => keyLink(k, 'Naar ' + C[k].title + ' →')).join('') +
+        '</div>'
+      : '') +
+    content +
+    rel +
+    '<div class="section links">' +
+    '<a href="#bronnen/' +
+    encodeURIComponent(chosen) +
+    '">Zoek in het register</a><button class="plain" id="toMap">Naar kaart ↑</button></div>'
+  $('mapup').onclick = $('toMap').onclick = () => {
+    unfold(true)
+    window.scrollTo(0, 0)
+  }
+  if ($('share'))
+    $('share').onclick = async () => {
+      const text =
+        location.href.split('#')[0] + '#' + chosen + (section ? '/' + encodeURIComponent(section) : '')
+      try {
+        await navigator.clipboard.writeText(text)
+        msg('Link naar dit onderdeel gekopieerd.')
+      } catch {
+        const box = $('copytext')
+        box.value = text
+        box.hidden = false
+        box.select()
+        msg('Kopieer de geselecteerde link.')
+      }
+    }
+}
+$('card').onchange = (e) => {
+  const el = e.target,
+    slot = el.dataset.slot
+  if (!slot) return
+  const i = Number(el.value)
+  $(slot).innerHTML = figure(slot, i)
+  $(slot).querySelector('select').focus({ preventScroll: true })
+  if (section !== 'vergelijk') {
+    section = String(C[chosen].uses[i].slot || i + 1)
+    history.replaceState(null, '', '#' + chosen + '/' + section)
+  }
+}
+$('card').onclick = (e) => {
+  const b = e.target.closest('[data-group-filter]')
+  if (b) {
+    activeGroup = b.dataset.groupFilter
+    $('mediaList').innerHTML = material()
+    $('mediaList').querySelector('[aria-current]')?.focus({ preventScroll: true })
+  }
+}
+
+let toast
+function msg(t) {
+  $('message').textContent = t
+  $('message').hidden = false
+  clearTimeout(toast)
+  toast = setTimeout(() => ($('message').hidden = true), 3200)
+}
+const canonical = codes.filter((k) => !k.includes('~'))
+const exactSrc = (q) => q && canonical.find((k) => norm(k) === q)
+function sourcesMatching(q) {
+  const precise = exactSrc(q)
+  if (precise) return [precise]
+  return canonical.filter((k) => match(srcText[k], q))
+}
+opt($('kind'), uniq(canonical.map((k) => S[k].kind)).sort(), 'Alle soorten')
+opt($('origin'), uniq(canonical.map((k) => S[k].origin)).sort(), 'Alle herkomsten')
+function catalog(pg = 0) {
+  const q = norm($('sq').value),
+    part = keys.find((k) => norm(k) === q),
+    type = $('kind').value,
+    origin = $('origin').value,
+    local = $('local').value
+  const matches = (
+    part ? canonical.filter((k) => S[k].cards.includes(part)) : sourcesMatching(q)
+  ).filter((k) => {
+    const s = S[k]
+    return (
+      (!type || s.kind === type) &&
+      (!origin || s.origin === origin) &&
+      (!local || Boolean(s.img) === (local === 'img'))
+    )
+  })
+  sourcePage = pg
+  collection = matches.map((ref) => ({ ref }))
+  $('scnt').textContent =
+    matches.length + ' van ' + canonical.length + ' broncodes' + (part ? ' voor ' + C[part].title : '')
+  $('sources').innerHTML =
+    collection
+      .slice(pg * 14, pg * 14 + 14)
+      .map((u) => sourceRow(u, '@' + u.ref, true))
+      .join('') || '<p>Geen bronnen gevonden. Probeer minder filters.</p>'
+  $('pager').innerHTML =
+    matches.length > 14
+      ? '<button ' +
+        (pg ? '' : 'disabled') +
+        ' data-page="' +
+        (pg - 1) +
+        '">Vorige</button> ' +
+        (pg + 1) +
+        ' / ' +
+        Math.ceil(matches.length / 14) +
+        ' <button ' +
+        ((pg + 1) * 14 >= matches.length ? 'disabled' : '') +
+        ' data-page="' +
+        (pg + 1) +
+        '">Volgende</button>'
+      : ''
+}
+$('pager').onclick = (e) => {
+  if (e.target.dataset.page) {
+    catalog(+e.target.dataset.page)
+    window.scrollTo(0, 0)
+  }
+}
+$('sq').oninput = $('local').onchange = $('kind').onchange = $('origin').onchange = () => catalog()
+function clearCatalog(val = '') {
+  $('sq').value = val
+  $('kind').value = $('origin').value = $('local').value = ''
+  catalog()
+}
+$('srst').onclick = () => clearCatalog()
+const docKinds = ['Brononderzoek', 'Kamerhoofdstukken', 'Werkwijze']
+opt(
+  $('dg'),
+  docKinds.filter((g) => papers.some((k) => D[k].group === g)),
+  'Alle dossiers',
+)
+function library() {
+  const q = norm($('dq').value),
+    g = $('dg').value
+  $('documents').innerHTML =
+    docKinds
+      .filter((t) => !g || t === g)
+      .map((group) => {
+        const found = papers.filter((k) => D[k].group === group && match(docText[k], q))
+        if (!found.length) return ''
+        return (
+          '<h2>' +
+          esc(group) +
+          '</h2><div class="grid">' +
+          found
+            .map((k) => {
+              const title = D[k].title,
+                card = null
+              return (
+                '<a class="docitem" ' +
+                (k.endsWith('.csv')
+                  ? 'download href="' + esc(k) + '"'
+                  : 'href="' + (card ? '#' + card + '/notitie' : esc(docurl(k))) + '"') +
+                '>' +
+                esc(title) +
+                (card ? ' · ' + esc(C[card].title) : '') +
+                '<small>' +
+                esc(D[k].action || (k.endsWith('.csv') ? 'Download CSV' : k.split('/').pop())) +
+                '　→</small></a>'
+              )
+            })
+            .join('') +
+          '</div>'
+        )
+      })
+      .join('') || '<p>Geen passende dossiers.</p>'
+}
+$('dq').oninput = $('dg').onchange = library
+function reader(k, anchor = '') {
+  const d = D[k],
+    u = k + (anchor ? '#' + anchor : '')
+  if (!has(D, k)) return ($('reader').innerHTML = '<a href="#onderzoek">Terug naar alle onderzoeken</a>')
+  const table = k.endsWith('.csv')
+  $('reader').innerHTML =
+    '<div class="links"><a href="#onderzoek">← Onderzoek</a>' +
+    keyLink(chosen, 'Terug naar ' + C[chosen].title) +
+    (publicSite ? '' : ext(u, 'Afzonderlijk openen')) +
+    '</div><h1>' +
+    esc(d.title) +
+    '</h1>' +
+    (d.body
+      ? '<div class="reading">' + prose(d.body.replace(/^# [^\n]+\n/, ''), k) + '</div>'
+      : table
+        ? '<p>' + ext(k, 'Gegevensbestand') + '</p>'
+        : '<iframe title="' + esc(d.title) + '" src="' + esc(u) + '"></iframe>')
+  if (anchor && d.body) {
+    const el = [...$('reader').querySelectorAll('[id]')].find(
+      (e) => e.id === anchor || e.id.startsWith(anchor + '-'),
+    )
+    if (el) el.scrollIntoView()
+  }
+}
+function results() {
+  const q = norm($('q').value)
+  const found = q ? byTerm(q, allText) : ['B1-04', 'NOORD', 'D1', 'D2', 'D3', 'C4-06']
+  const docs = q
+    ? papers
+        .filter((u) => match(docText[u], q))
+        .sort((a, b) => Number(norm(D[b].title).includes(q)) - Number(norm(D[a].title).includes(q)))
+    : []
+  const src = q ? sourcesMatching(q) : []
+  const many = (label, arr, markup, fn) =>
+    arr.length
+      ? '<h3>' +
+        label +
+        ' · ' +
+        arr.length +
+        '</h3>' +
+        arr.slice(0, 7).map(markup).join('') +
+        (arr.length > 7
+          ? '<button class="plain" data-all="' +
+            fn +
+            '">Bekijk alle ' +
+            arr.length +
+            ' resultaten →</button>'
+          : '')
+      : ''
+  const a = many(
+    q ? 'Onderdelen' : 'Snel naar',
+    found,
+    (k) =>
+      '<a href="#' +
+      k +
+      '">' +
+      esc(C[k].title) +
+      '<small>' +
+      k +
+      ' · ' +
+      esc(C[k].group) +
+      '</small></a>',
+    'maps',
+  )
+  const b = many(
+    'Bronnen',
+    src,
+    (k) =>
+      '<a href="#bronnen/' +
+      encodeURIComponent(k) +
+      '">' +
+      esc(S[k].title) +
+      '<small>' +
+      esc(S[k].code + ' · ' + S[k].kind + ' · ' + S[k].origin) +
+      '</small></a>',
+    'source',
+  )
+  $('results').innerHTML =
+    (exactSrc(q) ? b + a : a + b) +
+      many(
+        'Onderzoek',
+        docs,
+        (u) =>
+          '<a href="' +
+          esc(docurl(u)) +
+          '">' +
+          esc(D[u].title) +
+          '<small>' +
+          esc(D[u].group) +
+          '</small></a>',
+        'docs',
+      ) || '<p>Geen resultaten. Probeer een andere spelling of een bronnummer.</p>'
+}
+$('searchBtn').onclick = () => {
+  $('find').showModal()
+  $('q').value = ''
+  results()
+  $('q').focus()
+}
+$('q').oninput = results
+$('find').onkeydown = (e) => {
+  if (e.key === 'Enter' && e.target === $('q')) {
+    $('results').querySelector('a')?.click()
+    return
+  }
+  if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return
+  e.preventDefault()
+  const rows = [$('q'), ...$('results').querySelectorAll('a,button')]
+  rows[(rows.indexOf(e.target) + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length].focus()
+}
+$('results').onclick = (e) => {
+  const bucket = e.target.dataset.all
+  if (!bucket) return
+  const q = $('q').value
+  $('find').close()
+  if (bucket === 'maps') {
+    const k = byTerm(norm(q), allText)[0]
+    resetSide()
+    $('narrow').value = q
+    sidebar()
+    location.hash = k
+  } else if (bucket === 'source') {
+    clearCatalog(q)
+    location.hash = 'bronnen/' + encodeURIComponent(q)
+  } else {
+    $('dq').value = q
+    $('dg').value = ''
+    library()
+    location.hash = 'onderzoek'
+  }
+}
+document.addEventListener('keydown', (e) => {
+  if ($('viewer').open) {
+    if (e.key === 'ArrowLeft') step(-1)
+    if (e.key === 'ArrowRight') step(1)
+    return
+  }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault()
+    if (!$('find').open) $('searchBtn').click()
+  }
+})
+document.addEventListener('click', (e) => {
+  const hit = e.target.closest('[data-image]'),
+    close = e.target.closest('[data-close]'),
+    a = e.target.closest('a')
+  if (hit) media(hit.dataset.image)
+  if (close) close.closest('dialog').close()
+  if (a?.getAttribute('href')?.startsWith('#')) {
+    if (a.id === 'tabMap' && current === 'atlas') {
+      e.preventDefault()
+      unfold(true)
+      window.scrollTo(0, 0)
+      return
+    }
+    const dlg = a.closest('dialog')
+    if (dlg) dlg.close()
+    if (location.hash === a.getAttribute('href')) {
+      e.preventDefault()
+      route()
+    }
+  }
+})
+function route() {
+  const parts = location.hash
+    .slice(1)
+    .split('/')
+    .map((x) => {
+      try {
+        return decodeURIComponent(x)
+      } catch {
+        return ''
+      }
+    })
+  let [k, part = '', extra = ''] = parts
+  const type =
+    k === 'bronnen' ? 'catalog' : k === 'onderzoek' ? 'library' : k === 'lees' ? 'reader' : 'atlas'
+  const old = current
+  current = type
+  for (const name of ['atlas', 'catalog', 'library', 'reader']) $(name).hidden = name !== type
+  if (type !== 'reader') $('reader').replaceChildren()
+  for (const [x, p] of [
+    ['tabMap', 'atlas'],
+    ['tabSources', 'catalog'],
+    ['tabDocs', type === 'reader' ? 'reader' : 'library'],
+  ]) {
+    if (type === p) $(x).setAttribute('aria-current', 'page')
+    else $(x).removeAttribute('aria-current')
+  }
+  if (type !== 'atlas') {
+    window.scrollTo(0, 0)
+    if (type === 'catalog') {
+      if (part) clearCatalog(part)
+      else catalog(sourcePage)
+    }
+    if (type === 'library') library()
+    if (type === 'reader') reader(part, extra)
+    document.title =
+      (type === 'reader' ? D[part]?.title : type === 'library' ? 'Onderzoek' : 'Bronnen') +
+      ' · Station Nijmegen'
+    return
+  }
+  k = (k || 'B1-04').toUpperCase()
+  if (!has(C, k)) {
+    msg('Onbekende kaart. De hal is geopend.')
+    k = 'B1-04'
+    part = ''
+  }
+  const change = chosen !== k
+  chosen = k
+  section = part
+  activeGroup = ''
+  $('tabMap').href = '#' + chosen
+  document.title = chosen + ' · ' + C[k].title + ' · Station Nijmegen'
+  if (!filtered.includes(chosen)) resetSide()
+  if (isFront(k) && !shown.has(k)) view.value = frontView(k)
+  if (!isFront(k) && !dirs.includes(view.value)) view.value = has(facts, k) ? viewsFor(k)[0] : 'all'
+  if (!part && old === 'atlas' && change && $('mapbody').hidden) $('mapinfo').textContent = ''
+  layout(true)
+  sidebar(true)
+  renderCard()
+  if (part || old === 'atlas' || (old && change) || (location.hash && change)) $('card').scrollIntoView()
+  else window.scrollTo(0, 0)
+}
+view.options[0].text = 'Station en plein'
+if (typeof navigator !== 'undefined' && !/Mac|iPhone|iPad/.test(navigator.platform))
+  $('searchBtn').querySelector('kbd').textContent = 'Ctrl K'
+window.addEventListener('hashchange', () => {
+  document.querySelectorAll('dialog[open]').forEach((x) => x.close())
+  route()
+})
+route()
