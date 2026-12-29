@@ -4757,3 +4757,23 @@ de opbouw van de ramshoornproef. De scan blijft lokaal.
 - **Nog te toetsen.** Blender, schaalbeelden, GLB-tellingen en afstanden, vijf lichtstanden,
   losse collectie en volledige kijker wachten op rekencapaciteit. Bij deze voorbereiding
   is geen bouw- of rendertijd gemeten. Toepassing per plaats blijft open tot de beoordeling.
+
+### #319 · Eerste vergelijking · Codex GPT-6 · 29 december 2026
+
+De eerste bouw duurde 84 s. De aanzichten tonen de aansluiting onder de dekplaat en op de
+schacht. Op de overeenkomstige planhelft van HUA 959-3211 ligt het hart van de schacht
+binnen de inktlijn. Het verschil van circa 10 mm in de eerdere passing is 1,2 px in de scan.
+De schacht blijft 245 mm. In de twee uitsneden uit F65733 vallen de oren, neus en sleuven
+op dezelfde plaatsen als bij #252. De gleuf aan de rechteroorvoet is minder diep. Bij
+bewolking kreeg links de wang te veel licht van de tweede lamp. In de volgende ronde valt
+meer van het licht van rechts, voor oud en nieuw gelijk. Deze belichting blijft een schatting.
+
+De eerste GLB met een vergelijkbaar aantal driehoeken zat 132 boven de 49.560 van de oude
+steen. Daarom gaat het doel voor de kelk van 48.000 naar 47.868. Het eerste lichte gaas had
+2.080 driehoeken en 84.456 bytes, tegen 2.300 en 83.028 van het oude lichte model. De
+ondergrens voor de sleuven werd in de oude lichte vorm nergens gehaald. In de nieuwe zijn
+ze open. Drie tussenproeven op dezelfde meetpunten lieten zien dat vooral weglaten van
+de haarlok en de sneden vóór het uitdunnen veel vorm kost. Met de fijnere uitgangsvorm op
+2 mm en daarna uitdunnen zakte p95 van 10,136 naar 5,745 mm en de GLB naar 74.404 bytes.
+De eindtoets telt de verborgen aansluitranden in de dekplaat en schacht apart en toetst
+ook de bytes van de oude en de nieuwe lichte export.

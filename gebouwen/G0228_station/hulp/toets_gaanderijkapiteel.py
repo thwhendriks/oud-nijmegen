@@ -55,12 +55,20 @@ def kop(bvh, teken):
 def meet(me, bvh):
     bm = bmesh.new()
     bm.from_mesh(me)
-    # Het gedraaide profiel is aan beide einden open binnen de schacht en de
-    # kelk. Rapporteer die aansluitranden los van onderbrekingen in de kop.
+    # Zowel de schacht als de dekplaat omsluiten een open snede door de kelk.
+    # Houd deze randen en het gedraaide profiel apart van gaten in het snijwerk.
+    def hals(e):
+        return e.is_boundary and all(v.co.z < -.35 and v.co.xy.length < .123 for v in e.verts)
+
+    def dek(e):
+        return e.is_boundary and all(-.0275 < v.co.z < 0 and abs(v.co.x) < .250
+                                     and abs(v.co.y) < .144 for v in e.verts)
+
     r = dict(punten=len(me.vertices), driehoeken=len(me.loop_triangles),
-             randen_hals=sum(e.is_boundary and all(v.co.z < -.35 for v in e.verts) for e in bm.edges),
+             randen_hals=sum(hals(e) for e in bm.edges),
+             randen_dekplaat=sum(dek(e) for e in bm.edges),
              randfouten=sum(not (e.is_contiguous and e.is_manifold)
-                            and not (e.is_boundary and all(v.co.z < -.35 for v in e.verts)) for e in bm.edges),
+                            and not (hals(e) or dek(e)) for e in bm.edges),
              losse_punten=sum(not v.link_faces for v in bm.verts))
     bm.free()
     punten = np.empty((len(me.vertices), 3), dtype="f")
@@ -154,11 +162,15 @@ def toets():
     schrijf_json(map_/"model.json", rapport)
     schrijf_json(map_/"plaatsen.json", plaatsen(interieur.Plan(proef.lees_gebouw())))
     assert abs(rapport["gelijk"]["driehoeken_glb"]/rapport["main"]["driehoeken_glb"]-1) < .002
-    assert rapport["licht"]["driehoeken_glb"] <= 2300
+    # Vergelijk ook bytes met de lichte GLB van de bestaande steen, in dezelfde exporteur.
+    oud = proef.werk.object_steen("Bestaande lichte vorm", kap.kapiteel(1), steen,
+                                  proef.werk.collectie("Vergelijking"), True)
+    oudlicht = exporteer(oud, map_/"oudlicht.glb", steen)
+    schrijf_json(map_/"oudlicht.json", oudlicht)
+    for k in ("bytes", "driehoeken_glb"):
+        assert rapport["licht"][k] <= oudlicht[k]
     for k, r in rapport.items():
         assert r["losse_punten"] == 0
-        if k == "licht":
-            continue
         for kant in r["kanten"].values():
             assert 270 < kant["neus_mm"] < 290
             assert min(kant["sleuven_mm"]) > 15

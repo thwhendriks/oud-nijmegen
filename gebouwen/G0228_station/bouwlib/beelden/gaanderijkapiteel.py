@@ -444,24 +444,25 @@ def beeldwerk(stap=0.0013, doel=48000, licht=False, nieuw=False):
     _muil(kl)
     if not licht or nieuw:
         _in_de_muil(kl, licht)
-    _snuit(kl, licht)
-    if not licht:
+    # Ook in de nieuwe lichte vorm eerst de volle wangen, oogleden en haarlok.
+    # Anders verdwijnt vóór het uitdunnen al een deel van het gezicht.
+    grof = licht and not nieuw
+    _snuit(kl, grof)
+    if not grof:
         _ogen(kl)
-    _voet(kl, licht)
-    if licht and not nieuw:
+    _voet(kl, grof)
+    if grof:
         kl.dicht(2)
     else:
-        if not licht:
-            _hoek(kl)
+        _hoek(kl)
         uitklappen(kl)                                                        # vanaf hier verschillen links en rechts
         _voorhoofd(kl, nieuw)
         if nieuw:
             _wang(kl)
-        if not licht:
-            _haar(kl)
+        _haar(kl)
         kl.strijk(0.30)
         if nieuw:
-            kl.dicht(1 if licht else 0)
+            kl.dicht(2 if licht else 0)
     kl.ook_g()                                                                # de andere korte kant is het spiegelbeeld
     P, V = kl.gaas(doel, gelijk=False)
     return [(g, a, h) for a, g, h in P], [tuple(reversed(q)) for q in V]
@@ -482,9 +483,11 @@ def kapiteel(fijnheid=2, *, nieuw=False, vergelijk=False):
     """(punten, vlakken) van het hele kapiteel, x langs de muur, z = 0 op de bovenkant van de dekplaat. fijnheid: 2 = volledig, 1 = lichte
     kijker, 0 = webmodel."""
     if fijnheid == 2:
-        stuk = beeldwerk(doel=48000 if vergelijk else 96000, nieuw=True) if nieuw else beeldwerk()
+        # Na het lassen en de GLB-export heeft de oude steen 49.560 driehoeken.
+        # Behalve de kelk komen er nog 1.692 van de twee gedraaide profielen en de plaat bij.
+        stuk = beeldwerk(doel=47868 if vergelijk else 96000, nieuw=True) if nieuw else beeldwerk()
     elif fijnheid:
-        stuk = beeldwerk(.0030, 1860, True, nieuw=True) if nieuw else beeldwerk(.0030, 2080, True)
+        stuk = beeldwerk(.0020, 1780, True, nieuw=True) if nieuw else beeldwerk(.0030, 2080, True)
     else:
         stuk = klok()
     return sn.voeg(stuk, dekplaat(fijnheid > 0), halsring((7, 16, 64)[fijnheid]))

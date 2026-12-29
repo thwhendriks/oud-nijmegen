@@ -22,6 +22,10 @@ from bouwlib import geo, interieur, interieur_gaanderij as rij
 from bouwlib.beelden import gaanderijkapiteel as kap
 
 KAART = tomllib.loads((ROOT / "ornamenten/gaanderijkapiteel.toml").read_text())
+# F65733 toont licht van rechts, met een donkere linkerwang en diepe schaduw
+# onder de bovenlip. Minder terugkaatsing van links dan bij de lage ramshoorns.
+# Gebruik dezelfde bewolkte opstelling in beide foto-uitsneden en alle paren.
+werk.LICHT = {**werk.LICHT, "bewolkt": (.062, (.87, .93, 1.), (-2.45, -1.20, .95), 1.85, 167, 5, 6)}
 FOTOS = {"F65733": KAART["bronnen"]["F65733"], "tweede": KAART["tweede"]}
 # Oog, doel, breedte in meters. Groot en klein krijgen dezelfde afbeeldingsmaat.
 STAND = {
