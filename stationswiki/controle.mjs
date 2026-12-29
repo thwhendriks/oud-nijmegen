@@ -142,7 +142,7 @@ assert.deepEqual([...levelsFor('B1-06')], ['begane-grond'])
 assert.deepEqual([...levelsFor('C4-03')], ['begane-grond', 'ondergronds'])
 
 function links(markup) {
-  assert.doesNotMatch(markup, /undefined|<iframe|Kopieer voor agent|href=""/)
+  assert.doesNotMatch(markup, /undefined|<iframe|Kopieer (?:instructies )?voor agent|href=""/)
   for (const [, url] of markup.matchAll(/(?:href|src)="([^"]*)"/g)) {
     if (url.startsWith('https://')) {
       const u = new URL(url)
@@ -200,6 +200,17 @@ assert.ok(byTerm('F86868', allText).includes('NOORD'))
 assert.ok(byTerm('F86868', allText).includes('X-06'))
 assert.match(render('NOORD', '15'), /Het rode dak/)
 assert.match(render('B1-04', 'foto'), /F65730/)
+// Bezoekers moeten de kaartmodi in de uitleg kunnen terugvinden.
+const markup = read('index.html')
+const help = markup.match(/id="mapHelp" href="#lees\/([^"]+)"/)[1]
+const modes = markup.match(/<select id="mode"[^>]*>([\s\S]*?)<\/select>/)[1]
+assert.equal([...modes.matchAll(/<option /g)].length, 4)
+for (const [, title] of modes.matchAll(/<option [^>]+>([^<]+)<\/option>/g)) {
+  assert.ok(D[help].body.includes('**' + title + '**'), title + ' ontbreekt in de kaartuitleg')
+}
+assert.match(render('B1-05', 'foto'), /Andere stations/)
+assert.match(render('B1-05', 'materiaal'), /Andere bronnen/)
+assert.match(render('B1-05', ''), /Mogelijke reconstructie/)
 console.log(
   entries.length,
   'kaarten,',

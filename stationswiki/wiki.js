@@ -24,17 +24,68 @@ const match = (s, q) => q.split(' ').every((t) => s.includes(t) || s.replaceAll(
 const uniq = (a) => [...new Set(a)],
   has = (o, k) => Object.hasOwn(o, k)
 const gradesByMode = {
-  recon: { g: 'Sterk in Nijmegen', b: 'Met voorbeelden', y: 'Deels bekend', r: 'Onvoldoende houvast' },
+  recon: {
+    g: 'Sterk bewijs uit Nijmegen',
+    b: 'Aangevuld met voorbeelden',
+    y: 'Deels bekend',
+    r: 'Te weinig bekend',
+  },
   local: { g: 'Veel bekend', y: 'Deels bekend', r: 'Weinig bekend' },
   photo: {
-    g: 'Binnenfoto',
-    b: 'Deel of route',
-    y: 'Context of vergelijking',
-    x: 'Alleen buiten het spoor',
-    r: 'Geen foto',
+    g: 'Interieur in Nijmegen',
+    b: 'Detail of looproute',
+    y: 'Omgeving of vergelijking',
+    x: 'Alleen andere gebouwen',
+    r: 'Geen foto gevonden',
   },
-  extra: { b: names.v, y: names.d, r: names.q, n: 'Buiten deze 24' },
+  extra: {
+    b: 'Vergelijkbare vorm',
+    y: 'Vergelijkbaar detail',
+    r: 'Alleen indirecte aanwijzingen',
+    n: 'Buiten deze selectie',
+  },
 }
+const legendTitles = {
+  recon: 'Hoeveel is er bekend over de ruimtes?',
+  local: 'Wat vertellen de bronnen van station Nijmegen zelf?',
+  photo: 'Wat is er op de foto’s te zien?',
+  extra: 'Wat vertellen andere gebouwen over de 24 minst bekende ruimtes?',
+}
+const phaseNames = {
+  Zoekpost: 'Ligging onzeker',
+  Eerder: 'Eerdere indeling',
+  Onderzoeksgebied: 'Mogelijke locatie',
+}
+const originNames = {
+  Nijmegen: 'Station Nijmegen',
+  'Ander station': 'Andere stations',
+  'Elders buiten het spoor': 'Andere gebouwen elders',
+  'Nijmegen buiten het station': 'Andere gebouwen in Nijmegen',
+}
+const originLabel = (value) => originNames[value] || value
+const verdicts = {
+  g: 'Nijmeegse bronnen laten goed zien hoe deze ruimte eruitzag.',
+  b: 'Voor de reconstructie gebruiken we ook bronnen van andere stations.',
+  y: 'De hoofdvorm is bekend. Over de details weten we minder.',
+  r: 'Er is te weinig bekend voor een volledige reconstructie.',
+}
+const summaryTitles = {
+  Werkvoorstel: 'Mogelijke reconstructie',
+  'Controle ter plekke': 'Wat we nog moeten controleren',
+  'Open vraag': 'Verder onderzoek',
+  Controle: 'Wat we nog moeten controleren',
+  Bewijs: 'Wat de bronnen bevestigen',
+}
+const sectionTitles = {
+  'Uitwerking bij ontbrekend bewijs': 'Wat we bij gebrek aan bronnen aannemen',
+  'Wat de referentiefoto helpt bepalen': 'Wat de foto laat zien',
+  'Verfijning per onderdeel': 'Details van het gebouw',
+}
+const cardStatus = (d) =>
+  verdicts[d.grades.recon] ||
+  (d.phase === 'Zoekpost'
+    ? 'Het is onzeker waar deze ruimte lag en of ze in 1935–1939 nog bestond.'
+    : d.status)
 let chosen = 'B1-04',
   grades = gradesByMode.recon,
   shown = new Set(),
@@ -71,7 +122,7 @@ function setFloor(level, detail = '') {
   keepFrame()
   if (!originalViews) originalViews = Object.fromEntries([...view.options].map((o) => [o.value, o.text]))
   const options = floors[level].views || originalViews
-  $('scope').options[0].text = level === 'overzicht' ? 'Hele station en plein' : 'Alles op dit blad'
+  $('scope').options[0].text = level === 'overzicht' ? 'Alle ruimtes en gebouwen' : 'Alles op deze kaart'
   if (level !== floor) {
     view.replaceChildren(...Object.entries(options).map(([id, t]) => new Option(t, id)))
     floor = level
@@ -166,7 +217,7 @@ function indexOfFloor() {
   const extra =
     first && f.extra
       ? block(
-          'Nog te lokaliseren',
+          'Ligging nog onzeker',
           '<div class="tags">' + f.extra.map((k) => keyLink(k)).join('') + '</div>',
         )
       : ''
@@ -178,19 +229,19 @@ function indexOfFloor() {
         ? 'Plattegrond uit 1892. De indeling na de brand van 1934 is onzeker.'
         : floor === 'torens'
           ? f.description
-          : 'Kies een onderdeel op de kaart of in de lijst voor de bronnen en de toelichting.'
+          : 'Kies een ruimte op de kaart of in de lijst om de bronnen te bekijken.'
   $('card').innerHTML =
     '<div class="head"><div><div class="eyebrow">Plattegrond · ' +
     visible.length +
-    ' onderdelen</div><h1>' +
+    ' op de kaart</div><h1>' +
     esc(title) +
-    '</h1></div><button class="primary" id="shareLevel">Kopieer kaartlink</button></div><textarea hidden readonly id="copytext" aria-label="Kaartlink"></textarea><p>' +
+    '</h1></div><button class="primary" id="shareLevel">Kopieer link naar kaart</button></div><textarea hidden readonly id="copytext" aria-label="Kaartlink"></textarea><p>' +
     esc(description) +
     '</p><div class="floorlist">' +
     groupList +
     '</div>' +
     extra +
-    block('Tekeningen bij dit niveau', sourceLinks ? '<div class="tags">' + sourceLinks + '</div>' : '')
+    block('Bronnen bij deze kaart', sourceLinks ? '<div class="tags">' + sourceLinks + '</div>' : '')
   $('shareLevel').onclick = () => shareLink(location.href.split('#')[0] + levelPath(floor, view.value))
 }
 function openFloor(level, detail, id) {
@@ -220,12 +271,10 @@ function floorNotice() {
   if (!onLevel()) return ''
   if (aligned && floor === 'ondergronds')
     return 'Stippellijnen bij de loods en het ketelhuis markeren de opgangen. De omvang van de kelders is onzeker.'
-  if (view.value === 'plein')
-    return 'Schematische ligging van de bijgebouwen. Lichte vormen zijn onderzoeksgebieden.'
-  if (floor === 'torens')
-    return 'Bouwdelen per toren. Vloeren en toegang boven de bordessen zijn onzeker.'
+  if (view.value === 'plein') return 'De lichte vlakken tonen waar de gebouwen mogelijk stonden.'
+  if (floor === 'torens') return 'Boven de trappen is onzeker waar vloeren en doorgangen zaten.'
   if (floor === 'kap')
-    return 'Verschillende kaphoogten. De stippellijn markeert de loods als zoekgebied.'
+    return 'Verschillende kaphoogten. De stippellijn toont waar de zolder van de loods kan hebben gelegen.'
   if (floor === 'ondergronds')
     return view.value === 'tunnels'
       ? 'Grijze contouren tonen de perrons erboven.'
@@ -356,6 +405,7 @@ const titleText = (d) =>
       d.id,
       d.title,
       d.group,
+      phaseNames[d.phase] || '',
       d.terms,
       d.outside
         ? 'bijgebouw ' +
@@ -413,12 +463,10 @@ function sidebar(scroll = false) {
       (!tint || (has(facts, k) && grade(k) === tint))
     )
   })
-  $('count').textContent =
-    onLevel() && filtered.length === shown.size
-      ? shown.size + ' op dit blad'
-      : filtered.length + ' / ' + (onLevel() ? shown.size : keys.length)
+  const total = onLevel() ? shown.size : keys.length
+  $('count').textContent = filtered.length === total ? String(total) : filtered.length + ' van ' + total
   $('mobile').replaceChildren(
-    new Option('Kies een onderdeel…', ''),
+    new Option('Kies een ruimte of gebouw…', ''),
     ...filtered.map((k) => new Option(k + ' · ' + C[k].title, k)),
   )
   $('mobile').value = !browsing && filtered.includes(chosen) ? chosen : ''
@@ -462,17 +510,17 @@ function sidebar(scroll = false) {
   $('items').innerHTML =
     list ||
     (onLevel()
-      ? '<p class="hint">Geen resultaat op dit blad. <a href="#niveau/overzicht">Naar alle niveaus</a></p>'
-      : '<p class="hint">Geen resultaat. Probeer een andere zoekterm of herstel de filters.</p>')
+      ? '<p class="hint">Geen resultaat op deze kaart. <a href="#niveau/overzicht">Terug naar overzicht</a></p>'
+      : '<p class="hint">Geen resultaat. Probeer een andere zoekterm of wis de filters.</p>')
   $('reset').hidden = !(q || scope || mapped || tint)
   $('mobile').disabled = !filtered.length
-  if (!filtered.length) $('mobile').options[0].text = 'Geen onderdelen gevonden'
+  if (!filtered.length) $('mobile').options[0].text = 'Geen resultaten'
   if (innerWidth <= 840 && (q || scope)) openFilters(true)
   $('onmap').textContent = onLevel()
-    ? 'Alle niveaus'
+    ? 'Terug naar overzicht'
     : mapped
-      ? 'Alle onderdelen'
-      : 'Toon kaartselectie in lijst'
+      ? 'Toon de hele lijst'
+      : 'Beperk lijst tot deze kaart'
   const cur = $('items').querySelector('[aria-current]')
   if (scroll && cur) {
     const box = $('items').getBoundingClientRect(),
@@ -594,7 +642,8 @@ function plaza(compact = false, ghost = false) {
 }
 function legend() {
   const front = ['plein', 'oud'].includes(view.value)
-  $('mode').hidden = front
+  $('modeField').hidden = $('mode').hidden = $('legendBlock').hidden = front
+  $('legendTitle').textContent = legendTitles[mode.value]
   $('legend').innerHTML = front
     ? ''
     : Object.entries(grades)
@@ -618,7 +667,8 @@ function legend() {
             '</button>'
           )
         })
-        .join('') + (view.value === 'all' ? '<span><i class="dot o"></i> Plein</span>' : '')
+        .join('') +
+      (view.value === 'all' ? '<span><i class="dot o"></i> Bijgebouwen aan het plein</span>' : '')
 }
 $('legend').onclick = (e) => {
   const b = e.target.closest('button')
@@ -657,7 +707,7 @@ let aligned = false,
 function prepareCompare() {
   $('region').replaceChildren(
     ...Object.entries(cuts).map(([id, [label]]) => new Option(label, id)),
-    new Option('Eigen uitsnede', 'custom'),
+    new Option('Eigen selectie', 'custom'),
   )
   $('region').lastElementChild.disabled = true
   $('towerStages').innerHTML = Object.entries(stages)
@@ -780,14 +830,14 @@ const mapNames = {
   'B1-09': 'Perrongaanderij',
   'B1-10': 'Pleingaanderij',
   'B1-11': 'Halkap',
-  'B2-01': 'Wachtzaal III',
+  'B2-01': 'Wachtzaal 3e kl.',
   'B3-01': 'Buffet',
   'B3-02': 'Buffetkamer',
   'B3-05': 'Kelder',
   'B3-07': 'Onderbouw?',
   'B3-08': 'Buffetkelder?',
   'B4-01': 'Restauratie',
-  'B5-01': 'Wachtzaal I/II',
+  'B5-01': 'Wachtzaal 1e/2e kl.',
   'B6-01': 'Damessalon',
   'B6-02': 'Kapper',
   'B7-01': 'Garderobe',
@@ -837,8 +887,8 @@ const mapNames = {
   'C4-05': 'Bagage',
   'C5-02': 'Zuidhelling',
   'C5-03': 'Noordhelling',
-  'C5-04': 'Wacht I/II',
-  'C5-05': 'Wacht III',
+  'C5-04': 'Wachthuis 1e/2e kl.',
+  'C5-05': 'Wachthuis 3e kl.',
   'C5-08': 'Seinhuis',
 }
 // Bij inzoomen blijven de letters in schermpixels leesbaar. Genereer alleen
@@ -920,12 +970,13 @@ function showFrame(seek) {
   for (const option of view.options) {
     if (!isLayer(floor, option.value)) continue
     option.hidden = aligned || option.index !== 0
-    option.text = aligned ? 'Detailblad openen…' : 'Terug naar vaste schaal'
+    option.text = aligned ? 'Detailtekening kiezen…' : 'Terug naar de kaart'
   }
   $('alignBack').hidden = aligned
   $('fixedhint').querySelector('span').textContent = aligned
-    ? 'Vaste schaal en positie'
-    : 'Detailblad · eigen schaal'
+    ? 'Kies een ruimte voor foto’s en bronnen.'
+    : 'Detailtekening op eigen schaal'
+  $('mapHelp').hidden = !aligned
   $('towerStages').hidden = floor !== 'torens' || !aligned
   for (const button of $('towerStages').querySelectorAll('button'))
     button.setAttribute('aria-pressed', String(button.dataset.stage === view.value))
@@ -1029,21 +1080,21 @@ function layout(seek = false) {
   $('areas').querySelector('summary').textContent =
     areas.length +
     ' ' +
-    (areas.length === 1 ? 'onderdeel met onzekere ligging' : 'onderdelen met onzekere ligging')
+    (areas.length === 1 ? 'plek waarvan de ligging onzeker is' : 'plekken waarvan de ligging onzeker is')
   $('uncertain').innerHTML = areas.map((k) => keyLink(k, C[k].title)).join('')
   $('mapinfo').textContent =
     (!browsing && !shown.has(chosen)
-      ? 'Gekozen onderdeel niet op dit blad. '
+      ? 'Deze plek staat niet op deze kaart. '
       : !browsing && zones[chosen]
         ? zones[chosen][1] + ' '
         : '') +
     (onLevel()
       ? floorNotice()
       : view.value === 'oud'
-        ? 'Vroegere aanleg, schematisch.'
+        ? 'Het plein in een eerdere periode, schematisch weergegeven.'
         : view.value === 'plein'
-          ? 'Schematisch · lichtere vormen zijn onderzoeksgebieden.'
-          : 'Schematische kaart · aantallen voor alle 156 binnenruimtes.')
+          ? 'Van de lichtgekleurde gebouwen is de plaats onzeker.'
+          : 'De aantallen per kleur gelden voor alle 156 binnenruimtes.')
   legend()
   if (mapped || onLevel()) sidebar()
 }
@@ -1063,7 +1114,7 @@ sheet.onkeydown = (e) => {
 }
 function unfold(flag, seek = true) {
   $('mapbody').hidden = !flag
-  $('fold').textContent = flag ? 'Kaart inklappen' : 'Kaart uitklappen'
+  $('fold').textContent = flag ? 'Verberg kaart' : 'Toon kaart'
   $('fold').setAttribute('aria-expanded', flag)
   $('map').classList.toggle('compact', !flag)
   if (flag) layout(seek)
@@ -1147,7 +1198,7 @@ document.addEventListener(
     box.classList.add('unavailable')
     box.innerHTML =
       '<span>Voorbeeld niet beschikbaar. ' +
-      (box.id === 'canvas' ? 'Gebruik de vindplaats hieronder.' : 'Open de vindplaats ↗') +
+      (box.id === 'canvas' ? 'Open de bron via de link hieronder.' : 'Open de bron ↗') +
       '</span>'
     if (box.id !== 'canvas' && S[ref]?.url) {
       const a = document.createElement('a')
@@ -1180,7 +1231,7 @@ function refLinks(s) {
     s.rights ? ext(s.rights, s.credit) : '',
     s.url && has(D, m[0])
       ? docLink(m[0], 'Lees dossier')
-      : ext(s.url, s.url.startsWith('http') ? 'Vindplaats' : 'Document'),
+      : ext(s.url, s.url.startsWith('http') ? 'Open de bron' : 'Open het document'),
   ]
     .filter(Boolean)
     .join('　')
@@ -1209,8 +1260,8 @@ function figure(id, i) {
     u = d.uses[i]
   if (!u) return ''
   return (
-    '<select aria-label="Kies beeld ' +
-    id +
+    '<select aria-label="Kies ' +
+    (id === 'b' ? 'de tweede afbeelding' : 'een afbeelding') +
     '" data-slot="' +
     id +
     '">' +
@@ -1239,7 +1290,7 @@ function figure(id, i) {
     '</select>' +
     shot(u, i) +
     '<figcaption><span class="kind">' +
-    esc(u.origin + '　·　' + u.role) +
+    esc(originLabel(u.origin) + '　·　' + u.role) +
     '</span><div>' +
     caption(u) +
     '</div></figcaption>'
@@ -1252,11 +1303,13 @@ function paint() {
   $('progress').textContent = idx + 1 + ' / ' + album.length
   $('prev').disabled = $('next').disabled = album.length < 2
   $('whole').hidden = !u.crop?.length
-  $('whole').textContent = full ? 'Naar uitsnede' : 'Hele blad'
+  $('whole').textContent = full ? 'Toon uitsnede' : 'Hele afbeelding'
   $('vlinks').innerHTML = refLinks(s)
   $('desc').innerHTML =
     '<small>' +
-    esc(uniq([u.origin || s.origin, u.role, s.archive, s.more].filter(Boolean)).join(' · ')) +
+    esc(
+      uniq([originLabel(u.origin || s.origin), u.role, s.archive, s.more].filter(Boolean)).join(' · '),
+    ) +
     '</small><p>' +
     esc(u.text || s.info) +
     '</p><div class="tags">' +
@@ -1324,7 +1377,11 @@ function sourceRow(u, key, context = false) {
     '<div class="row">' +
     (s.img ? shot(u, key, true) : '') +
     '<div><div class="kind">' +
-    esc(uniq([s.code, s.kind, u.origin || s.origin, u.role, s.date].filter(Boolean)).join(' · ')) +
+    esc(
+      uniq([s.code, s.kind, originLabel(u.origin || s.origin), u.role, s.date].filter(Boolean)).join(
+        ' · ',
+      ),
+    ) +
     '</div><h3>' +
     esc(sourceTitle(s)) +
     '</h3>' +
@@ -1342,7 +1399,7 @@ function sourceRow(u, key, context = false) {
     '</div>' +
     (related.length
       ? '<details><summary>' +
-        (context ? 'Onderdelen' : 'Ook gebruikt bij') +
+        (context ? 'Bijbehorende ruimtes en gebouwen' : 'Ook gebruikt bij') +
         ' (' +
         related.length +
         ')</summary><div class="tags">' +
@@ -1372,7 +1429,7 @@ function material() {
         '" ' +
         (activeGroup === g ? 'aria-current="true"' : '') +
         '>' +
-        esc(g || 'Alles') +
+        esc(g ? originLabel(g) : photo ? 'Alle foto’s' : 'Alle soorten') +
         ' · ' +
         arr.filter((u) => !g || category(u) === g).length +
         '</button>',
@@ -1383,10 +1440,8 @@ function material() {
     '<div class="tags chips">' +
     buttons +
     '</div><p class="hint">' +
-    (photo
-      ? 'De bijschriften onderscheiden een interieurfoto, de omgeving en vergelijkingsmateriaal. '
-      : '') +
-    'Elke uitsnede heeft een eigen vermelding.</p>' +
+    (photo ? 'Het bijschrift vertelt of je de ruimte zelf ziet of een voorbeeld van elders. ' : '') +
+    'Verschillende uitsneden van hetzelfde beeld tellen apart mee.</p>' +
     selected.map((u) => sourceRow(u, d.uses.indexOf(u))).join('')
   )
 }
@@ -1397,7 +1452,12 @@ function summary(d, base) {
         '<p class="' +
         (i === 0 ? 'intro' : /^\*\*(Let op|Nog onzeker|Open vraag)/.test(t) ? 'warn' : '') +
         '">' +
-        inline(t, base) +
+        inline(
+          t.replace(/^\*\*([^*]+)\*\*/, (s, title) =>
+            summaryTitles[title] ? '**' + summaryTitles[title] + '**' : s,
+          ),
+          base,
+        ) +
         '</p>',
     )
     .join('')
@@ -1419,7 +1479,7 @@ function details(d, all = false) {
         '<details ' +
         (!all && i < 2 ? 'open' : '') +
         '><summary>' +
-        esc(t) +
+        esc(sectionTitles[t] || t) +
         '</summary>' +
         prose(lines.join('\n'), '') +
         '</details>',
@@ -1458,7 +1518,7 @@ function renderCard() {
   const tabs = [
     ['', 'Overzicht'],
     ['foto', 'Foto’s', mediaCount],
-    ['materiaal', 'Bronnen', uses.length - mediaCount],
+    ['materiaal', 'Andere bronnen', uses.length - mediaCount],
     ['vergelijk', 'Vergelijk beelden', imgs.length > 1 ? null : 0],
   ]
   const valid = tabs.filter(([, t, n]) => n !== 0)
@@ -1520,27 +1580,27 @@ function renderCard() {
     (currentTab === '' && related.length <= 3
       ? ''
       : block(
-          isFront(chosen) ? 'Gekoppelde binnenruimtes' : 'Gekoppelde bijgebouwen',
+          isFront(chosen) ? 'Bijbehorende binnenruimtes' : 'Bijbehorende bijgebouwen',
           taglist(related),
-        )) + block('Samen bekijken', taglist(same))
+        )) + block('Bekijk ook', taglist(same))
   $('card').innerHTML =
     '<div class="head"><div><div class="crumbs">' +
     esc(chosen) +
     '　/　' +
     esc(d.group) +
     '<span>' +
-    esc(d.phase) +
+    esc(phaseNames[d.phase] || d.phase) +
     '</span>' +
     roomLevels(chosen) +
     '</div><h1 tabindex="-1">' +
     esc(d.title) +
     '</h1><p class="status">' +
     (has(facts, chosen) ? '<i class="dot ' + d.grades.recon + '"></i>' : '') +
-    esc(d.status) +
-    '</p></div><div class="links"><button id="mapup" class="plain">Kaart ↑</button>' +
+    esc(cardStatus(d)) +
+    '</p></div><div class="links"><button id="mapup" class="plain">Terug naar de kaart ↑</button>' +
     '<button id="share" class="primary">Kopieer link</button>' +
-    '</div></div><textarea hidden readonly id="copytext" aria-label="Overdracht"></textarea>' +
-    '<nav class="tabs" aria-label="Informatie over het onderdeel">' +
+    '</div></div><textarea hidden readonly id="copytext" aria-label="Tekst om te kopiëren"></textarea>' +
+    '<nav class="tabs" aria-label="Beschrijving, foto’s en bronnen">' +
     valid
       .map(
         ([key, t, n]) =>
@@ -1566,7 +1626,7 @@ function renderCard() {
     '<div class="section links">' +
     '<a href="#bronnen/' +
     encodeURIComponent(chosen) +
-    '">Zoek in het register</a><button class="plain" id="toMap">Naar kaart ↑</button></div>'
+    '">Alle bronnen voor deze plek</a><button class="plain" id="toMap">Terug naar de kaart ↑</button></div>'
   $('mapup').onclick = $('toMap').onclick = () => {
     unfold(true)
     window.scrollTo(0, 0)
@@ -1613,8 +1673,13 @@ function sourcesMatching(q) {
   if (precise) return [precise]
   return canonical.filter((k) => match(srcText[k], q))
 }
-opt($('kind'), uniq(canonical.map((k) => S[k].kind)).sort(), 'Alle soorten')
-opt($('origin'), uniq(canonical.map((k) => S[k].origin)).sort(), 'Alle herkomsten')
+opt($('kind'), uniq(canonical.map((k) => S[k].kind)).sort(), 'Alle soorten bronnen')
+$('origin').replaceChildren(
+  new Option('Alle locaties', ''),
+  ...uniq(canonical.map((k) => S[k].origin))
+    .sort()
+    .map((k) => new Option(originLabel(k), k)),
+)
 function catalog(pg = 0) {
   const q = norm($('sq').value),
     part = keys.find((k) => norm(k) === q),
@@ -1634,7 +1699,11 @@ function catalog(pg = 0) {
   sourcePage = pg
   collection = matches.map((ref) => ({ ref }))
   $('scnt').textContent =
-    matches.length + ' van ' + canonical.length + ' broncodes' + (part ? ' voor ' + C[part].title : '')
+    (matches.length === canonical.length
+      ? String(canonical.length)
+      : matches.length + ' van ' + canonical.length) +
+    ' bronnen' +
+    (part ? ' voor ' + C[part].title : '')
   $('sources').innerHTML =
     collection
       .slice(pg * 14, pg * 14 + 14)
@@ -1671,10 +1740,15 @@ function clearCatalog(val = '') {
 }
 $('srst').onclick = () => clearCatalog()
 const docKinds = ['Brononderzoek', 'Kamerhoofdstukken', 'Werkwijze']
-opt(
-  $('dg'),
-  docKinds.filter((g) => papers.some((k) => D[k].group === g)),
-  'Alle dossiers',
+const docLabel = (k) =>
+  ({
+    Kamerhoofdstukken: 'Per gebouwdeel',
+    Brononderzoek: 'Historisch onderzoek',
+    Werkwijze: publicSite ? 'Uitleg bij de kaart' : 'Handleidingen',
+  })[k] || k
+$('dg').replaceChildren(
+  new Option('Alle onderwerpen', ''),
+  ...docKinds.filter((g) => papers.some((k) => D[k].group === g)).map((k) => new Option(docLabel(k), k)),
 )
 function library() {
   const q = norm($('dq').value),
@@ -1687,7 +1761,7 @@ function library() {
         if (!found.length) return ''
         return (
           '<h2>' +
-          esc(group) +
+          esc(docLabel(group)) +
           '</h2><div class="grid">' +
           found
             .map((k) => {
@@ -1710,7 +1784,7 @@ function library() {
           '</div>'
         )
       })
-      .join('') || '<p>Geen passende dossiers.</p>'
+      .join('') || '<p>Geen resultaten. Kies een ander onderwerp of een andere zoekterm.</p>'
 }
 $('dq').oninput = $('dg').onchange = library
 function reader(k, anchor = '') {
@@ -1718,10 +1792,14 @@ function reader(k, anchor = '') {
     u = k + (anchor ? '#' + anchor : '')
   if (!has(D, k)) return ($('reader').innerHTML = '<a href="#onderzoek">Terug naar alle onderzoeken</a>')
   const table = k.endsWith('.csv')
+  const guide = $('mapHelp').getAttribute('href') === docurl(k)
+  const mapTarget = guide
+    ? levelPath(floor, view.value, !browsing && shown.has(chosen) ? chosen : '')
+    : $('tabMap').getAttribute('href')
   $('reader').innerHTML =
     '<div class="links"><a href="#onderzoek">← Onderzoek</a>' +
-    (browsing
-      ? '<a href="' + esc($('tabMap').getAttribute('href')) + '">Terug naar de kaart</a>'
+    (guide || browsing
+      ? '<a href="' + esc(mapTarget) + '">Terug naar de kaart</a>'
       : keyLink(chosen, 'Terug naar ' + C[chosen].title)) +
     (publicSite ? '' : ext(u, 'Afzonderlijk openen')) +
     '</div><h1>' +
@@ -1765,7 +1843,7 @@ function results() {
           : '')
       : ''
   const a = many(
-    q ? 'Onderdelen' : 'Snel naar',
+    q ? 'Ruimtes en gebouwen' : 'Snel naar',
     found,
     (k) =>
       '<a href="#' +
@@ -1788,7 +1866,7 @@ function results() {
       '">' +
       esc(S[k].title) +
       '<small>' +
-      esc(S[k].code + ' · ' + S[k].kind + ' · ' + S[k].origin) +
+      esc(S[k].code + ' · ' + S[k].kind + ' · ' + originLabel(S[k].origin)) +
       '</small></a>',
     'source',
   )
@@ -1803,7 +1881,7 @@ function results() {
           '">' +
           esc(D[u].title) +
           '<small>' +
-          esc(D[u].group) +
+          esc(docLabel(D[u].group)) +
           '</small></a>',
         'docs',
       ) || '<p>Geen resultaten. Probeer een andere spelling of een bronnummer.</p>'
@@ -1914,7 +1992,7 @@ function route() {
     if (type === 'library') library()
     if (type === 'reader') reader(part, extra)
     document.title =
-      (type === 'reader' ? D[part]?.title : type === 'library' ? 'Onderzoek' : 'Bronnen') +
+      (type === 'reader' ? D[part]?.title : type === 'library' ? 'Onderzoek' : 'Foto’s en bronnen') +
       ' · Station Nijmegen'
     return
   }
