@@ -70,6 +70,67 @@ Alle maten staan in `interieur.toml` onder [gaanderij], met bron en methode per 
   dorpel. Je kunt er alleen aan het perron doorheen, via de doorgang op het loopvlak.
 - Het plan van het model ligt op 959-3211. Overlays op F33161, F65729, F65730, F65731 en F65733 staan in de pull request.
 
+### Dierenkop met open muil · [#319](https://github.com/thwhendriks/oud-nijmegen/issues/319)
+
+De [proefkaart](../../../../ornamenten/gaanderijkapiteel.toml) vergelijkt twee **verschillende**
+kapitelen op [RAN F65733](https://hdl.handle.net/21.12122/201168) uit 1892. De uitsneden zijn
+gemeten op de scan van 3156 × 2520 px. Links en rechts zijn steeds gezien vanuit de camera.
+
+| Plaats | Uitsnede x, y, breedte, hoogte | Waarneming | Stand van de proef |
+|---|---|---|---|
+| PEN2 · x = 11,82 m | 2120, 385, 575, 730 | Links loopt de band van de neus over in het oor. De schaduw reikt tot de wang. Rechts staat een gegroefd blok. | Eén steen op de gaanderij, 0°. De kop aan de andere korte kant is gespiegeld. |
+| PEN3 · x = 8,63 m | 2570, 1430, 250, 265 | De band en het blok wisselen van kant. Beide sleuven zijn te zien. | Vergelijking na 180° in de losse proef. De steen in de hal blijft voorlopig staan zoals hij was. |
+| KN4 · x = 5,125 m | geen leesbaar detail | De schacht is smaller en er is minder hoogte onder de boog. | Afzonderlijke proef op 215/245 van de breedte en 255/380 van de hoogte. |
+
+**Maat en bevestiging (A).** Op HUA 959-3211 geeft 100 mm op de maatlat circa 590 px.
+Bij schaal 1 op 50 is dat 118 px/m. De linker planhelft toont de overeenkomstige zuilen
+aan de zuidkant. De harten bij (2565, 2062) en (2941, 2059) liggen circa 376 px uiteen,
+ofwel 3,19 m. De rechterhelft toont het gewelfplan. De schacht van 245 mm blijft circa
+10 mm breder dan van het plan afgelezen. De halsring en de dekplaat van 508 × 296 mm
+behouden hun profiel. In gebouwassen ligt de dekplaat van PEN2 op (11,82, 13,7776, 9,78) m.
+De fotoprojectie van #252 gebruikt 9,7835 m. Alleen de camera neemt dat verschil van 3,5 mm over.
+
+**Vorm (B en C).** Beide wangen krijgen dezelfde holte onder het oog en een brede rug naar de
+mondhoek. Aan de blokzijde eindigt de groef boven de oorvoet. Het verloop van
+de schaduw en de ongelijke wenkbrauwen volgen de opname (B). De diepte van de sneden, de wang in
+de schaduw, de afgewende kop en het midden van de lange kant blijven interpretaties (C). De
+bovenkaak, beide sleuven, gekruiste banden en halsring behouden de maten van #252. De foto
+is uitsluitend gebruikt om de vorm te beoordelen.
+
+**Symmetrie.** De spiegeling in het hart van de steen staat loodrecht op de lange as.
+Eén korte kant wordt tot het gewenste aantal vlakken teruggebracht. Pas daarna wordt het
+gaas gespiegeld. Zo staat bij het omlopen de band aan de andere kant van de neus. De twee
+wangen krijgen hetzelfde reliëf. De ongelijkheid van de wenkbrauwen binnen één kop en de
+lokken ertussen volgen de foto. Op het plaatsblad kun je de twee koppen over elkaar schuiven.
+De uitvoertoets vergelijkt de posities en de draairichting van de driehoeken na spiegeling.
+Bij de vlakke plaat en de gedraaide profielen worden alleen de punten vergeleken.
+
+**Meting van de proef.** Aan weerszijden van de muil ligt de bovenkaak 78,8 mm voor de
+opstaande liprand. Halverwege de muil liggen beide sleuven 31,3 mm achter de brug
+ertussen. Die diepte volgt uit het model. De opname bevestigt de twee openingen.
+Op 72 mm links van het midden ligt de huid 6,4 mm dieper dan voorheen op 100 mm onder
+de plaat en 4,2 mm verder naar voren op 140 mm eronder. Zo vangt de rug onder het oog
+strijklicht. Vanaf de halvloer op 1,67 m ooghoogte verkort de muil sterk en verdwijnt
+de onderrand grotendeels achter de halsring. De foto vanaf de gaanderij laat meer zien.
+
+**Kaart C als vormproef.** Dit schetsblad van ChatGPT Images combineert de twee
+foto-uitsneden en het voor- en zijaanzicht van ronde één. Het is dus afhankelijk van het
+model. De overloop van oor naar jukbeen en de schaduw van de bovenlip zijn in Blender
+apart beproefd onder bewolking bij PEN2 en PEN3 en van dichtbij onder strijklicht. Een
+extra terugligging tot 6,5 mm onder de wenkbrauw en een rug tot 3,5 mm verder naar voren
+maken de donkere buitenhoek van het oog breder. De scan laat er een korte plooi zien.
+Een tot 4,5 mm hogere welving achter de lip verandert de slagschaduw nauwelijks.
+Deze extra ingrepen vervallen. Ook de scherpe ooglidsnede uit de vergroting, de
+versmalde schacht (op de kaart circa 67% van de plaatbreedte, in het model 82,8%)
+en de invulling van het middenblad leveren geen nieuwe brongegevens op.
+
+**Verdeling.** De [plaatskaart](../../../../ornamenten/gaanderijkapiteel-plaatsen.html) hoort
+bij de lokale collectie. De 16 grote kapitelen aan de zijbeuken en de 8 aan de middenbeuk staan
+per halve rij om en om gedraaid. De 8 kleine hebben geen draaiing. Buiten PEN2 en PEN3 is
+dit ritme C. De instelling `gaanderij.dierenkop` heeft drie standen. `proef` wijzigt alleen PEN2,
+`uit` herstelt alle oude vormen en `alle` dient om de herhaling te toetsen. Een besluit over
+het gebruik per plaats volgt na de beeldvergelijking en de beoordeling door Tim.
+
 ## Waar bronnen elkaar tegenspreken
 
 - **Hek.** Op F65731 en F65733 (1892) is er nog geen hek, op F65729 en F65730 (1895) wel. Het model heeft het hek.
@@ -92,8 +153,9 @@ Alle maten staan in `interieur.toml` onder [gaanderij], met bron en methode per 
 
 ## Onderdelen
 
-- Niet opgedeeld. Het hek, het kapiteel en de roos zijn afdrukken van één origineel. De lichte kijker en het webmodel hebben in
-  plaats van de roos een eenvoudig blok.
+- Het hek en de roos worden herhaald. De kapitelen delen één gaas per uitvoering.
+  In de proefstand van #319 heeft PEN2 een eigen gaas. De lichte kijker en het webmodel
+  hebben in plaats van de roos een eenvoudig blok.
 
 ## Beantwoorde vragen
 

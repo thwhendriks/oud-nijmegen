@@ -628,6 +628,8 @@ zuiltje_m = [0.245, 0.36, 0.356, 0.284]
 zuiltje_voet_m = [0.11, 0.335, 0.455, 0.54]
 # het kapiteel zelf staat in bouwlib/beelden/gaanderijkapiteel.py: dekplaat 0,508 m langs de muur en 0,296 m dwars erop
 kapiteel_hoog_m = 0.38
+# #319. Eén groot exemplaar voor de beoordeling. Andere standen zijn "uit" en "alle".
+dierenkop = "proef"
 # dikte van de muur op de zuiltjes en halve lengte van het muurblok op de dekplaat; schuine rand aan voor- en achterkant: langs de
 # muur, in de diepte, en waar hij begint en op volle breedte is (vanaf het begin van het kwartboogje); ring en uitstek van de blokken
 muur_m = 0.255
@@ -734,6 +736,7 @@ zuiltje_voet_m = [0.32, 0.62, 0.735, 0.875, 0.95]
 kapiteel_m = [10.12, 10.375]
 
 [gaanderij.verantwoording]
+"dierenkop" = { bron = "RAN F65733 (1892), HUA 959-3211", methode = "Proef op x 11,82 aan het perron. De band loopt in het oor over. Bij x 8,63 wisselt hij van kant met de gegroefde wenkbrauw (B). Ondersnijding en wangrug onder de band, precieze diepte van de groef, tegenoverliggende kop en herhaling bij de kleinere maat zijn interpretaties.", betrouwbaarheid = "C" }
 "rand_m (plaats), hart_m, zuiltjes_m, muurpijler_m" = { bron = "HUA 959-3211, F65729, F65730, F65731 en F65733", methode = "Van het blad. F65730 (perron) en F65729, F65731 en F65733 (plein) geven dezelfde plaats op 5 cm. In de hoek met de kopwand tekent het blad het zuiltje op x 14,33. Daar staat in het model (en op F65730) de gemetselde pijler van het gewelf, het zuiltje schuift 0,17 m en staat er nu vlak naast", betrouwbaarheid = "A" }
 "dwars_m" = { bron = "HUA 959-3211, rechterhelft", methode = "Dikte en plaats van het blad. De onderkant staat op geen tekening. In de middenbeuk is de muurpijler op F33161 tot 11,6 m vrij te zien, dus het muurtje begint daarboven; in de zijbeuken op de geboorte van de grote boog, omdat F65733 daaronder niets toont (C). De ronde hoek begint op de achterkant van de muur: op F65733 loopt er niets langs het zuiltje omlaag", betrouwbaarheid = "C" }
 "penant_m" = { bron = "HUA 959-3211", methode = "Breedte en uitstek van het blad, het hart op dat van het zuiltje. Op F33161 is het voorvlak te zien van het loopvlak tot 11,6 m, met de steenbanden eromheen. Daarboven doorgetrokken tot de zoldering (C)", betrouwbaarheid = "B" }

@@ -723,6 +723,49 @@ def hekpaneel(B, half, hoog, tussen, stijl, regel):
         buis(B, "ijzer", pad, .010, 3 if licht else 5)
 
 
+def kapiteelplaatsen(p):
+    """Vaste plekcodes, op elke halve rij van buiten naar binnen. De kleine tellen vanaf het plein."""
+    g = p.data["gaanderij"]
+    for naam, code in (("plein", "pl"), ("perron", "pe"), ("midden", "mp"), ("midden_perron", "mr")):
+        m = g[naam]
+        dek = m["boog_m"][0][0] if naam.startswith("midden") else m["boog_m"][0]
+        xs = m["zuiltjes_m"]
+        for x in sorted(s*u for u in xs for s in (-1, 1)):
+            nr = xs.index(abs(x)) + 1
+            plek = code + ("n" if x > 0 else "z") + str(nr)
+            # F65733 toont de wisseling op pen2 en pen3. Elders is dit een aanname.
+            yield plek, Matrix.Translation((x, m["hart_m"], p.z+dek)) @ Matrix.Rotation(pi if nr % 2 else 0, 4, "Z")
+    v = g["vakken"]
+    breed = v["zuiltje_m"][0]/g["zuiltje_m"][0]
+    laag = (v["kapiteel_m"][1]-v["kapiteel_m"][0])/g["kapiteel_hoog_m"]
+    for x in p.assen:
+        for nr, (l, h) in enumerate(v["openingen_m"], 1):
+            plek = ("kn" if x > 0 else "kz") + str(nr)
+            yield plek, Matrix.Translation((x, (l+h)/2, p.z+v["kapiteel_m"][1])) @ Matrix.Diagonal((breed, breed, laag, 1))
+
+
+def zet_kapitelen(binnen, p, klei, fijnheid):
+    """Eén gedeeld gaas per uitvoering. De eenvoudigste webvorm blijft ongewijzigd."""
+    g = p.data["gaanderij"]
+    keuze = g["dierenkop"]
+    if keuze not in ("uit", "proef", "alle"):
+        raise ValueError(f"Onbekende stand voor gaanderij.dierenkop {keuze!r}")
+    mallen = {}
+    for plek, matrix in kapiteelplaatsen(p):
+        nieuw = fijnheid > 0 and (keuze == "alle" or (keuze == "proef" and plek == "pen2"))
+        if nieuw in mallen:
+            ob = mallen[nieuw].copy()
+            bpy.context.scene.collection.objects.link(ob)
+        else:
+            vorm = gaanderijkapiteel.kapiteel(fijnheid, nieuw=nieuw)
+            ob = mallen[nieuw] = afdruk("gaanderijkapiteel", vorm, g["betrouwbaarheid"], klei)
+        ob.matrix_world = matrix
+        if nieuw:
+            ob["ornament"] = "gaanderijkapiteel"
+            ob["ornament_plek"] = plek
+        binnen[ob.name] = ob
+
+
 def afdrukken(binnen, p, klei, licht, rijk=True):
     """Hekken, kapitelen en rozen: een origineel per soort, de rest deelt het gaas."""
     from .beelden import rozet                              # pas hier: het gereedschap staat bij het perron, en dat haalt zijn lampen weer uit de hal
@@ -738,34 +781,26 @@ def afdrukken(binnen, p, klei, licht, rijk=True):
             binnen[k.name] = k
 
     hoog, eind, stap, stijl, regel = g["hek_m"]
-    hekken, koppen, rozen = {}, [], []
+    hekken, rozen = {}, []
     for naam in ("plein", "perron", "midden", "midden_perron"):
         m = g[naam]
         xs = [s*x for x in m["zuiltjes_m"] for s in (-1, 1)]
         zijden = [sorted(xs)] if naam.startswith("midden") else [sorted(x for x in xs if x*s > 0) for s in (-1, 1)]
-        dek = m["boog_m"][0][0] if naam.startswith("midden") else m["boog_m"][0]
         for reeks in zijden:
             for i, (a, b) in enumerate(zip(reeks, reeks[1:])):
                 hekken.setdefault(round((b-a)/2, 2), []).append(Matrix.Translation(((a+b)/2, m["hart_m"], top)))
                 deel = {q: m[q][i == 1] for q in ("boog_m", "schouder_m")} if naam.startswith("midden") else m
                 kop, onder, _ = punt((b-a)/2, deel, g)
                 rozen += [Matrix.Translation(((a+b)/2+s*kop, m["hart_m"], z+onder)) @ Matrix.Rotation(s*pi/2, 4, 'Z') for s in (-1, 1)]
-            # Op F65733 zijn twee kapitelen naast elkaar (x 11,82 en 8,63) elkaars spiegelbeeld: om en om een halve slag gedraaid.
-            koppen += [Matrix.Translation((x, m["hart_m"], z+dek)) @ Matrix.Rotation(0 if abs(x) in m["zuiltjes_m"][1::2] else pi, 4, "Z") for x in reeks]
     from . import render
     for i, (half, plaatsen) in enumerate(sorted(hekken.items())):
         B = geo.Bouwer(1 if licht else 2).kies(f"hek{i+1}")
         hekpaneel(B, half, hoog, (eind, stap), stijl, regel)
         ob = render.maak_objecten(B, {f"hek{i+1}": g["betrouwbaarheid"]}, klei)[f"hek{i+1}"]
         zet(ob.name, ob, plaatsen)
-    v = g["vakken"]
-    # In de open vakken is het kapiteel zoveel smaller als de schacht, en lager.
-    breed, laag = v["zuiltje_m"][0]/g["zuiltje_m"][0], (v["kapiteel_m"][1]-v["kapiteel_m"][0])/g["kapiteel_hoog_m"]
-    for x in p.assen:
-        for l, h in v["openingen_m"]:
-            koppen.append(Matrix.Translation((x, (l+h)/2, z+v["kapiteel_m"][1])) @ Matrix.Diagonal((breed, breed, laag, 1)))
-    ob = afdruk("gaanderijkapiteel", gaanderijkapiteel.kapiteel(0 if licht else 2 if rijk else 1), g["betrouwbaarheid"], klei)
-    zet("gaanderijkapiteel", ob, koppen)
+    aantal = len(binnen)
+    zet_kapitelen(binnen, p, klei, 0 if licht else 2 if rijk else 1)
+    aantal = len(binnen)-aantal
     if rijk and not licht:                                  # de lichte uitvoeringen hebben een eenvoudig blok, zie vak()
         zet("gaanderijroos", afdruk("gaanderijroos", rozet.gaanderijroos(), g["betrouwbaarheid"], klei, "steen"), rozen)
-    print(f"gaanderij: {sum(map(len, hekken.values()))} hekken in {len(hekken)} soorten, {len(koppen)} kapitelen")
+    print(f"gaanderij: {sum(map(len, hekken.values()))} hekken in {len(hekken)} soorten, {aantal} kapitelen")
