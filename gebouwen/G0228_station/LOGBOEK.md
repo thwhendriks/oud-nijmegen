@@ -5045,3 +5045,11 @@ De bron en de webuitgave worden afzonderlijk bijgehouden. De gewijzigde nissen,
 vensterbanken en tegelrichting vragen bij een volgende webbouw controle van de
 geometrie, belichting, contactkaarten en galm. De bouw van vóór dit besluit
 toont nog de oude nissen en vensterbanken.
+
+## 29 december 2026 · Geluid onder de luifel (Codex GPT-6)
+
+In de gecombineerde webbouw krijgen vijf van de 470 driehoeken van het
+luifeldak een zichtbare achterkant. De geluidscontrole herkende de aparte
+materiaalnaam `rug_luifeldak` niet. Die valt nu net als `luifeldak` onder
+`stof.dak` in three/geluid.toml. De coëfficiënten blijven gelijk. De controle
+met de 315 groepen uit de nieuwe bouw geeft voor elke groep één indeling.
