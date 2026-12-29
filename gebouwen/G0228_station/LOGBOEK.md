@@ -4642,3 +4642,91 @@ Wat er per ornament nog niet klopt, met foto en model naast elkaar aan Tim laten
 - **Verspringt de tijd,** dan volgen lucht, licht en belichting de zon anderhalve seconde lang sneller. Zonder dat werd het beeld van nacht naar ochtend even wit.
 - **Raakvlakken.** Alles in het paneel is op een staande en een liggende telefoon minstens 48 beeldpunten hoog.
 - **Nog niet geprobeerd:** Safari en een echte telefoon, en wat het schuiven daar aan rekentijd kost.
+
+## 28-12-2026: snijwerk van de perrondeuren (#308, Claude Code)
+
+- **Aanleiding.** De eigenaar vroeg naar de vorm van de houten deuren tussen hal en perron: het snijwerk was te vlak. De maten van de bladen zelf klopten.
+- **Meting.** F45949 en F65728 zijn met de camera's uit #27 rechtgezet op het voorvlak van het blad. Afschuining 0,022 m langs de ruiten en 0,018 m langs de
+  onderpanelen, met stops van 0,07 tot 0,15 m; de dunne regels zijn boven en onder afgeschuind; de buitenste ruit heeft een licht gebogen bovenhoek.
+- **Lat op de sluiting: smaller, niet breder.** Op F45949 lijkt hij 0,1 m breed. De twee foto's kijken van weerskanten en geven allebei 0,046 m breed en 0,031 m
+  dik; de rest van de donkere baan is de zijkant in de schaduw.
+- **Beslag.** Kruk 0,08 m (hal) en 0,11 m (vleugels) hoger; hengsels naar de foto. Het onderste hengsel van de haldeur is te donker om te zien (B).
+- **Geldt ook voor de vleugels en voor de halkant** van de deuren, die uit dezelfde functie komen. De halkant blijft een aanname (C).
+- **Toets.** Renders vanaf de camera's van beide foto's, naast de foto. Buitenkant bouwen 139 s.
+
+## 28-12-2026: spleet boven de gaanderij dicht (#288, Claude Code)
+
+- **Oorzaak.** `onder_dak()` sneed in de zijbeuken plafond en muur af langs het doorgetrokken steile dakvlak. Het echte dak heeft een holle voet en ligt daar hoger.
+- **Oplossing.** Het afsnijden gebeurt alleen nog in de middenstrook, en bij de muur boven de zuilen pas boven de laagste plek van het echte dak.
+  Zonder dat tweede stuk stak die muur door het dak; de pasproef vond dat.
+- **Toets.** 76.800 stralen vanaf de vloer van beide zijbeuken naar de naad tussen plafond en muur. In het vorige model bereikten 2.922 ervan de
+  buitenkant, nu geen enkele. De pasproef slaagt.
+- **W27 verbeterd:** boven de gaanderij horen geen eigen ribgewelfjes. Het vlakke plafond blijft, als aanname (C).
+- **Nog te doen.** Het licht van de hal opnieuw bakken, samen met de open deuren van #308.
+
+## 28-12-2026: deuren van de hal open (#308, Claude Code)
+
+- **Wat open staat.** Alle zes deuren aan het plein, de zes klapdeuren van het tochtportaal aan de kant van de hal, en de zes deuren naar het perron waar je vanuit de hal bij kunt.
+  Dicht blijven: de deur achter de loketten, de deuren in de noordwand, de twee klapdeuren in de zijschotten van het portaal en alle deuren van de kamers.
+- **Een keuze, geen vondst.** Alleen de twee deuren links aan het plein stonden in 1935 open (GN11218). Op GN11219 zijn de middendeuren dicht. De rest staat open
+  omdat de eigenaar dat koos. De draairichting naar het perron en die van de klapdeuren komt van 959-3210 (A); de hoeken zijn een aanname (C).
+- **Losse bladen.** De haldeuren aan het perron en de klapdeuren waren één geheel met hun kozijn. Elk open blad is nu een eigen voorwerp met dikte, twee
+  uitgewerkte kanten en de oorsprong op de hengsels. De stand staat in graden in `gebouw.toml` en `interieur.toml`; met 0 is de deur weer dicht.
+- **Toets.** Elk blad is vergeleken met alles eromheen: er is alleen nog contact bij de hengsels. Daarvoor zijn de perronbladen 2 cm korter, zit er 16 mm boven de
+  pleinbladen en hangen de portaalbladen 8 mm vrij van de vloer. Smalste doorgang: 1,26 m bij de deur uiterst links aan het plein.
+  Bij de deuren is de enige hoogtesprong 3,6 cm, van de hal naar het perron.
+- **Nog te doen.** Licht, botsingen en geluid in de volledige kijker.
+
+## 28-12-2026: deuren van de wachtkamer 3e klasse open (#308, Claude Code)
+
+- **Besluit van de eigenaar.** De drie deuren binnen schuiven 67, 38 en 30 cm op, zodat ze uitkomen bij de deuren in de gevel. Er blijft 2, 19 en 12 cm verschil over.
+  Dat wijkt af van F33162. Verder kan niet: het kader staat dan al tegen de zuidwand of een muurpijler.
+- **Open.** De bladen van de gevel zijn losse voorwerpen, zoals bij de hal, met een licht geschilderde binnenkant (F65728). De dichte bladen die er binnen tegenaan
+  zaten, zijn weg.
+- **Stand: 92 graden (C).** Op F65728 staan beide bladen van een gelijke deur ongeveer 120 graden open, nagemeten met de camera uit #27. Het dossier zei: plat tegen de
+  pijler; dat is verbeterd. In het model raakt een blad vanaf 94 graden een steenblok op de plint.
+- **Achterkanten.** Kozijn en kalf binnen hadden geen achterkant. Achter een dichte deur viel dat niet op, vanaf het perron nu wel. Hersteld.
+- **Toets.** Elk blad raakt alleen iets binnen 3 cm van zijn scharnieren. Vrije doorgang 1,49, 1,41 en 1,49 m; de enige sprongen zijn de dorpel van 2 cm en 3,6 cm naar
+  het perron.
+
+## 28-12-2026: houtwerk van de wachtkamer 3e klasse is van hout (#308, Claude Code)
+
+- **Aanleiding.** De eigenaar zag dat het houtwerk lichtgrijs was. Bijna al het hout in deze zaal bleek van het materiaal `steen`, ook deuren, kozijnen en schroten.
+- **Besluit van de eigenaar.** De schroten met lijst en fries zijn grijsgroen geschilderd. Deuren, kaders, kozijnen en toonbank zijn licht eiken, de vloer is dof en
+  grijsbruin. F33162 is zwart-wit en toont alleen licht en donker; de kleuren zijn een aanname (C).
+- **Nieuwe houtstof.** Het eiken van het loket paste niet: de nerf werd op licht hout grof en vlekkerig, liep overal verticaal en had slijtplekken op handhoogte.
+  `fijn_hout` heeft een fijne nerf die met elk onderdeel meeloopt.
+- **Schroten.** De naden liggen nu om de 11,85 cm, onder elk klaverblad, zoals op F33162. Dat was een geschatte 10,5 cm.
+- **Vloer.** Elk vloerdeel is een eigen vlak, in drie tinten.
+- **Een restauratie met AI** van F33162 gaf de richting voor de kleur, maar is geen bron. Ze tekent de schroten glad en maakt van de bovenste rij van het fries klavers.
+- **Alleen in de kijker, en al langer zo.** De vloer van de kamer boven de zaal zakte 38 cm door het plafond en bedekte balken en gewelfjes. Die vloer ligt nu net
+  boven het gewelf. De vitrage aan het perron stak door het houtwerk; in deze zaal is ze weg, want F33162 toont geen gordijnen en de deuren staan open.
+
+## 28-12-2026: open deuren in de volledige kijker (#308, #288, Claude Code)
+
+- **Lopen (bouw de60a59f).** Elke open deur is heen en terug te lopen: 6 aan het plein, 6 van de hal naar het perron en 3 van de wachtkamer. De loopproef geeft tussen de
+  standpunten geen enkele fout. `toets_mist.mjs`: alles goed.
+- **Geluid.** Rekent vanzelf met de open deuren. Van de hal naar het perron, 12 m: van -34 dB door glas naar -15 dB vrij. Nagalm in de hal van 5,3 naar 4,2 s en in de
+  wachtkamer van 3,7 naar 2,7 s; onder de kap gelijk. Berekend, niet beluisterd.
+- **Nog zichtbaar fout.** Van het perron gezien bedekt het eiken binnenkozijn een deel van elke ruit in de bovenlichten van de wachtkamer. Dat is het restant van 2, 19 en 12 cm:
+  de zaal ligt in het model te ver naar het noorden (dossier 0.1.9). Het gaat pas weg als de zaal zelf verschuift.
+- **Levend weer.** Het raster paste niet meer: 2% van de perrondeuren lag waar het raster geen licht had. Daarom is het opnieuw berekend,
+  met 24 standen van de zon. Nu raakt het raster nergens meer het model (`licht_raster.py past`: 0,0% binnen en buiten). `toets_licht.mjs` slaagt.
+- **Rekentijd.** Mac mini M1, losse Chromium, 1400 x 900, 60 beelden per seconde, 6 februari 1937 om 11.15 uur, helder. Som van de stappen op de videokaart in ms,
+  twee rondes om en om, ruim 125 metingen per getal. Vóór: het model dat online staat, met dezelfde code.
+
+  | Plek | Vóór | Na |
+  |---|---|---|
+  | Plein | 19,4 en 19,1 | 19,3 en 19,0 |
+  | Voor de open deur | 21,3 en 21,5 | 21,6 en 21,6 |
+  | Hal, naar het perron | 21,0 en 21,1 | 21,2 en 21,3 |
+  | Hal, naar het plein | 27,4 en 27,6 | 27,5 en 27,6 |
+  | Perron | 20,2 en 19,9 | 20,6 en 20,0 |
+  | Wachtkamer 3e klasse | 17,9 en 17,6 | 19,6 en 18,9 |
+
+  Alleen in de wachtkamer kost het meer, ruim 1 ms: daar kijk je nu het perron op.
+- **Toetsen op deze bouw.** `loopproef.mjs`, `springproef.mjs` (4.500 ritten: nooit door een muur of vast), `toets_mist.mjs`, `toets.mjs`, `toets_paneel.mjs` en
+  `toets_start.mjs` slagen. Geluid (`toets_station.mjs zicht`, 60.000 lijnen): 98% van de dichte lijnen is ook in de kijker dicht en 98% van de vrije lijnen vrij, zoals in
+  de vorige bouw.
+- **'s Nachts.** De wachtkamer is donker: daar brandt geen lamp. Uit de verlichte hal valt geen zichtbare lichtvlek naar buiten. Dat was met dichte deuren ook zo, maar
+  het valt nu op.

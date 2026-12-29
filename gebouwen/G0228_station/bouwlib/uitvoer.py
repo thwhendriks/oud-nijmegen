@@ -999,6 +999,8 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
         standen = {f"deurblad_{d['naam']}_{kant}": graden for d in onder_luifel.get("deur", []) for kant, graden in zip(("links", "rechts"), d["stand_graden"])}
         for naam, k in _ontbundel(werk.pop("deuren"), plekken).items():
             k.name = naam + "_web"
+            if naam.startswith("deurblad_perron_"):             # dicht staat zo'n blad ongedraaid (perrongevel.haldeurbladen)
+                standen[naam] = abs(math.degrees(k.matrix_world.to_euler().z))
             if naam in standen:
                 k["stand_graden"] = float(standen[naam])        # zo ver staat het blad in dit bestand open; 0 is dicht
             werk[naam] = k

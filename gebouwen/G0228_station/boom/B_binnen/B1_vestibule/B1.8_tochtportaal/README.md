@@ -92,7 +92,9 @@ Hoogten in meters boven de vloer, gemeten op het vlak van het portaal. `interieu
   zijfront en ca. 22 px in het middenfront, oftewel 6 tot 10 cm. Eerst leek dat 19 tot 60 px. Ruim de helft kwam door de camera
   uit [camera], die ongeveer 0,4 graden te scheef staat (gevonden bij B1.1, issue 9). De rest past bij een portaal dat iets
   dichter bij het plein staat, terwijl 959-3210 het juist verder de hal in tekent. Het portaal is blijven staan.
-- **Deuren dicht:** op F33161 zijn de middendeuren dicht. In eerdere versies stonden ze open voor een ingangsbeeld.
+- **Deuren open (#308):** de zes vleugels aan de hal staan 90 graden open, het portaal in. Het zijn klapdeuren naar twee kanten (de bogen op 959-3210, A); kant en hoek
+  zijn een aanname (C), en dat ze openstaan is een keuze van de eigenaar. Op F33161 zijn de middendeuren dicht en staat er één zijdeur op een kier.
+  De lichte streep van die kier begint onder de lijst: de bovenlichten draaien niet mee en blijven dus staan. De twee klapdeuren in de zijschotten zijn dicht.
 - **Zelfde timmerwerk als het plaatskaartenbureau:** de gebruiker zag dat de uitsnede van het bureau hier terugkomt. De meting past
   daarbij: op F65729 steekt de buik van de stijl 0,016 m uit, precies de afschuining van de stijlen van het bureau, en op F65731
   volgen inkeping, insnoering, blok en schacht elkaar op als bij het hoekloket (x 2010-2180, y 1965-2145). Eerst stonden hier

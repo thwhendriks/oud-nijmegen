@@ -81,7 +81,7 @@ bron = "Massieve houten deur: 'wooden_door', pyroomacoustics. Tegenhouden: een h
 betrouwbaarheid = "B"
 
 [stof.hout]
-materialen = ["houtwerk", "houtwerk_licht", "kamerhout", "kozijn", "kozijn_licht", "raamhout", "luifelhout", "luifelrand", "lijst", "kap", "loketluik", "zolderhout", "eiken_bureau", "zuil", "kapper_rood", "tramhuis_hout", "windveer", "venster_wit", "dwarsligger"]
+materialen = ["houtwerk", "houtwerk_licht", "kamerhout", "kozijn", "kozijn_licht", "raamhout", "luifelhout", "luifelrand", "lijst", "kap", "loketluik", "zolderhout", "eiken_bureau", "eiken_licht*", "eiken_donker", "wandverf", "wandnaad", "zuil", "kapper_rood", "tramhuis_hout", "windveer", "venster_wit", "dwarsligger"]
 neemt_op = [0.18, 0.12, 0.10, 0.09, 0.08, 0.07, 0.07]
 houdt_tegen_db = [20, 22, 24, 26, 24, 26, 28]
 strooit = 0.15
@@ -89,7 +89,7 @@ bron = "Hout van 16 mm op regels: 'wood_16mm', pyroomacoustics. Tegenhouden: ges
 betrouwbaarheid = "C"
 
 [stof.houten_vloer]
-materialen = ["kamervloer", "planken", "vloerhout"]
+materialen = ["kamervloer", "planken*", "vloerhout"]
 neemt_op = [0.09, 0.06, 0.05, 0.05, 0.05, 0.04, 0.04]
 strooit = 0.05
 bron = "Houten vloer op balken: 'audience_floor', pyroomacoustics"

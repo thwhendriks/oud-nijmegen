@@ -216,6 +216,15 @@ def metsel(B, pad, r, materialen, n, begin=0, soort=None):
     B.vlak("steen", rand)
 
 
+def werk_af(binnen, B):
+    """Bekleedt en polijst de delen van het interieur zoals ze uit render.maak_objecten komen, ook wat als los voorwerp is neergezet (Bouwer.plaats)."""
+    vormen = {naam: vorm for naam, vorm, _ in B.plaatsen}
+    for naam, ob in binnen.items():
+        bekleed(ob.data, B.vormen[vormen[naam]] if naam in vormen else B.delen[naam])
+        if naam.split(".")[0] in ("zuilen", "lampen", "bogen", "buffet", "gewelf", "betimmering", "loketten", "windvang", "gaanderij"):
+            polijst(ob.data)
+
+
 def bekleed(me, vlakken):
     """Lokale meters per band of per raam. Koppel vóór het lassen van hoekpunten."""
     hout = ("lijst", "kap", "eiken", "eiken_bureau")

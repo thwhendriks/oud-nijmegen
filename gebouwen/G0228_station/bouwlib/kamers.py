@@ -198,6 +198,8 @@ def kamers(B, schil, p, zonder=(), grof=False):
     alle, gebouwd, gehangen = [], 0, 0
     for d in k["kamer"]:
         c = Kamer(k, d, k["lagen"], glas)
+        if d["laag"] == "verdieping" and "wachtkamer" not in zonder and min(c.maat["oost"], p.wr) - max(c.maat["west"], p.wl) > .1:
+            c.z0 = max(c.z0, p.wz + p.data["wachtkamer"]["hoogte_m"] + .05)     # niet door het gewelf van de zaal eronder (F33162) heen (#308)
         alle.append(c)
         if "in_plaats_van" not in d or d["in_plaats_van"] in zonder:
             _kamer(B, k, c)
@@ -208,6 +210,8 @@ def kamers(B, schil, p, zonder=(), grof=False):
             for g in c.gaten[w]:
                 soort = next((s for x, laag, s in v["ramen"] if w == "plein" and laag == c.d["laag"] and abs((g[2] + g[3]) / 2 - x) < .4), None)
                 if w == "perron" and "plein" in c.gevels:        # van gevel tot gevel: niet erdoorheen kijken
+                    if "in_plaats_van" in c.d and c.d["in_plaats_van"] not in zonder:
+                        continue            # een uitgewerkte zaal met open deuren (#308): door de bovenlichten zie je van het perron alleen het plafond
                     soort = "heel"
                 for a, b, o, t in v["delen"].get(soort, []):
                     u0, u1 = c.langs(w, g[2] + (g[3] - g[2]) * a, g[2] + (g[3] - g[2]) * b)

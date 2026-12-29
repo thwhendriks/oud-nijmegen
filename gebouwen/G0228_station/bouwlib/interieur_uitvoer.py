@@ -54,7 +54,7 @@ def opname(p, B, schil, binnen, buiten, naam, klei):
             for mat, punten in vlakken:
                 if deel in ("hal", "betimmering") and min(q.y for q in punten) < p.d+.4:
                     continue
-                if deel in ("wachtkamer", "buffet") and mat != "planken":
+                if deel in ("wachtkamer", "buffet") and not mat.startswith("planken"):
                     if min(q.y for q in punten) < p.wv+.24 or min(q.z for q in punten) > p.wtop-.48:
                         continue
                 selectie.vlak(kleur, punten)

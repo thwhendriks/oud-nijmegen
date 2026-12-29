@@ -80,6 +80,8 @@ Alle maten staan in `interieur.toml` onder [gaanderij], met bron en methode per 
 
 ## Interpretatie
 
+- **Vlak plafond in de zijbeuken.** 959-3211 tekent boven de gaanderij geen ribben, en op F65729 zie je daar het grote gewelf van de zijbeuk, geen eigen
+  gewelfjes (W27, verbeterd in #288). Het vlakke plafond en zijn hoogte blijven een aanname (C).
 - Middelste boog en zoldering boven het perron tussen de zuilenrijen: geen bron, gelijk aan het plein (C).
 - Onderkant van de dwarsmuurtjes achter de zuiltjes. Het blad geeft alleen de plaats. In de middenbeuk is de muurpijler op F33161 tot
   11,6 m vrij te zien, dus het muurtje begint daarboven. In de zijbeuken staat het op 10,25 m (C).
