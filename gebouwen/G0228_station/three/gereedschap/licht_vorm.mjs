@@ -72,7 +72,11 @@ for (const zone of ['buiten', 'binnen']) for (const { naam, info, pos, nor, uv1,
   }
   // De bak geeft van een metaal alleen het matte deel van de kleur. In een tegel zit dat al zo, in een vaste kleur nog niet.
   const vast = mat?.kleur ?? [0.5, 0.5, 0.5], metaal = mat?.metaal ?? 0, mats = mat?.tegel ? vast : vast.map((x) => x * (1 - metaal)), dof = /gras$/.test(info.mat) ? 1 : mat?.dof ?? 0;
-  const echt = som[3] ? som.slice(0, 3).map((x) => x / som[3]) : mats, glans = mats.map((x) => 0.04 * (1 - dof) * (1 - metaal) + (x / (1 - metaal)) * metaal);
+  const echt = som[3] ? som.slice(0, 3).map((x) => x / som[3]) : mats;
+  // Bij een vaste kleur en volledig metaal is het matte deel nul. De oorspronkelijke kleur
+  // is de grenswaarde van de glans. Terugrekenen uit nul gaf 0/0 bij het glas van de telefooncel.
+  const glans = metaal === 1 && !mat?.tegel ? vast : mats.map((x) => 0.04 * (1 - dof) * (1 - metaal) + (x / (1 - metaal)) * metaal);
+  if (!glans.every(Number.isFinite)) throw new Error(naam + ': ongeldige glans voor de lichtberekening');
   groepen.push({ naam, zone, opp: Math.round(opp * 100) / 100, mat: info.mat, soort: info.soort, px: info.lm?.px ?? 0, nv: n, ni: idx.length, pos: schrijf(pos), nor: schrijf(nor), uv: uv1 ? schrijf(uv1) : -1, idx: schrijf(idx), kl: kl ? schrijf(kl) : -1, kleur: mats, echt, glans, ruw: mat?.tegel?.ruw_gemiddeld ?? mat?.ruw ?? 0.6, gloed: mat?.gloed ?? [0, 0, 0] });
 }
 closeSync(fd);

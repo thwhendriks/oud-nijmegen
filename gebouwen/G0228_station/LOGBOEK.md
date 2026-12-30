@@ -5419,3 +5419,17 @@ De vijf materiaalpatronen met een unieke vlakindeling zijn ook met een
 achterkant getoetst. De achterkant van de nisschilderingen kreeg daarbij
 dezelfde klankstof als de voorkant. Die achterkant kwam in de vorige
 bouw niet voor en kan bij een gewijzigde doorkijk wel ontstaan.
+
+### 30 december 2026 · Codex · glans van de telefooncel bij #343
+
+Bij de eerste vormberekening van het gezamenlijke station kreeg het
+lichtprogramma drie lege glanswaarden voor cel_glas. Het spiegelende
+deel van de mengshader gebruikt metaalwaarde 1. De vaste kleur is dan
+de grenswaarde van de glans. Die waarde gaat nu rechtstreeks mee.
+De berekening weigert een niet-eindige glans vóór het schrijven van JSON.
+
+De toets op alle 469 groepen vond alleen bij het glas van de telefooncel
+een verschil. De glasdoorlaat, de shader en de berekende geometrie blijven
+gelijk. De eerste vormstap duurde circa 35 seconden. De kleuruitvoer
+duurde 2.887 seconden en blijft bruikbaar. De volgende stap is de
+zichttoets met de gecorrigeerde waarden.
