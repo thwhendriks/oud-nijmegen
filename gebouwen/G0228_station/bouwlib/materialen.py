@@ -978,6 +978,8 @@ def maak_alle(kleuren=None, schil=None, luifel=None, vloer=0.0):
     interieur_materialen.wachtkamerhout(interieur_bogen.kleuren())      # de open deuren naar het perron zijn aan de binnenkant van hetzelfde hout
     deur = kl.get("deur", {})
     interieur_materialen.hout("deur", interieur_bogen.kleuren()[deur.get("hout", "eiken_bureau")], vloer, deur.get("dof", 0), deur.get("donker", 1))
+    # B1-11. Het hout van de klokkap is zichtbaar zonder verflaag.
+    effen("kaal_hout", c("kaal_hout", (0.17, 0.12, 0.075)), 0.75)
     effen("houtwerk", (0.035, 0.055, 0.04, 1), 0.45, vuil=0.2)
     effen("houtwerk_licht", (0.55, 0.52, 0.42, 1), 0.5, vuil=0.2)
     effen("vloerhout", (0.20, 0.165, 0.125, 1), 0.85, vuil=0.35)      # ongeverfd laadplankier: op HUA 809779 zo grijs als de keien (tint: C)

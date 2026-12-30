@@ -5401,3 +5401,16 @@ Blender voegde bij camera 11 het achtervoegsel .001 toe omdat de maas al
 dezelfde naam had. De hercontrole op het bewaarde bestand onderscheidt beide
 objecttypen. De eerste kijkerproef gebruikt de nieuwe code op de eerdere
 webgegevens. De gezamenlijke export en webtoets volgen afzonderlijk.
+
+### 30 december 2026 · Codex · materiaalcontrole bij #343
+
+Bij de gezamenlijke materiaalcontrole bleek dat de klokkap wel een kleur
+had in gebouw.toml, maar nog geen eigen Blender-materiaal. Het ongeverfde
+hout gebruikt nu die kleur. De matte afwerking met ruwheid 0,75 is een
+aanname (C). De echte objectbouw met materialen slaagt in beide
+detailstanden met 227 en 723 vlakken. Er is geen station gerenderd.
+
+Voor het nieuwe interieur, de klokkap en het plein zijn 75 namen aan het
+bestaande klankmodel gekoppeld. De toewijzingen zijn schattingen. De
+controle met stofVan slaagt ook op de 315 groepen van de vorige bouw.
+Controleer opnieuw na de gezamenlijke export en het maken van achterkanten.
