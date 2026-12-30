@@ -5414,3 +5414,8 @@ Voor het nieuwe interieur, de klokkap en het plein zijn 75 namen aan het
 bestaande klankmodel gekoppeld. De toewijzingen zijn schattingen. De
 controle met stofVan slaagt ook op de 315 groepen van de vorige bouw.
 Controleer opnieuw na de gezamenlijke export en het maken van achterkanten.
+
+De vijf materiaalpatronen met een unieke vlakindeling zijn ook met een
+achterkant getoetst. De achterkant van de nisschilderingen kreeg daarbij
+dezelfde klankstof als de voorkant. Die achterkant kwam in de vorige
+bouw niet voor en kan bij een gewijzigde doorkijk wel ontstaan.

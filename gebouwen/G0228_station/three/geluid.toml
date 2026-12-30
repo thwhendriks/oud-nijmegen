@@ -41,7 +41,7 @@ bron = "Schoon metselwerk, vlak gevoegd: 'Smooth brickwork with flush pointing',
 betrouwbaarheid = "B"
 
 [stof.pleister]
-materialen = ["kalk", "gewelfkalk", "kamerwand", "kamerplafond", "schildering_hal", "papier_hal", "tramhuis_papier", "mbs_wand", "bord_*", "mededeling_*", "inkt", "wijzerplaat*", "cijferlak", "wapen_*", "zwart_bord", "halte_bord", "room", "rug_mededeling_*", "rug_papier_hal",
+materialen = ["kalk", "gewelfkalk", "kamerwand", "kamerplafond", "schildering_hal", "papier_hal", "tramhuis_papier", "mbs_wand", "bord_*", "mededeling_*", "inkt", "wijzerplaat*", "cijferlak", "wapen_*", "zwart_bord", "halte_bord", "room", "rug_mededeling_*", "rug_papier_hal", "rug_schildering_hal",
     "papier", "chefbehang", "chefdruk", "restauratiepapier", "salonpapier", "zaalpapier", "zaalbies", "mbs_krijt", "mbs_inkt", "mbs_pak", "mbs_druk"]
 neemt_op = [0.02, 0.02, 0.03, 0.04, 0.05, 0.05, 0.05]
 strooit = 0.1
