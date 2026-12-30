@@ -27,7 +27,7 @@ def bouw(B, D):
     if B.detail < 1:
         return
     B.vorm("tunnel")
-    t = Tunnel(B, lig, d)
+    t = Tunnel(B, lig, d, hoofd=True)
     t.vloeren()
     for w in d["wand"]:
         t.wand(w)
@@ -45,12 +45,27 @@ def bouw(B, D):
     zet(B, NAAM, "tunnel")
     if t.fijn:
         t.nagels()
-    h = hek.Hek(B, lig.z(d["dekplaat"]["stuk"][0]["lijn_m"][0][1]), d["hek"])
-    for i, l in enumerate(d["hek"]["lijn"]):
-        h.lijn(f"{i + 1}", l, d["leuning"])
+    hellinghekken(B, lig, d)
     B.kies("perronzijde")
     if not t.web:
         _tegels(B, d["tegel"], lig.peil)
+
+
+def hellinghekken(B, lig, d):
+    """Alleen de twee eerste stijlen bij de afgeschuinde kop van de helling."""
+    h = hek.Hek(B, lig.z(d["dekplaat"]["stuk"][0]["lijn_m"][0][1]), d["hek"])
+    for i, l in enumerate(d["hek"]["lijn"]):
+        if l["begin"] == "schoor":
+            x, y = l["punten_m"][0]
+            for steen in d["dekplaat"]["stuk"][:2]:
+                c0, c1 = steen["dwars_m"]
+                if c0 < y < c1 and "a" in _einden(steen["kop"]):
+                    rand = steen["lijn_m"][0][0] + d["dekplaat"]["schuin_m"]
+                    if 0 < x - rand < d["hek"]["eindstijl"]["schoor_m"][1] + .030:
+                        # Halve voet 30 mm, minstens 10 mm vlakke steen ervoor.
+                        l = dict(l, kop_schoor_m=math.floor((x - rand - .040) * 100 + 1e-7) / 100)
+                    break
+        h.lijn(f"{i + 1}", l, d["leuning"])
 
 
 def _op(lijn, x):
@@ -63,8 +78,18 @@ def _op(lijn, x):
     return lijn[-1][1]
 
 
+def _einden(waarde):
+    """In 959-3219 van begin naar einde. In de bouwbron heet dit [begin, eind]."""
+    if isinstance(waarde, str) and waarde in ("", "a", "b", "ab"):
+        return waarde
+    if isinstance(waarde, (list, tuple)) and len(waarde) == 2 and all(type(v) is bool for v in waarde):
+        return "".join(naam for naam, aan in zip("ab", waarde) if aan)
+    raise ValueError(f"Ongeldige einden voor hardstenen dekplaat: {waarde!r}")
+
+
 class Tunnel:
-    def __init__(self, B, lig, d):
+    def __init__(self, B, lig, d, hoofd=False):
+        self.hoofd = hoofd
         self.B, self.lig, self.d, self.web = B, lig, d, getattr(B, "web", False)
         self.fijn = B.detail > 1 and not self.web
 
@@ -311,14 +336,14 @@ class Tunnel:
 
     # --- trappen --------------------------------------------------------------------------------------------------------
 
-    def treden(self, K, treden, onder, c0, c1, mat="hardsteen", begin=None, wang=False):
+    def treden(self, K, treden, onder, c0, c1, mat="hardsteen", begin=None, wang=False, neusprofiel=False):
         """Trap die in de richting van a daalt. treden: [neus, bovenkant]; onder: de vloer waar de laatste op uitkomt."""
         n, terug = self.d["tree"]["neus_m"], self.d["tree"]["terug_m"]
         lijn, vorig = [], begin
         for i, (a, h) in enumerate(treden):
             volgend = treden[i + 1][1] if i + 1 < len(treden) else onder
             lijn.append((vorig, h))
-            if self.web:
+            if self.web and not neusprofiel:
                 lijn += [(a, h)]
                 vorig = a
             else:
@@ -327,10 +352,35 @@ class Tunnel:
             lijn.append((vorig, volgend))
             lijn.pop() if i + 1 < len(treden) else None
         for p, q in zip(lijn, lijn[1:]):
-            K.vlak([(*p, c0), (*p, c1), (*q, c1), (*q, c0)], mat)
+            if p != q:                                                   # aan de dwarsneus eindigt het bordes op de velling
+                K.vlak([(*p, c0), (*p, c1), (*q, c1), (*q, c0)], mat)
         if wang:                                                         # de zijkant van een trap die vrij uitsteekt
             for c, om in ((c0, -1), (c1, 1)):
                 K.vlak([(*p, c) for p in [(begin, onder), *lijn[::-1]]][::om], mat)
+        return lijn
+
+    def zijtrapvoet(self, K, bovenlijn, x0, x1):
+        """3220 F–F, onder de treden. Beide getrapte zolen zijn 77 cm. De volle breedte is een reconstructie."""
+        a, b = bovenlijn[0][0], bovenlijn[-1][0]
+        # De binnenboog is op de scan nagenoeg raak aan de horizontaal bij de eerste neus.
+        hart, straal, top = a + 0.30, 2.12, 0.105
+        n = 10 if self.web else 26
+        begin, eind = (math.asin((y - hart) / straal) for y in (a + 0.33, a + 2.15))
+        boog = [(hart + straal * math.sin(t), top + straal * (math.cos(t) - 1))
+                for t in (begin + (eind - begin) * i / n for i in range(n + 1))]
+        links = [(a, -0.90), (a - 0.06, -0.90), (a - 0.06, -1.02), (a - 0.11, -1.02),
+                 (a - 0.11, -1.14), (a - 0.16, -1.14), (a - 0.16, -1.26), (a - 0.22, -1.26),
+                 (a - 0.22, -1.38), (a + 0.55, -1.38), (a + 0.55, -1.26), (a + 0.49, -1.26),
+                 (a + 0.49, -1.14), (a + 0.44, -1.14), (a + 0.44, -1.02), (a + 0.38, -1.02),
+                 (a + 0.38, -0.90), (a + 0.33, -0.90)]
+        rechts = [(b - 0.52, -1.14), (b - 0.56, -1.14), (b - 0.56, -1.38), (b + 0.21, -1.38),
+                  (b + 0.21, -1.26), (b + 0.15, -1.26), (b + 0.15, -1.14), (b + 0.10, -1.14),
+                  (b + 0.10, -1.02), (b + 0.05, -1.02), (b + 0.05, -0.90), (b, -0.90)]
+        # Sluit de bestaande hardstenen huid. Alleen de onderrand krijgt een vlak over de breedte.
+        onder = [bovenlijn[0], *links, *boog, *rechts, bovenlijn[-1]]
+        K.plaat([*bovenlijn[::-1], *onder[1:-1]], x0, x1, "baksteen", rand=False)
+        for p, q in zip(onder, onder[1:]):
+            K.vlak([(*p, x0), (*q, x0), (*q, x1), (*p, x1)], "baksteen")
 
     def zijtrap(self):
         """Trap uit de hal naar het eerste vlakke stuk (3220 FF), met wangen in liggende tegels."""
@@ -338,7 +388,11 @@ class Tunnel:
         (x0, x1), (neus, aan), (boven, onder), n = z["x_m"], z["neus_m"], z["hoogte_m"], z["treden"]
         op = (boven - onder) / n
         K = Kader(self.B, (0, 0, self.lig.peil), (0, 1, 0), (0, 0, 1), (1, 0, 0), "hardsteen")
-        self.treden(K, [(neus + aan * i, boven - op * i) for i in range(n)], onder - 0.02, x0, x1, begin=z["begin_m"])
+        voet = z.get("draagwerk", True)
+        lijn = self.treden(K, [(neus + aan * i, boven - op * i) for i in range(n)], onder - 0.02,
+                           x0, x1, begin=z["begin_m"], neusprofiel=voet)
+        if voet:
+            self.zijtrapvoet(K, lijn, x0, x1)
         for x, kant in ((x0, 1), (x1, -1)):
             W = self.kader("y", x, kant)
             veld = [tuple(p) for p in z["veld_m"]]
@@ -356,14 +410,61 @@ class Tunnel:
         self.lijn_vlak(K, [(a0, t["boven_m"][2]), (a1, t["boven_m"][2])], c0, c1)
         for neus, aan, boven, onder, n in (t["boven_m"], t["onder_m"]):
             op = (boven - onder) / n
-            self.treden(K, [(neus + aan * i, boven - op * i) for i in range(n)], onder, y0, y1, begin=begin)
-            begin = neus + aan * (n - 1) - (0 if self.web else self.d["tree"]["terug_m"])
+            lijn = self.treden(K, [(neus + aan * i, boven - op * i) for i in range(n)], onder, y0, y1,
+                               begin=begin, neusprofiel=True)
+            begin = lijn[-1][0]
         x1, h = self.d["x_tussen_m"], t["onder_m"][3]
-        self.lijn_vlak(K, [(begin, h), (x1, h)], y0, y1)
+        # De eerste dwarsneus is het uiteinde van het bordes. De velling komt in plaats van de laatste 8 mm.
+        treden = sorted(tuple(q) for q in t["dwars_m"])
+        vlak = treden[0][0] - 0.008
+        self.draaibordes(K, begin, x1, y0, vlak, h)
         kruis = Kader(self.B, (0, 0, self.lig.peil), (0, 1, 0), (0, 0, 1), (1, 0, 0), "hardsteen")
-        treden = sorted((tuple(q) for q in t["dwars_m"]), key=lambda q: q[0])
-        self.treden(kruis, treden, self.tunnel(0), *t["dwars_x_m"], begin=y1)
+        dwars = self.treden(kruis, treden, self.tunnel(0), *t["dwars_x_m"], begin=vlak, neusprofiel=True)
+        self.lijn_vlak(kruis, [dwars[-1], (treden[-1][0], dwars[-1][1])], *t["dwars_x_m"])
+        if t.get("gewelven", True):
+            self.bordesvoet(K, kruis, lijn, x1, y0, y1, h, dwars)
         self.muurkop()
+
+    def draaibordes(self, K, x0, x1, y0, y1, h):
+        """Verdeling van de hardsteen op L–L en M–M. De voegen liggen vlak met de stenen."""
+        def banden(a, b, voegen):
+            r = 0.002
+            punten = [a, *(u for q in voegen for u in (q - r, q + r)), b]
+            return [(v, w, i % 2) for i, (v, w) in enumerate(zip(punten, punten[1:]))]
+        for a, b, dwars in banden(x0, x1, (1.10, 2.23, 3.34)):
+            for c, e, langs in banden(y0, y1, (19.62, 20.70, 21.91, 22.91)):
+                self.lijn_vlak(K, [(a, h), (b, h)], c, e, "perronvoeg" if dwars or langs else "hardsteen")
+
+    def bordesvoet(self, K, kruis, lijn, x1, y0, y1, h, dwars):
+        """3220 L–L, twee gewelven van 2,15 m met een tussenpenant van 55 cm. M–M geeft de wand onder de draai."""
+        rug, dek = y1 - 0.13, h - 0.17
+        r, n = 1.075, 12 if self.web else 30
+        om = [(-1.11, dek), (-1.11, -4.02)]
+        for a in (-0.56, 2.14):
+            om.append((a, -4.02))
+            om.extend((a + r * (1 - math.cos(w)), -3.735 + r * math.sin(w))
+                      for w in (math.pi * i / n for i in range(n + 1)))
+            om.append((a + 2 * r, -4.02))
+        om.extend([(x1, -4.02), (x1, dek)])
+        K.plaat(om, y0, rug, "baksteen", rand=lambda p, q: not p[1] == q[1] == dek)
+        # Aan de aanloopzijde volgen de laatste vier stootborden de boog tot tegen het bordes.
+        x0 = lijn[-1][0]
+        bovenzijde = [(x, z) for x, z in lijn if x > om[0][0]]
+        wang = [om[0], (x0, dek), *bovenzijde[::-1], (om[0][0], bovenzijde[0][1])]
+        K.plaat(wang, y0, rug, "baksteen", rand=lambda p, q: p[0] == q[0] == om[0][0])
+        # De achterzijde van de plaat ligt op het metselwerk. Geen tweede loopvlak of tweede scheidingsmuur.
+        K.plaat([(x0, dek), (x1, dek), (x1, h), (x0, h)], y0, rug, rand=lambda p, q: p[0] == q[0])
+        a, b = self.d["trap"]["dwars_x_m"]
+        kant = [(rug, dek), (rug, -4.02), (rug - 0.055, -4.02), (rug - 0.055, -4.14),
+                (rug - 0.11, -4.14), (rug - 0.11, -4.26), (rug - 0.165, -4.26),
+                (rug - 0.165, -4.38), (rug - 0.22, -4.38), (rug - 0.22, -4.50)]
+        voet = dwars[-1][0]
+        achter = [(rug + voet - y, z) for y, z in kant[:0:-1]]
+        # Sluit de treden over de breedte zonder hun bestaande bovenzijde te herhalen.
+        rand = [*kant, *achter, dwars[-1]]
+        kruis.plaat([*rand, *dwars[-2:1:-1], dwars[0], (rug, h)], a, b, "baksteen", rand=False)
+        for p, q in zip(rand[1:], rand[2:]):
+            kruis.vlak([(*p, a), (*q, a), (*q, b), (*p, b)], "baksteen")
 
     def muurkop(self):
         """Einde van de muur tussen helling en trap, met een brede pilaster op de kop (3220 LL). De dekplaat ligt eroverheen."""
@@ -416,7 +517,7 @@ class Tunnel:
     def dekplaat(self, s):
         """Stenen met afgeschuinde bovenranden; in de voegen een tong en een groef, zoals 3219 ze tekent.
 
-        kop: einden ("a", "b" of "ab") waar de schuine rand ook over de kop loopt. in: einden die tegen de zijkant van een andere
+        kop: [begin, eind] of letters ("a", "b" of "ab") waar de schuine rand ook over de kop loopt. in: einden die tegen de zijkant van een andere
         plaat komen; daar loopt alleen de bovenkant door over de schuine rand van die plaat, en is het eindvlak weg."""
         d = self.d["dekplaat"]
         c0, c1 = s["dwars_m"]
@@ -426,13 +527,17 @@ class Tunnel:
         diep, halve = d["tong_m"]
         m = (c0 + c1) / 2
         if self.web:
-            profiel = [(-dik, c0), (-dik, c1), (0, c1), (0, c0)]
+            # De kop ligt slechts 7 cm boven het perron. Houd de zichtbare 5 cm afschuining
+            # ook in de lichte kijker. De voegen en de schuinte onder de plaat vervallen.
+            profiel = [(-dik, c0), (-dik, c1), (-t, c1), (0, c1 - t), (0, c0 + t), (-t, c0)]
         else:
             profiel = [(-dik, c0 + o), (-dik, c1 - o), (-dik + o, c1), (-t, c1), (0, c1 - t), (0, m + halve), (0, m), (0, m - halve), (0, c0 + t), (-t, c0), (-dik + o, c0)]
         if oppervlak(profiel) < 0:
             profiel = profiel[::-1]
         lijn = [tuple(p) for p in s["lijn_m"]]
-        kop, tegen = ("", "") if self.web else (s.get("kop", ""), s.get("in", ""))
+        kop, tegen = _einden(s.get("kop", "")), _einden(s.get("in", ""))
+        if set(kop) & set(tegen):
+            raise ValueError("Vrije kop ter plaatse van een aansluitende dekplaat")
         voegen = [] if self.web else s.get("voeg_m", [])
         knik = {p[0]: n for p, n in list(zip(lijn, self.normalen(lijn)))[1:-1]}          # een voeg op een knik ligt in verstek en heeft geen tong
         einden = [(lijn[0], None), *((self.op_lijn(lijn, v), 0 if v in knik else 1 if i % 2 == 0 else -1) for i, v in enumerate(voegen)), (lijn[-1], None)]
@@ -640,39 +745,11 @@ class Tunnel:
         r = self.d["raam"]
         K = self.kader("y", self.d["x_tussen_m"], -1)
         (b0, b1, h0, h1), (g0, g1, k0, k1) = r["buiten_m"], r["glas_m"]
-        t, w, u = r["terug_m"], r["rand_m"], self.d["deur"]["steen_uit_m"]
+        u = self.d["deur"]["steen_uit_m"]
         ring = lambda q: [(g0 - q, k0 - q), (g1 + q, k0 - q), (g1 + q, k1 + q), (g0 - q, k1 + q)]
         buiten = [(b0, h0), (b1, h0), (b1, h1), (b0, h1)]
-        lagen = [(buiten, 0.0), (buiten, u), (ring(w + 0.05), u), (ring(w), u - 0.03), (ring(w), -t)]
-        for (r0, c0), (r1, c1) in zip(lagen, lagen[1:]):
-            for i in range(4):
-                j = (i + 1) % 4
-                K.vlak([(*r0[i], c0), (*r0[j], c0), (*r1[j], c1), (*r1[i], c1)])
-        for (r0, c0), (r1, c1) in zip([(ring(w), -t), (ring(0), -t), ], [(ring(0), -t), (ring(0), -t - 0.03)]):      # de lijst van het raam
-            for i in range(4):
-                j = (i + 1) % 4
-                K.vlak([(*r0[i], c0), (*r0[j], c0), (*r1[j], c1), (*r1[i], c1)], "gietijzer")
-        K.vlak([(*p, -t - 0.022) for p in ring(0)], "glas")
-        # de dag aan de kant van de bagagetunnel
-        xt, xb = self.d["x_tussen_m"], self.d["x_bagage_m"][0]
-        for i in range(4):
-            p, q = ring(w)[i], ring(w)[(i + 1) % 4]
-            K.vlak([(*p, -t - 0.03), (*q, -t - 0.03), (*q, xt - xb), (*p, xt - xb)], "baksteen")
-        if self.web:
-            return
-        v, H, f = r["veld_m"], k1 - k0, r["hoogten"]
-        n = round((g1 - g0) / v)
-        hoog = [k0 + H * q for q in f]
-        breed, dik = r["roede_m"]
-        x = lambda i: g0 + v * i / 2                                       # halve velden
-        staven = []
-        for i in range(n):
-            m = 2 * i + 1
-            staven += [((x(m), hoog[1]), (x(m), hoog[2])), ((x(m), hoog[4]), (x(m), hoog[5]))]
-            for q in (m - 1, m + 1):
-                staven += [((x(q), hoog[0]), (x(m), hoog[1])), ((x(m), hoog[2]), (x(q), hoog[3])), ((x(q), hoog[3]), (x(m), hoog[4])), ((x(m), hoog[5]), (x(q), hoog[6]))]
-        for i, (p, q) in enumerate(staven):
-            K.strip(p, q, breed, -t - 0.02 - EPS * (i % 3), -t + 0.006 - EPS * (i % 3), "gietijzer")
+        from . import tussenraam
+        tussenraam.bouw(K, r, buiten, ring, u, self.d["x_tussen_m"] - self.d["x_bagage_m"][0], self.web)
 
     # --- bagagetunnel, lift en licht ------------------------------------------------------------------------------------
 
@@ -690,32 +767,11 @@ class Tunnel:
             W.vlak([(q0, k0, 0), (q1, k0, 0), (q1, k1, 0), (q0, k1, 0)], "baksteen")
         self.kader("y", x1, -1).vlak([(y0, voet, 0), (licht, voet, 0), (licht, boven, 0), (y0, boven, 0)], "baksteen")
         self.kader("x", y0, 1).vlak([(x0, voet, 0), (x1, voet, 0), (x1, boven, 0), (x0, boven, 0)], "baksteen")
-        (rb, rh), einde, smal = p["rand_m"], d["plafond"]["spoor"]["y_m"][1], d["plafond"]["spoor"]["bagage_tot_x_m"]      # de versnijding onder langs de wanden
-        for V, q0, q1 in ((W, y0, g0), (W, g1, einde), (self.kader("y", x1, -1), y0, licht), (self.kader("y", smal, -1), licht, einde)):
-            V.plaat([(q0, voet), (q1, voet), (q1, rh), (q0, rh)], 0.0, rb, "baksteen", achter=False)
+        from . import dienstwand
+        dienstwand.bouw(self, W, x0, x1, y0, licht, g0, g1)
         K = Kader(B, (0, 0, self.lig.peil), (0, 1, 0), (0, 0, 1), (1, 0, 0), "hardsteen")
-        ly0, ly1 = L["y_m"]
-        balk = [p["eerste_m"] + p["veld_m"] * i for i in range(p["aantal"])]
-        eerste = next(x for x in balk if x > ly1)
-        self.troggen(K, ly1, p["y_m"][1], {**p, "eerste_m": eerste, "aantal": sum(x >= eerste for x in balk)}, x0, x1)
-        b, f = d["plafond"]["balk_breed_m"] / 2, d["plafond"]["flens_m"]
-        for x in p["raveel_x_m"]:                                          # twee korte balken tussen de eerste twee (3219)
-            K.doos(eerste + b, eerste + p["veld_m"] - b, p["onder_m"], p["onder_m"] + f, x - b, x + b, "gietijzer")
-            K.doos(eerste + b, eerste + p["veld_m"] - b, p["onder_m"] + f, p["onder_m"] + 0.12, x - 0.008, x + 0.008, "gietijzer", dicht=False)
-        # het plateau: planken op vloerhoogte, 5 mm onder de rand van de vloer
-        (lx0, lx1), n = L["x_m"], max(1, round((ly1 - ly0) / L["plank_m"]))
-        z, laag = self.lig.z(L["h_m"]), self.lig.z(boven)
-        T = Kader(B, (0, 0, z), (1, 0, 0), (0, 1, 0), (0, 0, 1), "houtwerk" if self.web else "overpad")
-        stap = (ly1 - ly0) / n
-        if self.web:
-            T.vlak([(lx0, ly0, 0), (lx1, ly0, 0), (lx1, ly1, 0), (lx0, ly1, 0)])
-        else:
-            for i in range(n):
-                T.doos(lx0 + 0.01, lx1 - 0.01, ly0 + stap * i + 0.004, ly0 + stap * (i + 1) - 0.004, -0.06, 0.0)
-        rand = [(lx0, ly0), (lx1, ly0), (lx1, ly1), (lx0, ly1)]             # de wand van het gat onder de vloer
-        for (ax, ay), (bx, by) in zip(rand, rand[1:] + rand[:1]):
-            B.vlak("hardsteen", [(bx, by, laag), (ax, ay, laag), (ax, ay, z + 0.02), (bx, by, z + 0.02)])
-        B.vlak("hardsteen", [(lx1, ly0, laag), (lx1, ly1, laag), (x1, ly1, laag), (x1, ly0, laag)])
+        from . import bagagedek
+        bagagedek.bouw(self, K, L, p, x0, x1, boven)
 
     def perronmuur(self):
         """Raam onder de kantsteen boven elke tunnel (3195), met de ligger, de dorpel en de schuine lichtschacht erachter."""
@@ -735,10 +791,14 @@ class Tunnel:
             K = self.kader("x", yr, 1)
             K.mat = "gietijzer"
             x = x0
-            for breed in m["raam_m"]:
+            profiel = self.hoofd and i == 0 and m.get("middennaad", True)
+            for helft, breed in enumerate(m["raam_m"]):
                 marge = [L["marge_m"][0 if abs(q - e) < 0.01 else 1] for q, e in ((x, x0), (x + breed, x1))]
-                self.muurraam(K, x, x + breed, marge, L)
+                kant = (-1, 1)[helft] if profiel else 0
+                self.muurraam(K, x, x + breed, marge, L, kant)
                 x += breed
+            if profiel:
+                self.sluitnaad((x0 + x1) / 2, L, m.get("lip", True))
             F = self.kader("x", muur, 1)
             F.vlak([(x0, -0.30, 0), (x1, -0.30, 0), (x1, onder, 0), (x0, onder, 0)], "baksteen")
             # de schuine bodem van de lichtschacht en de achterkant van de muur, boven de tunnel onder de sporen
@@ -751,28 +811,49 @@ class Tunnel:
             for x, kant in ((tx[0], 1), (tx[1], -1)):
                 self.kader("y", x + kant * 0.0005, kant).vlak([(ya, ho, 0), dorpel[-2] + (0,), dorpel[-3] + (0,), (yd, hd, 0), (yd, boven, 0), (ya, boven, 0)], "baksteen")
 
-    def muurraam(self, K, x0, x1, marge, L):
+    def sluitnaad(self, x, L, lip):
+        """3195 E–F. Eén buitenhuid voor de twee aansluitende helften, de overlap hoort links."""
+        K = Kader(self.B, (x, L["raam_y_m"], self.lig.peil), (1, 0, 0), (0, 1, 0), (0, 0, 1), "gietijzer")
+        voet = [(-0.0175, 0)]
+        if lip:
+            voet.extend([(-0.015, 0), (-0.015, -0.008), (-0.0144, -0.0094), (-0.013, -0.010),
+                         (0.013, -0.010), (0.0144, -0.0094), (0.015, -0.008), (0.015, 0)])
+        # De verbreding ligt 5 mm vóór het buitenste glasvlak. De bol buiten de arcering blijft open.
+        kant = [(0.0175, 0), (0.0175, 0.015), (0.025, 0.015), (0.025, 0.020),
+                (0.0215, 0.0235), (0.019, 0.027), (0.0175, 0.030)]
+        K.plaat([*voet, *kant, *((-a, b) for a, b in kant[:0:-1])], *L["ruit_h_m"])
+
+    def muurraam(self, K, x0, x1, marge, L, kant=0):
         """Eén raam: een gegoten plaat met een kraal om de ruiten en staande roeden."""
         (h0, h1), (r0, r1) = L["raam_h_m"], L["ruit_h_m"]
         kraal, dun, dik = L["rand_m"]
         a0, a1 = x0 + marge[0], x1 - marge[1]
         ruit = [(a0, r0), (a1, r0), (a1, r1), (a0, r1)]
         K.vlak([(*p, 0.010) for p in ruit], "glas")
-        if self.web:
+        if self.web and not kant:
             return
-        K.vlak([(*p, 0.006) for p in ruit[::-1]], "glas")
-        for a, b, h, g in ((x0, x1, h0, r0), (x0, x1, r1, h1), (x0, a0, r0, r1), (a1, x1, r0, r1)):
-            K.doos(a, b, h, g, 0.0, dun)
+        if not self.web:
+            K.vlak([(*p, 0.006) for p in ruit[::-1]], "glas")
+        for a, b in ((h0, r0), (r1, h1)):
+            K.doos(x0, x1, a, b, 0.0, dun)
+        if kant <= 0:
+            K.doos(x0, a0, r0, r1, 0.0, dun)
+        if kant >= 0:
+            K.doos(a1, x1, r0, r1, 0.0, dun)
         k0, k1 = min(kraal, marge[0]), min(kraal, marge[1])
         K.doos(a0 - k0, a1 + k1, r0 - kraal, r0, dun, dik)
         K.doos(a0 - k0, a1 + k1, r1, r1 + kraal, dun, dik)
-        K.doos(a0 - k0, a0, r0, r1, dun, dik, dicht=False)
-        K.doos(a1, a1 + k1, r0, r1, dun, dik, dicht=False)
+        if kant <= 0:
+            K.doos(a0 - k0, a0, r0, r1, dun, dik, dicht=False)
+        if kant >= 0:
+            K.doos(a1, a1 + k1, r0, r1, dun, dik, dicht=False)
         w, grootst = L["roede_m"]
         n = math.ceil((a1 - a0 + w) / (grootst + w) - 1e-6)
         stap = (a1 - a0 + w) / n
         for i in range(1, n):
             K.doos(a0 + stap * i - w, a0 + stap * i, r0, r1, 0.0, dik, dicht=False)
+        if self.web:
+            return
         pen = L["pen_m"]
         w = pen["breed_m"]
         p0, p1 = (e + k * (pen["marge_m"][0 if m == L["marge_m"][0] else 1] + w / 2) for e, k, m in ((x0, 1, marge[0]), (x1, -1, marge[1])))
@@ -824,14 +905,29 @@ class Tunnel:
     def leuning(self, l):
         d, B = self.d["leuning"], self.B
         pts = [(x, y, self.lig.z(h)) for x, y, h in l["punten_m"]]
-        hek.rail3d(B, pts, d, self.web, kop0=True)
-        if "eindstijl_m" in l and not self.web:
+        zij = l.get("wand_x_m") in self.d["zijtrap"]["x_m"]
+        if zij:
+            # Laat de bocht raak beginnen aan de rechte regel. Het hek levert het sluitvlak al.
+            x, y, h = pts[0]
+            pts.insert(1, (x, y - 0.015, h))
+        if "eindstijl_m" in l:
+            x, y, h = pts[0]
+            pts.insert(1, (x - 0.015, y, h))
+        hek.rail3d(B, pts, d, self.web, kop0=False)
+        if "eindstijl_m" in l:
+            # De gevorkte voet staat dwars op de looprichting, beide sloffen achter de velling.
             x, y = l["eindstijl_m"]
-            voet = self.lig.z(self.d["trap"]["boven_m"][2])               # hij staat op de vloer, iets lager dan de dekplaat
-            m = Matrix.Translation((x, y, voet)) @ Matrix.Rotation(math.pi / 2, 4, "Z") @ Matrix.Diagonal((1, 1, (pts[0][2] - voet) / self.d["hek"]["hoogte_m"], 1))
-            zet(B, f"{hek.DEEL}.hek_trapstijl", "hek_trapstijl", m)
-        if self.web:
-            return
+            trap = self.d["trap"]["boven_m"]
+            x, voet = min(x, trap[0] - 0.030), self.lig.z(trap[2])
+            # Centreer de schacht onder het hout. Houd de buitenvoet 3 mm naast de steen.
+            y = l["plaat_m"] + self.d["hek"]["eindstijl"]["been_m"] + self.d["hek"]["voetplaat_m"][1] + 0.003
+            if self.web:
+                K = self.kader("x", y, 1)
+                K.doos(x - 0.020, x + 0.020, trap[2], pts[0][2] - self.lig.peil - d["strip_m"][2] + 0.007, -0.02, 0.02, "gietijzer")
+            else:
+                rek = (pts[0][2] - voet + 0.007) / self.d["hek"]["hoogte_m"]
+                m = Matrix.Translation((x, y, voet)) @ Matrix.Diagonal((1, 1, rek, 1))
+                zet(B, f"{hek.DEEL}.hek_trapstijl", "hek_trapstijl", m)
         as_ = 1 if "wand_x_m" in l else 0
         dwars = pts[-1][1 - as_]
         lijn = sorted((p[as_], p[2]) for p in pts if abs(p[1 - as_] - dwars) < 0.011)
@@ -842,6 +938,8 @@ class Tunnel:
             muur = l.get("wand_x_m", l.get("wand_y_m"))
             B.staaf("gietijzer", p(q, muur, h - 0.09), p(q, dwars, h - 0.07), r, 6)
             B.staaf("gietijzer", p(q, dwars, h - 0.075), p(q, dwars, h + 0.004), r, 6)
+            if self.web:
+                continue
             K = self.kader("y" if as_ else "x", muur, 1 if dwars > muur else -1)
             K.stang((q, h - 0.09 - self.lig.peil, 0.0), (q, h - 0.09 - self.lig.peil, 0.010), d["rozet_m"], 10, True, "gietijzer")
         plaat = self.lig.z(1.22 - self.d["dekplaat"]["dik_m"] / 2)

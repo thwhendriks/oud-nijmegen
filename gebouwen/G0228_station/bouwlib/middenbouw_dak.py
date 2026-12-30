@@ -437,3 +437,6 @@ def dwarskap(B, dak, yv, ya, ug, kam_voor, kam_achter):
             for s in (-1, 1):
                 p = dak.p(s, dak.dwars(a["onder_m"]), y, a["onder_m"])
                 dakkapelletje(B, p, (s, 0, 0), (h2 - h1) / x1, a, dak.m["dakkapel_vorm"])
+    if B.detail >= 1 and dak.r.get("klokkap", True):
+        from . import klokkap
+        klokkap.bouw(B, dak, yv)

@@ -113,6 +113,7 @@ def _wand(B, st, lengte, z0, z1, gaten, mat):
 
 
 def _kamer(B, k, c):
+    begin = B.merk()
     m, z0, z1 = c.maat, c.z0, c.z1
     x0, x1, y0, y1 = m["west"], m["oost"], m["plein"], m["perron"]
     boven = c.d["laag"] == "verdieping"
@@ -141,6 +142,11 @@ def _kamer(B, k, c):
             for p, q in (((u0, a), (u1, a)), ((u1, a), (u1, b)), ((u1, b), (u0, b)), ((u0, b), (u0, a))):
                 mat = "kamerhout" if p[1] == q[1] == a else "kamerwand"
                 B.vlak(mat, [st.p(*p), st.p(*q), st.p(*q, d), st.p(*p, d)])
+        doorgang = c.d.get("woningdoorgang")
+        if doorgang and doorgang[0] == w:
+            _, (a, b), doorgang_top = doorgang
+            # Hier staat de afgewerkte wand van het portaal, ook aan de kamerzijde.
+            gaten.append((*c.langs(w, a, b), z0, doorgang_top))
         _wand(B, st, lengte, z0, z1, gaten, "kamerwand")
         # lambrisering: een plank van 2 cm met een lijst erop, onderbroken bij deuren en ramen
         deuren = [c.langs(w, a, b) for kant, a, b in c.d.get("deuren", []) if kant == w]
@@ -174,6 +180,10 @@ def _kamer(B, k, c):
         B.doos("kamerhout", a, e, z0, b, f, z0 + h - .04)
         B.doos("kamerhout", a - .04, e - .04, z0 + h - .04, b + .04, f + .04, z0 + h)
 
+    if "hoek_werklieden" in c.d:
+        from . import werklieden
+        werklieden.hoek(B, begin, *c.d["hoek_werklieden"])
+
 
 def _doek(B, st, u0, u1, z0, z1, d, plooi, grof):
     """Vitrage in plooien, d meter voor het wandvlak (negatief: naar het glas). Twee kanten, want je ziet hem van buiten en van binnen."""
@@ -197,14 +207,23 @@ def kamers(B, schil, p, zonder=(), grof=False):
     v = k["vitrage"]
     alle, gebouwd, gehangen = [], 0, 0
     for d in k["kamer"]:
+        if d["laag"] == "verdieping" and "woningportaal" not in zonder:
+            from . import woningportaal
+            if d["naam"] in woningportaal.OUD and woningportaal.aan(p):
+                # De achterliggende kamer houdt de oude raamwand. Alleen het echte kozijn gebruiken.
+                d = dict(d, deuren=[], woningdoorgang=woningportaal.oud(d["naam"]))
         c = Kamer(k, d, k["lagen"], glas)
         if d["laag"] == "verdieping" and "wachtkamer" not in zonder and min(c.maat["oost"], p.wr) - max(c.maat["west"], p.wl) > .1:
             c.z0 = max(c.z0, p.wz + p.data["wachtkamer"]["hoogte_m"] + .05)     # niet door het gewelf van de zaal eronder (F33162) heen (#308)
+        if d.get("woningdoorgang"):
+            c.z0 = max(c.z0, woningportaal.H)
         alle.append(c)
         if "in_plaats_van" not in d or d["in_plaats_van"] in zonder:
             _kamer(B, k, c)
             gebouwd += 1
     for c in alle:
+        if c.d.get("eigen_vitrage"):
+            continue  # as 8 en 9 van A5.4 hebben hun eigen vitrage, ook bij weglaten
         for w in c.gevels:
             st, _ = c.stelsel(w)
             for g in c.gaten[w]:
@@ -212,6 +231,8 @@ def kamers(B, schil, p, zonder=(), grof=False):
                 if w == "perron" and "plein" in c.gevels:        # van gevel tot gevel: niet erdoorheen kijken
                     if "in_plaats_van" in c.d and c.d["in_plaats_van"] not in zonder:
                         continue            # een uitgewerkte zaal met open deuren (#308): door de bovenlichten zie je van het perron alleen het plafond
+                    if "hoek_werklieden" in c.d and g[3] <= c.d["hoek_werklieden"][0]:
+                        continue  # het perronvak ligt geheel in de nieuwe kamer
                     soort = "heel"
                 for a, b, o, t in v["delen"].get(soort, []):
                     u0, u1 = c.langs(w, g[2] + (g[3] - g[2]) * a, g[2] + (g[3] - g[2]) * b)
@@ -225,6 +246,7 @@ def kamers(B, schil, p, zonder=(), grof=False):
 def zolders(buiten, binnen, p):
     """Een ondiepe bergruimte achter elk raam waar je anders door het gebouw heen of tegen de binnenkant van een muur kijkt.
     Kijkt per raam met stralen naar binnen: komt meer dan een vijfde nergens op uit, dan ontbreekt daar een ruimte."""
+    from . import hoge_spil
     k = p.data["kamers"]["zolder"]
     diepst, minst = k["diep_m"]
     V, F, ruiten = [], [], []
@@ -266,6 +288,8 @@ def zolders(buiten, binnen, p):
         if not (-60.5 < m.x < 58 and -1.2 < m.y < 17.5 and m.z > -1):
             continue
         if p.l - .7 < m.x < p.h + .7 and -1 < m.y < 15.7 and p.z < m.z < 13.5:      # de hal
+            continue
+        if hoge_spil.eigen_ruit(p.t, m):
             continue
         # opzij, langs het glas omhoog en naar buiten: ook goed voor een dakraam, dat schuin ligt
         opzij = Vector((0, 0, 1)).cross(n).normalized()

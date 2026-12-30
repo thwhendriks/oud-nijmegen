@@ -110,6 +110,13 @@ def beeldhouwwerk(binnen, p, klei, licht=False, rijk=True):
 
     def zet(ob, matrices):
         """Het origineel op de eerste plaats, op de andere plaatsen kopieën met hetzelfde gaas."""
+        if ob.name == "gewelfknop":
+            # #325 · de zes lage eindknoppen behouden hun eigen vorm en schaal.
+            from .beelden import gewelfknop07
+            vrij = [m for m in matrices if m[0][0] == 1]
+            matrices = [m for m in matrices if m[0][0] != 1]
+            knop = afdruk("gewelfknop07", gewelfknop07.vorm(), "C", klei, lasafstand=.000001)
+            zet(knop, vrij)
         for i, m in enumerate(matrices):
             k = ob.copy() if i else ob
             if i:
@@ -121,6 +128,13 @@ def beeldhouwwerk(binnen, p, klei, licht=False, rijk=True):
                 rij = "n" if x > 0 else "z"
                 nr = min(range(len(zuilen)), key=lambda j: abs(zuilen[j]-y)) + 1
                 k["ornament_plek"] = f"{rij}{nr}"
+                if fijn == 2 and k["ornament_plek"] == "z3" and k.name.startswith("kapiteel_schild_ram"):
+                    from .beelden import schild09
+                    veld = afdruk("schild09", schild09.vorm(), "C", klei, lasafstand=.000001)
+                    veld.matrix_world = m
+                    veld["ornament"] = "ramshoorn"
+                    veld["ornament_plek"] = "z3"
+                    binnen[veld.name] = veld
             binnen[k.name] = k
 
     g, w = p.data["bogen"], p.data["zuilen"]
@@ -140,13 +154,25 @@ def beeldhouwwerk(binnen, p, klei, licht=False, rijk=True):
             soort = "blad_ram"
         plaatsen.setdefault("kapiteel_"+soort, []).append((x, y, p.kapiteel, 0))
     plaatsen["kapiteel_muur"] = [(x, y, p.kapiteel, hoek) for x in p.assen for y, hoek in ((zuilen[0], 0), (zuilen[-1], pi))]
+    if alle and fijn == 2:
+        from .beelden import hanger10
+        hanger = afdruk("hanger10", hanger10.vorm(), "C", klei, lasafstand=.000001)
+        hanger["ornament"] = "ramshoorn"
+        standen = []
+        for groep, plekken in plaatsen.items():
+            for x, y, h, hoek in plekken:
+                for a in ((hoek+pi,) if groep == "kapiteel_muur" else (0, pi)):
+                    standen.append(Matrix.Translation((x, y, h)) @ Matrix.Rotation(a, 4, 'Z'))
+        zet(hanger, standen)
     plaatsen.update(kapiteeltje=[], kapiteeltje_kort=[])
     vulling = p.data["sluitsteen"]["vulling"]
     for x in p.assen:
         midden = -1 if x > 0 else 1
         for s in (-1, 1):
             hoek = 0 if s > 0 else pi
-            plaatsen.setdefault("sluitsteen_"+vulling["noord" if x > 0 else "zuid"]["midden" if s == midden else "zij"], []).append(
+            # Alleen de twee buitenzijden delen B1. Binnen blijft de bestaande steen.
+            soort = vulling["noord" if x > 0 else "zuid"]["midden"] if s == midden else "b1"
+            plaatsen.setdefault("sluitsteen_"+soort, []).append(
                 (x+s*half, p.hart, p.z+g["sluitsteen_m"][1], hoek))
             top = p.z+g["kapiteeltje_m"][1 if s == midden else 0][1]
             for y in zuilen+([p.hart] if s == midden else []):
@@ -162,7 +188,10 @@ def beeldhouwwerk(binnen, p, klei, licht=False, rijk=True):
         for y in (p.voor, p.hart, p.na):
             plaatsen["kapiteeltje"].append((x+s*(k["vlak_m"]+k["voor_m"]+k["zuiltje_m"][0]), y, p.z+p.data["gewelf"]["kopbundel_m"][0], 0 if s > 0 else pi))
     for naam in plaatsen:
-        if naam.startswith("kapiteel_"):
+        if naam == "sluitsteen_b1":
+            from .beelden import blad_b1
+            ob = blad_b1.origineel(naam, fijn, klei)
+        elif naam.startswith("kapiteel_"):
             muur = naam == "kapiteel_muur"
             if alle or naam == "kapiteel_blad_ram":
                 from .beelden import ramshoorn
@@ -183,7 +212,12 @@ def beeldhouwwerk(binnen, p, klei, licht=False, rijk=True):
     if fijn == 2:                               # de lichte uitvoeringen hebben eenvoudige knoppen, zie ribben()
         # Op F65733 is de grote rozet zo donker als de stenen blokken in de ribben, en de kleine knop iets lichter.
         for maak, stof, lijst in zip((rozet.gewelfrozet, rozet.gewelfknop), ("steen", "snijwerk"), knoppen(p)):
-            ob = afdruk(maak.__name__, maak(), p.data["gewelf"]["betrouwbaarheid"], klei, stof)
+            if maak is rozet.gewelfrozet:
+                # #323 · uitsluitend de tien grote stenen. knoppen() beheert alle aanzetten.
+                from .beelden import hangrozet05
+                ob = afdruk(maak.__name__, hangrozet05.vorm(), "C", klei, stof, lasafstand=.000001)
+            else:
+                ob = afdruk(maak.__name__, maak(), p.data["gewelf"]["betrouwbaarheid"], klei, stof)
             zet(ob, [Matrix.Translation(plek) @ Matrix.Diagonal((*schaal, 1)) for plek, schaal in lijst])
 
 
@@ -265,7 +299,9 @@ def bekleed(me, vlakken):
         return
     laag = me.uv_layers.new(name="Verband", do_init=False)
     for f, (mat, pts) in zip(me.polygons, vlakken):
-        if mat == "matglas":
+        if mat == "matglas" and hasattr(pts, "uv"):
+            uv = pts.uv                         # zelfde loodlijnen als aan het plein
+        elif mat == "matglas":
             us = [q.x+q.y for q in pts]
             u, z = min(us), min(q.z for q in pts)
             b = max(us)-u

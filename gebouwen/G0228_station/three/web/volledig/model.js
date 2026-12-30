@@ -142,12 +142,106 @@ export class Model {
       if (goed[g] || buitenBeeld(v, nv, dag, o) || (z.oog && bedekt(z.dek, dag[o], dag[o + 1], dag[o + 2], straal[g]))) continue;
       for (let i = eenB[g], e = i + eenN[g]; i < e; i++) neem(i, false);
     }
+    return this.schrijfKeuze(uit, n, z.oog && dichtst);
+  }
+
+  /** Eerste poging waarop een niveau mag worden gebruikt en de poging
+   * waarop een wortel te klein wordt. Alleen afhankelijk van de geometrie
+   * en de beginfout. Dezelfde vermenigvuldiging en grensgevallen als in
+   * de oorspronkelijke reeks van zestig pogingen. */
+  schaduwGrenzen(fout) {
+    const { G, dag, strak, groep, eenB, bol, wortels } = this;
+    const grens = new Float64Array(60), N = grens.length;
+    grens[0] = fout;
+    for (let j = 1; j < N; j++) grens[j] = grens[j - 1] * 1.4;
+    const niveau = new Uint8Array(G), klein = new Uint8Array(wortels.length);
+    for (let g = 1; g < G; g++) {
+      const f = dag[g * 7 + 6];
+      let j = 0;
+      if (f > strak[groep[eenB[g]]]) j = N;
+      else while (j < N && f > grens[j]) j++;
+      niveau[g] = j;
+    }
+    for (let k = 0; k < wortels.length; k++) {
+      const i = wortels[k], r = bol[i * 4 + 3];
+      let j = N;
+      if (r < strak[groep[i]]) { j = 0; while (j < N && r >= grens[j]) j++; }
+      klein[k] = j;
+    }
+    return { grens, niveau, klein };
+  }
+
+  /** Zoek de eerste passende schaduwlijst. De stand van de zon, zichtvlakken,
+   * geladen pagina’s en verborgen materialen worden elke keer opnieuw getoetst. */
+  kiesSchaduw(z, uit) {
+    const { G, dag, open, zelf, bol, groep, nd, nr, verborgen, donker, eenB, eenN, wortels, ouder } = this;
+    const nG = this.groepen.length, v = vlakkenVan(z.vp, true), nv = v.length;
+    const telB = (uit.telB ||= new Uint32Array(nG)), telH = (uit.telH ||= new Uint32Array(nG));
+    // Vier beginfouten bij de drie kaarten (twee maten dichtbij).
+    const tabel = this.schaduwTabel ||= new Map();
+    if (!tabel.has(z.fout)) {
+      if (tabel.size >= 4) tabel.delete(tabel.keys().next().value);
+      tabel.set(z.fout, this.schaduwGrenzen(z.fout));
+    }
+    const { grens, niveau, klein } = tabel.get(z.fout), N = grens.length;
+    const { vanaf, tot, blokken, hoeken } = this.schaduwWerk ||= {
+      vanaf: new Uint8Array(G), tot: new Uint8Array(wortels.length),
+      blokken: new Int32Array(N + 1), hoeken: new Int32Array(N + 1),
+    };
+    // Een nog ontbrekende pagina dwingt meteen de grovere vorm af.
+    for (let g = 1; g < G; g++) vanaf[g] = open[g] ? niveau[g] : 0;
+    blokken.fill(0); hoeken.fill(0);
+    let n = 0;
+    // Een blok telt vanaf zijn eigen niveau tot (exclusief) het niveau
+    // waarop zijn ouder het vervangt. Tel alleen de twee veranderingen.
+    const neem = (i, eind) => {
+      const begin = vanaf[zelf[i]];
+      if (begin >= eind || verborgen[groep[i]] || donker[i]) return;
+      const o = i * 4, x = bol[o], y = bol[o + 1], zz = bol[o + 2], r = bol[o + 3];
+      for (let q = 0; q < nv; q += 4) if (v[q] * x + v[q + 1] * y + v[q + 2] * zz + v[q + 3] < -r) return;
+      const h = (nd[i] + 1) * 3;
+      blokken[begin]++; blokken[eind]--; hoeken[begin] += h; hoeken[eind] -= h;
+      nr[n++] = i;
+    };
+    for (let k = 0; k < wortels.length; k++) {
+      tot[n] = klein[k];
+      neem(wortels[k], klein[k]);
+    }
+    const wortelEind = n;
+    for (let g = 1; g < G; g++) {
+      const eind = vanaf[g];
+      if (!eind || buitenBeeld(v, nv, dag, g * 7)) continue;
+      for (let i = eenB[g], e = i + eenN[g]; i < e; i++) neem(i, eind);
+    }
+    // Afdekking en materiaalgrenzen kunnen de aantallen niet-monotoon maken.
+    // Neem altijd de eerste passende trede, ook als een latere trede groter is.
+    let j = 0, b = 0, h = 0;
+    for (; j < N; j++) {
+      b += blokken[j]; h += hoeken[j];
+      if (b <= uit.MB && uit.beginH + h <= uit.maxH) break;
+    }
+    telB.fill(0); telH.fill(0);
+    let gekozen = 0;
+    if (j < N) {
+      z.fout = grens[j];
+      for (let k = 0; k < n; k++) {
+        const i = nr[k];
+        if (vanaf[zelf[i]] > j || j >= (k < wortelEind ? tot[k] : vanaf[ouder[i]])) continue;
+        const g = groep[i];
+        nr[gekozen++] = i; telB[g]++; telH[g] += (nd[i] + 1) * 3;
+      }
+    }
+    return this.schrijfKeuze(uit, gekozen);
+  }
+
+  schrijfKeuze(uit, n, dichtst) {
+    const { nr, groep, nd } = this, { telB, telH } = uit, nG = this.groepen.length;
     // op volgorde van materiaal: per materiaal een aaneengesloten stuk van de hoekenlijst
     const plekB = uit.plekB, plekH = uit.plekH, trek = uit.trek;
     let b = uit.beginB, h = uit.beginH;
     trek.length = 0;
     uit.volgorde ||= Uint16Array.from({ length: nG }, (_, i) => i);
-    if (z.oog) uit.volgorde.sort((p, q) => dichtst[p] - dichtst[q]);        // wat dichtbij is eerst: dat dekt de rest af
+    if (dichtst) uit.volgorde.sort((p, q) => dichtst[p] - dichtst[q]);        // wat dichtbij is eerst: dat dekt de rest af
     for (const g of uit.volgorde) {
       if (!telB[g]) continue;
       plekB[g] = b; plekH[g] = h;

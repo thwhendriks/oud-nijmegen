@@ -241,7 +241,7 @@ def regenpijp(B, st, u, m, z):
 def _hek(B, p, q, z, m, eind=(True, True)):
     """Hek van p naar q (x, y) op hoogte z: handlijst, onderregel en spijlen, met boogjes en knoppen onder de handlijst."""
     lang = math.dist(p, q)
-    n = max(1, round(lang / m["spijl_om_m"]))
+    n = m.get("vakken") or max(1, round(lang / m["spijl_om_m"]))
     rx, ry = (q[0] - p[0]) / lang, (q[1] - p[1]) / lang
     st = Stelsel((p[0], p[1], 0), (ry, -rx, 0))        # u loopt van p naar q
     top, h, r = m["boven_m"], m["lijst_m"], m["spijl_m"] / 2
@@ -271,10 +271,10 @@ def _hek(B, p, q, z, m, eind=(True, True)):
         B.paal(IJZER, x, y, zk, zk + g, g, 6, 0.012)
 
 
-def keldertrap(B, y_muur, m, z):
+def keldertrap(B, y_muur, y_midden, m, z):
     """Open trap langs de voorgevel naar de kelderdeur, in een gemetselde bak met een rand van hardsteen en een hek.
 
-    y_muur: het verdiepte veld van de voorgevel. z: hoogte van het trottoir. De trap daalt van noord naar zuid.
+    y_muur: het verdiepte veld, y_midden: het vlak van de deur. z: hoogte van het trottoir. De trap daalt van noord naar zuid.
     """
     if B.detail < 1:
         return
@@ -284,23 +284,31 @@ def keldertrap(B, y_muur, m, z):
     op = (z - zb) / n
     xt = x1 - (n - 1) * aan
     op_, zuid, noord, plein = (0, 0, 1), (-1, 0, 0), (1, 0, 0), (0, 1, 0)
-    _vlak(B, "hardsteen", op_, (x0, yv, zb), (xt, yv, zb), (xt, y_muur, zb), (x0, y_muur, zb))
+    _vlak(B, "hardsteen", op_, (x0, yv, zb), (xt, yv, zb), (xt, y_midden, zb), (x0, y_midden, zb))
     for k in range(n):
         x, za = xt + k * aan, zb + k * op
         zt = za + op if k < n - 1 else 0      # de bovenste optrede is boven de grond de drempel zelf
-        _vlak(B, "hardsteen", zuid, (x, yv, za), (x, y_muur, za), (x, y_muur, zt), (x, yv, zt))
+        neus = .008 if k < n-1 and B.detail>1 and B.rijk else 0
+        _vlak(B, "hardsteen", zuid, (x, yv, za), (x, y_muur, za), (x, y_muur, zt-neus), (x, yv, zt-neus))
+        if neus:
+            # Kleine verzoeting, zonder zwevende dubbele loopvlakken.
+            _vlak(B, "hardsteen", op_, (x,yv,zt-neus), (x+neus,yv,zt),
+                  (x+neus,y_muur,zt), (x,y_muur,zt-neus))
         if k < n - 1:
-            _vlak(B, "hardsteen", op_, (x, yv, za + op), (x + aan, yv, za + op), (x + aan, y_muur, za + op), (x, y_muur, za + op))
-    _vlak(B, "baksteen", noord, (x0, yv, zb), (x0, y_muur, zb), (x0, y_muur, 0), (x0, yv, 0))      # erboven de rand
+            _vlak(B, "hardsteen", op_, (x+neus, yv, zt), (x + aan, yv, zt),
+                  (x + aan, y_muur, zt), (x+neus, y_muur, zt))
+    _vlak(B, "baksteen", noord, (x0, yv, zb), (x0, y_midden, zb), (x0, y_midden, 0), (x0, yv, 0))      # erboven de rand
     _vlak(B, "baksteen", plein, (x0, yv, zb), (x0, yv, 0), (x1, yv, 0), (x1, yv, zb))
     B.doos("hardsteen", x0 - w, yv - w, 0, x1 + w, yv, zr)
-    B.doos("hardsteen", x0 - w, yv, 0, x0, y_muur, zr)
+    B.doos("hardsteen", x0 - w, yv, 0, x0, y_midden, zr)
     B.doos("hardsteen", x1, yv, 0, x1 + w, y_muur, z + 0.01)       # drempel: hier komt men binnen
     xa, xb, yh = x0 - w / 2, x1 + w / 2, yv - w / 2
     h = m["hek"]
-    _hek(B, (xa, y_muur), (xa, yh), zr, h, (False, False))
-    _hek(B, (xa, yh), (xb, yh), zr, h)
-    _hek(B, (xb, yh), (xb, y_muur), z, h, (False, True))
+    lang, kort, poort = m["hek_vakken"]
+    _hek(B, (xa, y_midden), (xa, yh), zr, {**h, "vakken": kort}, (False, False))
+    _hek(B, (xa, yh), (xb, yh), zr, {**h, "vakken": lang})
+    from . import kelderdeur
+    kelderdeur.poortje(B, xb, yh, y_muur, z+.01, {**h, "vakken": poort}, m["poort_graden"], _hek)
 
 
 def uitsparingen(p):

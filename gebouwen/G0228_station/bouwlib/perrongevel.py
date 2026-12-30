@@ -13,7 +13,7 @@ from types import SimpleNamespace
 from mathutils import Matrix
 
 from . import fries, sierankers
-from .geo import Stelsel, boogdeling, boogstenen, fijn, houtrichting, voor
+from .geo import Z, Stelsel, boogdeling, boogstenen, fijn, houtrichting, voor
 from .perron.staal import zet
 from .pleindeuren import KOPER
 from .vensters import _knip
@@ -422,6 +422,74 @@ def _paneel(B, st, a, b, z0, z1, d):
     B.hex(DEUR, achter, voor_, rug=False)
 
 
+def _draaiwerk(B, mat, hart, as_, profiel, n=12):
+    """Massief draaistuk met afgedekte uiteinden. Profiel van achter naar voren in mm."""
+    as_ = as_.normalized()
+    a = as_.cross(Z).normalized()
+    b = as_.cross(a)
+    rond = [a * math.cos(math.tau * i / n) + b * math.sin(math.tau * i / n) for i in range(n)]
+    vorig = None
+    for t, r in profiel:
+        ring = [hart + as_ * (t / 1000) + v * (r / 1000) for v in rond]
+        if vorig is None:
+            B.vlak(mat, ring[::-1])
+        else:
+            for i in range(n):
+                B.vlak(mat, [vorig[i - 1], vorig[i], ring[i], ring[i - 1]])
+        vorig = ring
+    B.vlak(mat, vorig)
+
+
+def _slot(B, st, mat, u, z, d, s):
+    """Perrondeur. RAN F65728, (2416,1298) en F45949, (2728,1770). De donkere plek onder de kruk ligt
+    op beide foto's ongeveer 110 mm lager (B). Uitleg als sleutelgat, profiel van de plaat en draaiwerk C."""
+    # Het voorvlak loopt tot aan een echte opening. De vernauwing onder het oog en de
+    # omgezette rand zijn van dichtbij zichtbaar. Paren (buitenrand, gat) in mm, van onder naar boven.
+    half = [((0, -147), (0, -126)), ((14, -147), (5, -126)), ((20, -141), (4, -120)),
+            ((20, -113), (3, -110)), ((20, -103), (7, -107)), ((20, -91), (8, -102)),
+            ((20, 25), (6, -97)), ((14, 31), (3, -95)), ((0, 31), (0, -94))]
+    rand, gat = zip(*half)
+
+    def lus(helft, diepte, krimp=0):
+        punten = [*helft, *((-a, b) for a, b in helft[-2:0:-1])]
+        return [st.p(u + (a - krimp * a / 20) / 1000, z + (b - krimp * (b + 58) / 89) / 1000,
+                     d + diepte / 1000) for a, b in punten]
+
+    bodem = lus(gat, 0.6)
+    ringen = (lus(rand, 0), lus(rand, 4), lus(rand, 6, 2), lus(gat, 6), bodem)
+    for achter, voor_ in zip(ringen, ringen[1:]):
+        for i in range(len(achter)):
+            B.vlak(mat, [achter[i - 1], achter[i], voor_[i], voor_[i - 1]])
+    for i in range(1, len(gat) - 1):
+        B.vlak(IJZER, [bodem[-i], bodem[i], bodem[i + 1], *([bodem[-i - 1]] if i + 2 < len(gat) else [])])
+    for h in (-0.134, 0.023):
+        _draaiwerk(B, mat, st.p(u, z + h, d), st.n, [(5, 3.5), (6.6, 3.5), (7.5, 2)], 8)
+    # Rozet, hals en kruk aan weerszijden van dezelfde stift, boven het sleutelgat.
+    _draaiwerk(B, mat, st.p(u, z, d), st.n,
+               [(5, 18), (9, 18), (11, 16), (11, 13), (14, 12), (16, 9), (37, 9), (44, 8)])
+    _draaiwerk(B, mat, st.p(u, z, d + 0.045), st.u * s - Z * 0.042,
+               [(-11, 6), (-9, 10), (-5, 12), (9, 12), (14, 8), (34, 8),
+                (39, 10), (77, 12), (96, 11), (107, 9), (113, 6), (115, 3)])
+
+
+def _hengsel(B, st, u, z, d):
+    """Zichtbare helft van de scharnierknoop op de bestaande as. Hoogten uit F45949 en F65728, geleding C."""
+    boog = [(math.cos(i * math.pi / 8), math.sin(i * math.pi / 8)) for i in range(9)]
+    profiel = [(-60, 8), (-57, 11), (-22, 11), (-21, 9), (-19, 9), (-18, 12),
+               (18, 12), (19, 9), (21, 9), (22, 11), (57, 11), (60, 8)]
+    ringen = [[st.p(u + x * r / 1000, z + h / 1000, d + y * r / 1000) for x, y in boog]
+              for h, r in profiel]
+    B.vlak(IJZER, ringen[0])
+    for laag, hoog in zip(ringen, ringen[1:]):
+        for i in range(1, len(laag)):
+            B.vlak(IJZER, [laag[i], laag[i - 1], hoog[i - 1], hoog[i]])
+        # Aan de bladzijde ligt het hout in hetzelfde vlak. Sluit alleen de vrije helft af.
+        a = 0 if u > 0 else -1
+        x, y = (st.p(u, ring[a].z - st.o.z, d) for ring in (laag, hoog))
+        B.vlak(IJZER, [laag[a], x, y, hoog[a]][::(1 if u > 0 else -1)])
+    B.vlak(IJZER, ringen[-1][::-1])
+
+
 def _deur(B, st, q, stijlen, regels, d, top, hoek=None, ruithoek=None, diep=None, binnen=False, bladen=(-1, 1)):
     """Dubbele deur met per vleugel acht vakken: drie rijen van twee ruiten en onderin twee panelen.
 
@@ -485,8 +553,7 @@ def _deur(B, st, q, stijlen, regels, d, top, hoek=None, ruithoek=None, diep=None
                     B.vlak(DEUR, [st.p(u0, z1, diep), st.p(u1, z1, diep), st.p(u1, z1, d1), st.p(u0, z1, d1)])
         if vol and not binnen:      # hengsels
             for z in q["hengsels_m"]:
-                u0, u1 = sp(ub - 0.012, ub + 0.012)
-                B.sdoos(st, IJZER, u0, u1, z - 0.06, z + 0.06, d, d + 0.012)
+                _hengsel(B, st, s * ub, z, d)
     # de lat op de sluiting met twee kralen, en de kruk op de linkervleugel (van het perron af gezien)
     a, z0 = stijlen[0][0], regels[0][0]
     b, uit = q["lat_m"]
@@ -499,11 +566,7 @@ def _deur(B, st, q, stijlen, regels, d, top, hoek=None, ruithoek=None, diep=None
             B.vlak(DEUR, [st.p(ua, z0, d + da), st.p(ub_, z0, d + db), st.p(ub_, top - 0.01, d + db), st.p(ua, top - 0.01, d + da)])
         B.vlak(DEUR, [st.p(u, top - 0.01, d + e) for u, e in rond])
     if vol and kruk in bladen:
-        s, mat = kruk, binnen or IJZER
-        u, zk = s * (a + 0.055), q["kruk_m"]
-        B.sdoos(st, mat, u - 0.02, u + 0.02, zk - 0.16, zk + 0.05, d, d + 0.006)
-        B.staaf(mat, st.p(u, zk, d), st.p(u, zk, d + 0.055), 0.009, 6)
-        B.staaf(mat, st.p(u - s * 0.01, zk, d + 0.05), st.p(u + s * 0.11, zk - 0.005, d + 0.05), 0.009, 6)
+        _slot(B, st, binnen or IJZER, kruk * (a + 0.055), q["kruk_m"], d, kruk)
     if not vol and -1 in bladen:
         _doos(B, st, DEUR, -b / 2, b / 2, z0, top, d, d + uit)
 

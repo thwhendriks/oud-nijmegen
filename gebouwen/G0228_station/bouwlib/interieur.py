@@ -8,6 +8,7 @@ from . import interieur_detail, interieur_gaanderij, interieur_gewelf
 from . import geo, render, interieur_bogen, interieur_borden, interieur_inrichting, interieur_materialen, interieur_schilderingen, interieur_uitvoer
 from . import plaatskaartenbureau, schaal
 from .middenbouw_dak import Dak
+from . import garderobe, dienstgang
 
 
 class KijkerBouwer(geo.Bouwer):
@@ -57,6 +58,7 @@ class Plan:
         m = self.m = delen["middenbouw"]
         r = self.r = delen["middenrisaliet"]
         w = self.w = delen["linkerpaviljoen"]
+        self.data["kelder_iii"] = w["keldertrap"]["kelder_iii"]
         self.luifel = delen["luifel"]
         self.t = t = delen["traptoren"]
         tabel = schaal.lees()
@@ -76,6 +78,11 @@ class Plan:
         self.midtop = self.z + self.data["peilen"]["gewelf_m"]
         op_gevelpeil(self.data["wandpijlers"], self.z, tabel["blad"]["HUA 959-3205"]["hoogte"])
         schaal.kamers(self.data, tabel, self.z)
+        if self.data["dienstgang"]["aan"]:
+            # De ene vitrage van het pleinraam blijft bij kamers.kamers.
+            gang, = (d for d in self.data["kamers"]["kamer"] if d["naam"] == "gang" and d["laag"] == "begane_grond")
+            gang["in_plaats_van"] = "dienstgang"
+            self.gangraam = dienstgang.venster(delen["rechtervleugel"], g["venstertype"], self.data["dienstgang"])
         zuil = self.data["zuilen"]
         midden = (self.a+self.b)/2
         self.assen = (midden-zuil["hart_x_m"]/2, midden+zuil["hart_x_m"]/2)
@@ -94,9 +101,28 @@ class Plan:
         self.wr = min(w["x_rechts_m"]-self.kop, self.wl+self.data["wachtkamer"]["breedte_m"])
         self.wv = w["y_voorgevel_m"]+self.data["wachtkamer"]["pleinwand_m"]
         self.wa = w["y_voorgevel_m"]+w["diepte_m"]-self.kop
+        from . import wachtzaal
+        self.zaalramen = wachtzaal.plan(self, delen["linkervleugel"], g["venstertype"])
+        self.restaurantvensters = wachtzaal.plan(self, delen["linkervleugel"], g["venstertype"], (1, 2, 3))
         self.wz = w["hoogte_vloer_m"]
         self.wtop = self.wz+self.data["peilen"]["verdieping_gh_m"]-.34
         self.gaten = {}         # openingen per kamer en wand, zoals wand() ze in de gevel vindt
+        if self.data["chef"]["aan"]:
+            from . import chef
+            chef.plan(self, delen["rechtervleugel"], g["venstertype"])
+
+        from . import noorddienst
+        noorddienst.plan(self)
+        from . import telegraaf
+        telegraaf.plan(self)
+        from . import adjunct
+        adjunct.plan(self)
+        from . import conducteurs
+        conducteurs.plan(self)
+        from . import treinkasten
+        treinkasten.plan(self)
+        from . import werklieden
+        werklieden.plan(self)
 
     def standpunten(self):
         for naam in ("F65731", "F65730", "ZN36252", "F65729"):
@@ -229,17 +255,24 @@ def wand(B, schil, deel, st, lengte, vloer, top, dikte, achter=None, nissen=None
 
 
 def dozen(B, schil, p):
+    from . import muurkasten
+    muurkasten.kamer(B, p)
+
     def kamer(naam, omtrek, delen, z, top):
         B.kies("tegels" if naam == "hal" else naam)
         # Aan het perron ligt het wandvlak van 959-3210 iets dieper dan de omtrek; de vloer loopt tot dat vlak.
         perron = p.achter-p.data["wandpijlers"]["perron"]["vlak_m"]
         if naam == "wachtkamer":          # deel voor deel: elk vloerdeel heeft een iets andere tint
             (links, voor), (rechts, achter) = omtrek[0], omtrek[2]
+            from . import spiltrap
             breed = p.data["wachtkamer"]["vloerdeel_m"]
             for i in range(int((rechts-links)/breed)+1):
                 x0, x1 = links+i*breed, min(rechts, links+(i+1)*breed)
                 if x1-x0 > .001:
-                    B.vlak(f"planken_{(i*7+i//3) % 3}", [(x0, voor, z+.001), (x1, voor, z+.001), (x1, achter, z+.001), (x0, achter, z+.001)])
+                    spiltrap.plank(B,p,f"planken_{(i*7+i//3) % 3}",x0,x1,voor,achter,z+.001)
+            if p.data["kelder_iii"]["aan"]:
+                from . import kelder_iii
+                kelder_iii.kamer(B, p)
         else:
             B.vlak("tegel", [(x, perron if y == p.achter else y, z+.001) for x, y in omtrek])
         B.kies(naam)
@@ -277,14 +310,50 @@ def dozen(B, schil, p):
             elif naam != "wachtkamer":    # perronwand en noordwand: zie interieur_inrichting.wachtkamer
                 B.vlak("kalk", [(*b, z), (*a, z), (*a, hoog), (*b, hoog)])
 
+    from . import buffetkamer
+    buffetkamer.kamer(B, p, schil)
+    from . import uitgifte
+    uitgifte.kamer(B, p)
+    from . import woningportaal
+    woningportaal.kamer(B, p, schil)
+    from . import bovenkeuken
+    bovenkeuken.kamer(B, p, schil)
+    from . import keukenkasten
+    keukenkasten.kamer(B, p)
+    from . import provisie
+    provisie.kamer(B, p)
+    from . import wachtzaal
+    wachtzaal.kamer(B, p, schil)
+    from . import damessalon
+    damessalon.kamer(B, p, schil)
+    from . import restauratiezaal
+    restauratiezaal.kamer(B, p, schil)
+
     m, r, a = "middenbouw", "middenrisaliet", "perronzijde"
     zuid, noord = p.wangen
+    if p.data["chef"]["aan"]:
+        from . import chef
+        chef.kamer(B, p, schil)
     kamer("hal", [(p.l, p.d), (zuid, p.d), (zuid, p.v),
                   (noord, p.v), (noord, p.d), (p.h, p.d),
                   (p.h, p.achter), (p.l, p.achter)],
           [m, r, r, r, m, m, a, m], p.z, p.top)
     kamer("wachtkamer", [(p.wl, p.wv), (p.wr, p.wv), (p.wr, p.wa), (p.wl, p.wa)],
           ["linkerpaviljoen", None, None, "linkerpaviljoen"], p.wz, p.wz+p.data["wachtkamer"]["hoogte_m"])
+    from . import noorddienst
+    noorddienst.kamer(B, p)
+    from . import telegraaf
+    telegraaf.kamer(B, p)
+    from . import adjunct
+    adjunct.kamer(B, p)
+    from . import conducteurs
+    conducteurs.kamer(B, p)
+    from . import treinkasten
+    treinkasten.kamer(B, p)
+    from . import werklieden
+    werklieden.kamer(B, p)
+    garderobe.kamer(B, p)
+    dienstgang.kamer(B, p)
 
 
 def licht(positie, richting, vermogen, maat, kleur=(1, .937, .83)):
@@ -314,6 +383,7 @@ def bouw(scene, g, schil, buiten, opties, breed):
     interieur_bogen.arcaden(B, p)
     interieur_gaanderij.gaanderijen(B, p)
     interieur_inrichting.loketten(B, p)
+    interieur_inrichting.losse_inrichting(B, p)
     interieur_borden.borden(B, p)
     interieur_schilderingen.schilderingen(B, p)
     interieur_inrichting.windvang(B, p)
@@ -326,6 +396,10 @@ def bouw(scene, g, schil, buiten, opties, breed):
         B.delen["betimmering"] = [v for v in vlakken if v[0] != "ruitjes"]
     onder_dak(B, p)
     controleer(B, p)
+    from . import herenkapsalon
+    herenkapsalon.kamer(B, p, geveldetail=schil.detail)
+    from . import pleinkamer
+    pleinkamer.kamer(B, p)
     binnen = render.maak_objecten(B, {k: p.data[k]["betrouwbaarheid"] for k in B.delen},
                                   klei=opties.klei)
     interieur_detail.werk_af(binnen, B)
@@ -500,12 +574,59 @@ def controleer(B, p):
     t = p.t
     hoofddak = Dak(m, p.r)
     for naam, vlakken in B.delen.items():
+        if naam == "provisie":
+            from . import provisie
+            provisie.controleer(p, vlakken)
+            continue
+        if naam == "keukenkasten":
+            from . import keukenkasten
+            keukenkasten.controleer(p, vlakken)
+            continue
+        if naam == "bovenkeuken":
+            from . import bovenkeuken
+            bovenkeuken.controleer(p, vlakken)
+            continue
+        if naam == "woningportaal":
+            from . import woningportaal
+            woningportaal.controleer(p, vlakken)
+            continue
+        if naam == "chef":
+            from . import chef
+            chef.controleer(p, vlakken)
+            continue
         for mat, punten in vlakken:
             for x, y, z in punten:
-                if x < m["x_links_m"]:
+                if naam == "dienstgang":
+                    binnen = dienstgang.binnen(p, x, y, z)
+                elif naam == "garderobe":
+                    binnen = garderobe.binnen(p, x, y, z)
+                elif naam == "buffetkamer":
+                    from . import buffetkamer
+                    binnen = buffetkamer.binnen(p, x, y, z)
+                elif naam == "uitgifte":
+                    from . import uitgifte
+                    binnen = uitgifte.binnen(p, x, y, z)
+                elif naam == "wachtzaal":
+                    from . import wachtzaal
+                    binnen = wachtzaal.binnen(p, x, y, z)
+                elif naam == "damessalon":
+                    from . import damessalon
+                    binnen = damessalon.binnen(p, x, y, z)
+                elif naam == "restauratiezaal":
+                    from . import restauratiezaal
+                    binnen = restauratiezaal.binnen(p, x, y, z)
+                elif x < m["x_links_m"]:
                     binnen = (w["x_links_m"] < x < w["x_rechts_m"]
                               and w["y_voorgevel_m"] < y < w["y_voorgevel_m"]+w["diepte_m"]
-                              and 0 < z < w["hoogte_goot_m"])
+                              and (0 < z < w["hoogte_goot_m"] or
+                                   (naam == "kelder_iii" and -2.72 < z <= 0)))
+                    if naam == "kelder_iii" and not binnen:
+                        # B3-08. Voeten onder het buffet en de binnenrand van de meetstand.
+                        binnen = (-2.71 <= z <= p.z-.079 and
+                                  ((-45.20 < x < -44.05 and 8.0 < y < 12.40) or
+                                   (-47.61 < x < -46.40 and 4.0 < y < 6.60)))
+                    if naam == "kelder_iii" and not binnen and p.data["kelder_iii"]["spiltrap"]["aan"]:
+                        binnen = -47.61 < x <= -46.69 and 4.45 < y < 6.28 and -2.71 <= z < 1.75
                 else:
                     voor = p.gevel if p.a < x < p.b else p.y0
                     dak = hoofddak.hoogte(x, y)
@@ -519,6 +640,34 @@ def controleer(B, p):
                               and 0 < z < max(dak, m["hoogte_goot_m"])
                               and (z < t["dakrand_m"] or (x-t["x_m"])**2+(y-t["y_m"])**2 > t["straal_m"]**2))
                 if not binnen:
+                    if naam == "muurkasten":
+                        from . import muurkasten
+                        if muurkasten.binnen(p, x, y, z):
+                            continue
+                    if naam == "perrongang":
+                        from . import noorddienst
+                        if noorddienst.binnen(p, x, y, z):
+                            continue
+                    if naam == "telegraaf":
+                        from . import telegraaf
+                        if telegraaf.binnen(p, x, y, z):
+                            continue
+                    if naam == "adjunct":
+                        from . import adjunct
+                        if adjunct.binnen(p, x, y, z):
+                            continue
+                    if naam == "conducteurs":
+                        from . import conducteurs
+                        if conducteurs.binnen(p, x, y, z):
+                            continue
+                    if naam == "treinkasten":
+                        from . import treinkasten
+                        if treinkasten.binnen(p, x, y, z):
+                            continue
+                    if naam == "werklieden":
+                        from . import werklieden
+                        if werklieden.binnen(p, x, y, z):
+                            continue
                     raise ValueError(f"Buiten de schil: {naam} {mat} {x:.3f}, {y:.3f}, {z:.3f}")
     print(f"Pasproef: {sum(len(v) for v in B.delen.values())} vlakken binnen de schil. "
           f"Achterste zuilen y={p.na:.3f}, loketfront y={p.front:.3f}")

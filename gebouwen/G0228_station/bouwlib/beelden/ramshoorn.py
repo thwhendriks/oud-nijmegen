@@ -407,7 +407,8 @@ def kapiteel(fijnheid, ontwerp, muur=False):
     """Halversie met de nieuwe kop onder iedere boog. Het losse proefmodel blijft reproduceerbaar."""
     fijn = fijnheid == 2
     doel = (224000 if muur else 390000) if fijn else (24000 if muur else 42000)
-    klei = gesneden(fijn, doel, ontwerp, muur)
+    # #328 · de nieuwe hanger wordt als aparte afdruk op de schacht gezet.
+    klei = gesneden(fijn, doel, ontwerp + "_hanger10" if fijn else ontwerp, muur)
     if muur:
         # De plaatsing in de hal verwacht het dier op +Y en de blinde rug op -Y.
         punten, vlakken = klei

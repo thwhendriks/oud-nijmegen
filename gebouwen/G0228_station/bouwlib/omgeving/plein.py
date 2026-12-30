@@ -152,11 +152,34 @@ def bouw_plein(B, G):
     achter = [(rechts, y1), (rechts, gevel), (links, gevel), (links, y1)]
     # Het trottoir loopt om de keldertrap en de lichtkokers van het zuidelijke hoekgebouw heen (A7.4, A7.5).
     voor, zij = uitsparingen(delen["linkerpaviljoen"]) if B.detail else ([], [])
-    rand = achter[:2] + ([(voor[0][0], gevel), *voor, (voor[1][0], gevel)] if voor else []) + achter[2:3]
+    kelder = delen["linkerpaviljoen"].get("keldertrap", {}).get("kelder_iii", {})
+    gaten = []
+    if voor and kelder.get("aan"):
+        # De strook onder de zaal eindigt op het binnenvlak van de pleinmuur.
+        # Laat de lichtkokers en de bestaande uitsparing van de buitentrap intact.
+        a, b, y, einde = kelder["grenzen_m"]
+        rand = achter[:2] + [(b,gevel),(b,y),(voor[0][0],y),*voor,(voor[1][0],y),(a,y),(a,gevel)] + achter[2:3]
+        voet = kelder.get("perronvoet", {})
+        if voet.get("aan"):
+            einde = voet["buiten_m"] if voet["constructie"] else voet["achtervlak_m"]
+        gaten.append((a,b,gevel,einde))
+        steun = kelder.get("buffetvoet", {})
+        if steun.get("aan"):
+            for x, y, breed, diep in steun["steunen_m"]:
+                gaten.append((x-breed/2,x+breed/2,y-diep/2,y+diep/2))
+        if kelder.get("spiltrap", {}).get("aan"):
+            x, y, _ = kelder["ring_m"]
+            r = steun["binnen_m"]
+            gaten.append((b,x+r,y-r,y+r))
+    else:
+        rand = achter[:2] + ([(voor[0][0], gevel), *voor, (voor[1][0], gevel)] if voor else []) + achter[2:3]
     for a, b in zij:
         rand += [(links, a[1]), a, b, (links, b[1])]
     _dek(B, "trottoir", binnen + rand + achter[3:], h)
-    _dek(B, "kassei", achter[::-1], 0)
+    if gaten:
+        _dek_met_gaten(B, "kassei", links, rechts, gevel, y1, gaten, 0)
+    else:
+        _dek(B, "kassei", achter[::-1], 0)
     # Sluit de twee kopse kanten bij de overgang naar het perron.
     _opstand(B, achter[-1], buiten[0], h)
     _opstand(B, buiten[-1], achter[0], h)

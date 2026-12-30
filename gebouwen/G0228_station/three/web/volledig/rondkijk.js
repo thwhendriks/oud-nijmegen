@@ -1,6 +1,9 @@
+import { glasEerder } from './spreiding.js';
+import { bijRuit } from './plaatselijk.js';
 // Eén gedeeld spiegelbeeld per zichtbaar glasvlak, ook bij zijgevels en open deuren.
 // Kies op schermoppervlak. Werk hoogstens één beeld tegelijk bij en geef ieder beeld
 // zijn eigen diepte en camera mee. Zo kan de blik ertussenin blijven bewegen.
+import { lichtstand, lichtverschil } from './reflecties.js';
 import { DWARS, KOPGEVEL, PEIL, VLAK, SPIEGELS } from './shaders.js';
 import { een, inprod, keer, kijk, omgekeerd, perspectief, glad, vlakkenVan, bedekt } from './wiskunde.js';
 
@@ -142,6 +145,7 @@ export function glasVoor(motor, oog, vp, perRad, peiling = motor.peiling, inBeel
         f.rand[2] = Math.min(f.rand[2], rand[2]); f.rand[3] = Math.max(f.rand[3], rand[3]);
       }
       if (voor > 0) f.voorkant = true;
+      if (!straks && pixels > (f.grootste || 0)) { f.punt = t.p; f.grootste = pixels; }
       f.pixels += pixels;
       // Afstand van het dichtstbijzijnde zichtbare deel tot de kijkas.
       // Tussen twee verre ruiten kan ook een blinde muur liggen.
@@ -319,12 +323,36 @@ struct Kant { straal: vec4f, maat: vec4f, licht: vec4f, toen: mat4x4f };
 }
 `;
 
+// Alleen de laag die net is opgenomen krijgt kleinere kleurenbeelden.
+// Het lineaire filter leest vier punten tegelijk. Ook oneven maten
+// blijven gecentreerd. De diepte uit de kleinere beelden wordt nooit gebruikt.
+const HALVEER = VLAK + /* wgsl */`
+@group(0) @binding(0) var groot: texture_2d<f32>;
+@group(0) @binding(1) var lin: sampler;
+@fragment fn fs(@builtin(position) p: vec4f) -> @location(0) vec4f {
+  let maat = max(vec2u(1u), textureDimensions(groot) / 2u);
+  return textureSampleLevel(groot, lin, p.xy / vec2f(maat), 0.0);
+}
+`;
+
 const BEREIK = 2.2;                  // m vanaf het oog van de spiegelopname
 const VRIJ = 0.12;                   // s voor het vrijmaken van de laatste plek tijdens een draai
 const OVER = 0.26, RONDEN = 8;       // s om een vlak in te laten vloeien, aantal monsters bij stilstand
 // Ook bij een lange beeldtijd minstens één tussenstand. Een lopende overgang
 // moet klaar zijn voordat de oude laag opnieuw mag worden beschreven.
-const aandeel = (b, nu, nr) => b.duur ? glad(Math.min((nu - b.op) / b.duur, (nr - b.begin) / 2), 0, 1) : 1;
+const voortgang = (b, nu, nr) => b.duur ? Math.min((nu - b.op) / b.duur, (nr - b.begin) / 2) : 1;
+const aandeel = (b, nu, nr) => glad(voortgang(b, nu, nr), 0, 1);
+
+// Een stap langs een zuil kan in het laatste bewegende beeld een heel
+// andere achtergrond vrijgeven. Laat de resterende overgang rustiger
+// verlopen bij het stoppen. Hervat vanaf exact het al getoonde aandeel.
+// Een vrijgegeven laag mag nooit opnieuw in de overgang terechtkomen.
+export function remOvergang(b, nu, nr) {
+  const t = voortgang(b, nu, nr);
+  if (!(t >= 0 && t < 1) || b.duur >= 110) return;
+  b.duur = 110;
+  b.op = nu - t * b.duur;
+}
 const afstand = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const draaiing = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 
@@ -343,7 +371,11 @@ export function vooruit(z, vorig, vlak, tijd, dt) {
   const f = Math.min(4, tijd / dt);
   // Voorspel nooit dwars door het glas heen, ook bij het rennen.
   const ruimte = Math.max(0.32, Math.min(langs ? 3 : 1.04, d * 0.18));
-  const t = Math.min(f, ruimte / Math.max(1e-6, stap), nadert > 0 ? Math.max(0, (d - 0.08) / nadert) : Infinity);
+  // Dichtbij levert vooruitlopen langs een ruit parallaxfouten op bij
+  // het remmen. Laat alleen de uitsnede en de rit recht op het glas
+  // volledig vooruitkijken. Gebruik dichtbij zijwaarts het werkelijke oog.
+  const vooraf = langs ? f : f * glad(d, 3, 10);
+  const t = Math.min(vooraf, ruimte / Math.max(1e-6, stap), nadert > 0 ? Math.max(0, (d - 0.08) / nadert) : Infinity);
   const oog = z.oog.map((v, i) => v + (v - vorig.oog[i]) * t);
   // Bij draaien zonder verplaatsing is de spiegelpositie exact.
   // Laat de uitsnede verder vooruit lopen binnen de extra rand.
@@ -441,21 +473,32 @@ export class Rondkijk {
   static async maak(motor, N) {
     const x = new Rondkijk(), { device } = motor, module = device.createShaderModule({ code: KLAAR });
     x.p = await device.createRenderPipelineAsync({ layout: 'auto', vertex: { module, entryPoint: 'vs' }, fragment: { module, entryPoint: 'fs', targets: [{ format: 'rgba16float' }] } });
+    const filter = device.createShaderModule({ code: HALVEER });
+    x.halveer = await device.createRenderPipelineAsync({ layout: 'auto', vertex: { module: filter, entryPoint: 'vs' },
+      fragment: { module: filter, entryPoint: 'fs', targets: [{ format: 'rgba16float' }] } });
     x.u = device.createBuffer({ size: 112, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     Object.assign(x, { motor, N, vorige: performance.now(), nr: 0, wanneer: 0, gegevens: new Float32Array(SPIEGELS * 40) });
     return x;
   }
   maat() {
     const { motor: m, N } = this, [B, H] = m.groot;
-    // Zonder levend weer past dit binnen het vroegere budget van het
-    // scherpe perronbeeld (6 MB). Met weer binnen dat van de twee kubussen.
+    // Maximaal een derde extra voor gefilterde kleur. Geen extra
+    // lagen voor vorige beelden en geen extra geometrie-opnamen.
     const budget = m.weerlicht ? N : 352;
     const deel = Math.min(0.64, budget / Math.sqrt(B * H)), w = Math.max(1, Math.floor(B * deel)), h = Math.max(1, Math.floor(H * deel));
     if (this.w === w && this.h === h) return;
-    this.w = w; this.h = h; this.bytes = w * h * GLASLAGEN * 8;
+    this.w = w; this.h = h;
+    const mipLevelCount = Math.min(4, 1 + Math.floor(Math.log2(Math.max(w, h))));
+    this.bytes = 0;
+    for (let i = 0; i < mipLevelCount; i++) this.bytes += Math.max(1, w >> i) * Math.max(1, h >> i) * GLASLAGEN * 8;
     this.tex?.destroy();
-    this.tex = m.device.createTexture({ size: [w, h, GLASLAGEN], format: 'rgba16float', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT });
-    this.lagen = Array.from({ length: GLASLAGEN }, (_, i) => this.tex.createView({ dimension: '2d', baseArrayLayer: i, arrayLayerCount: 1 }));
+    this.tex = m.device.createTexture({ size: [w, h, GLASLAGEN], mipLevelCount, format: 'rgba16float', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT });
+    const beeld = (i, j) => this.tex.createView({ dimension: '2d', baseArrayLayer: i, arrayLayerCount: 1, baseMipLevel: j, mipLevelCount: 1 });
+    this.lagen = Array.from({ length: GLASLAGEN }, (_, i) => beeld(i, 0));
+    this.kleiner = this.lagen.map((_, i) => Array.from({ length: mipLevelCount - 1 }, (_, j) => ({
+      doel: beeld(i, j + 1), groep: m.device.createBindGroup({ layout: this.halveer.getBindGroupLayout(0), entries: [
+        { binding: 0, resource: beeld(i, j) }, { binding: 1, resource: m.lin }] }),
+    })));
     this.beelden = [];
     m.nieuweGroepen();
   }
@@ -625,7 +668,7 @@ export class Rondkijk {
   /** Eerst de kandidaten van de gewone camera, dan ten hoogste één opname.
    *  De rest leest door uit zijn vorige opname. Bij wisselen van vlak dooft
    *  het oude eerst uit, zodat nooit een andere gevel in één keer verschijnt. */
-  stap(z, vp, perRad) {
+  stap(z, vp, perRad, waterBewaard = false) {
     const m = this.motor, nu = performance.now(), dt = Math.min(0.1, (nu - this.vorige) / 1000);
     this.vorige = nu; this.bezig = false;
     if (z.meteen || this.levend !== !!m.weerlicht) {
@@ -636,10 +679,15 @@ export class Rondkijk {
     const vorig = this.stand;
     this.stand = z.meteen ? null : { oog: [...z.oog], yaw: z.yaw, pitch: z.pitch };
     const B = this.beelden, L = z.licht;
+    const stand = lichtstand(L);
     const licht = Math.log2(Math.max(1e-6, L.hemelVlak[1] * L.hemelDeel[1] + L.zonKleur[1] * L.zonDeel));
     // Schat de snelheid in meters per seconde. Een afzonderlijk traag
     // beeld mag de schermreflectie niet steeds aan- en uitzetten.
     const stap = vorig ? afstand(vorig.oog, z.oog) : 0;
+    const rem = stap < 0.0001 && vorig && this.pas > 0.003;
+    if (rem) {
+      for (const b of B) if (b.nu && b.diepte < 10) remOvergang(b, nu - dt * 1000, m.nr - 1);
+    }
     const vaart = Math.min(30, stap / Math.max(0.005, dt));
     const gedempt = this.vaart || 0;
     this.vaart = z.meteen ? 0 : gedempt + (vaart - gedempt) * (1 - Math.exp(-dt / 0.09));
@@ -656,6 +704,7 @@ export class Rondkijk {
     this.reserve = was;
     inBeeld.clear();
     const lijst = glasVoor(m, z.oog, vp, perRad, vers ? peiling : null, inBeeld);
+    this.plaats = z.oog[2] > 3 && m.ruimten ? bijRuit(lijst, z.oog, perRad, this.plaats) : null;
     // Alleen bij dwars glas in beeld is het nodig de tekenstap voor het
     // glas te splitsen. Houd die keuze vast als een roede net voorlangs komt.
     if (lijst.some((f) => Math.abs(f.vlak[1]) < 0.02 && Math.abs(f.vlak[2]) < DWARS && inprod(f.vlak, z.oog) - f.vlak[3] < 5)) this.dwarsTot = nu + 250;
@@ -677,7 +726,8 @@ export class Rondkijk {
     }
     // De oppervlakte bepaalt de volgorde, zonder een ondergrens die
     // een hele gevel bij het uitzoomen uit het spiegelbeeld laat vallen.
-    const gewoon = this.N <= 512 || stap > 0.012 ? 3 : SPIEGELS;
+    const ruimteOver = (this.kosten || Infinity) < 12 && !this.druk && this.pas < 0.12;
+    const gewoon = this.N <= 512 || (stap > 0.012 && !ruimteOver) ? 3 : SPIEGELS;
     const aantal = this.pas > 0.12 && nu < this.krapTot ? 2 : gewoon;
     const wil = kiesGlas(lijst, z.oog, aantal);
     const blik = m.model && volgendeBlik(z, vorig, dt, stap);
@@ -715,7 +765,14 @@ export class Rondkijk {
     // Lopen geeft voorrang aan de grootste ruiten en aan wat het langst wacht.
     // Laat één dure tekening niet meteen het detailniveau van alle
     // spiegelbeelden veranderen. Gebruik aparte grenzen voor op- en afschalen.
-    const ms = m.meting.gpu;
+    // Het oude GPU-getal laat juist de frames met reflecties weg.
+    // Maak de planning gevoelig voor pieken inclusief deze opnamen.
+    const venster = m.meting.venster;
+    if (venster > 0 && venster < 1000) {
+      this.kosten ||= venster;
+      this.kosten += (Math.min(32, venster) - this.kosten) * (1 - Math.exp(-dt / 0.32));
+    }
+    const ms = Math.max(m.meting.gpu, (this.kosten || 0) - 2);
     this.belasting ||= ms;
     this.belasting += (ms - this.belasting) * (1 - Math.exp(-dt / 0.25));
     const druk = this.druk = this.druk ? this.belasting > 10 || z.schaal < 0.71 : this.belasting > 12 || z.schaal < 0.65;
@@ -742,15 +799,16 @@ export class Rondkijk {
       // De bomen komen na de gebouwen binnen. Vervang een vroege
       // opname van de lege lucht al buiten beeld, ook als het oog
       // en het licht gelijk blijven. Daarna kan de opname weer mee.
-      const veranderd = b.nu && b.beplant !== !!m.planten;
-      if (b.vooruit && b.nu && !veranderd && (!b.kant || (afstand(b.oog, z.oog) < 0.35 && Math.abs(licht - b.licht) < 0.12))) continue;
+      const verschil = b.nu ? Math.max(Math.abs(licht - b.licht), lichtverschil(stand, b.lichtstand)) : 0;
+      const veranderd = b.nu && (b.beplant !== !!m.planten || verschil > 0.4);
+      if (b.vooruit && b.nu && !veranderd && (!b.kant || (afstand(b.oog, z.oog) < 0.35 && verschil < 0.12))) continue;
       // Laat de gewone tussenpoos ook gelden voor de kort passerende
       // zijruiten. Alleen het hoofdbeeld en de volgende gevel mogen voor.
       if (blik && !b.nu && !b.vooruit && m.nr < this.wanneer && zichtbaar !== wil[0] &&
           zichtbaar.sleutel !== this.straks.lijst[0]?.sleutel) continue;
       const ver = b.nu ? afstand(b.oog, z.oog) : Infinity;
       const draai = b.nu ? Math.max(Math.abs(z.pitch - b.pitch), Math.abs(draaiing(z.yaw, b.yaw)), Math.abs(z.fov - b.fov) / 60, Math.abs((z.rol || 0) - b.rol)) : Infinity;
-      const leeftijd = (nu - b.op) / 1000, verschil = Math.abs(licht - b.licht);
+      const leeftijd = (nu - b.op) / 1000;
       // Na het laden van een extra rij ruiten kan ook een stilstaande
       // camera buiten de vorige uitsnede kijken. Controleer de hele groep.
       // Houd de ruimere opname van opzij zolang de ruit erin past.
@@ -778,13 +836,17 @@ export class Rondkijk {
       const haast = loopt && ver > 0.48 && (b.kop || b.pixels > 0.35 * grootst);
       const gewicht = Math.max(b.pixels, (b.kop ? 0.50 : 0.10) * grootst);
       const randNabij = zelfdeOog && !vast && !b.kop && !loopt;
-      const waarde = (haast ? 1.8 : randNabij ? 1.6 : 1) * (b.nu ? leeftijd * (1 + Math.min(4, ver * 10 + draai * 10 + verschil)) : 2) * Math.sqrt(Math.min(1e6, gewicht));
+      // Een kleine zijstap kan dichtbij achter een kolom kijken. Een
+      // achterliggende ruit kan langer met diepteprojectie toe.
+      const nabij = loopt ? 1 + 4 * (1 - glad(b.diepte, 3, 8)) : 1;
+      const waarde = nabij * (haast ? 1.8 : randNabij ? 1.6 : 1) * (b.nu ? leeftijd * (1 + Math.min(4, ver * 10 + draai * 10 + verschil)) : 2) * Math.sqrt(Math.min(1e6, gewicht));
       if (waarde > score) { beste = b; score = waarde; b.vast = vast; b.mee = !veranderd && zelfde && z.stil ? Math.min(0.8, b.aantal / (b.aantal + 1)) : 0; }
     }
-    if (!z.meteen && beste && (m.nr >= this.wanneer || !beste.nu) && (z.schaduwKaart < 0 || !beste.nu || m.nr > this.wanneer + 2)) {
+    const eerder = glasEerder(z, waterBewaard, interval, m.nr, this.wanneer);
+    if (!z.meteen && beste && (eerder || m.nr >= this.wanneer || !beste.nu) && (z.schaduwKaart < 0 || !beste.nu || m.nr > this.wanneer + 2)) {
       // Alleen als de ruit hiervoor helemaal buiten beeld lag, mag
       // het eerste zichtbare stukje meteen de volledige opname gebruiken.
-      if ((blik || beste.vooruit) && !beste.nu && was && !was.has(beste.sleutel)) beste.deel = 1;
+      if (!beste.nu && was && !was.has(beste.sleutel) && (blik || beste.vooruit || loopt)) beste.deel = 1;
       const tijd = Math.min(0.115, dt * interval * (1 + (B.length > 1 ? 0.6 * this.snel : 0)));
       const opname = beste.vooruit ? { ...z, ...beste.vooruit } :
         beste.vast ? { ...z, yaw: beste.yaw, pitch: beste.pitch, rol: beste.rol } : vooruit(z, vorig, beste.vlak, tijd, dt);
@@ -798,7 +860,8 @@ export class Rondkijk {
       const marge = z.stil ? 0 : Math.min(0.4, Math.max(0, achteruit, draaien));
       const laag = vrijeLaag(B, nu, m.nr);
       if (laag >= 0) {
-        this.teken(opname, beste, nu, licht, druk, Math.max(28, Math.min(105, dt * interval * 900)), MARGE + marge, laag);
+        this.teken(opname, beste, nu, licht, druk, rem && beste.diepte < 10 ? 110 : Math.max(28, Math.min(105, dt * interval * 900)), MARGE + marge, laag);
+        beste.lichtstand = stand;
         beste.beplant = !!m.planten;
         beste.van = [...z.oog];
         this.wanneer = m.nr + interval;
@@ -840,7 +903,7 @@ export class Rondkijk {
     const cam = glasCamera(blik, b.vlak, verhouding, schud(0.618, breed), schud(0.755, hoog), ruim);
     const enc = device.createCommandEncoder();
     m.tekenRond(enc, z, { ...cam, maat: breed, hoog, perRad: h * deel * cam.f / 2, belichting: z.belichting, binnen: z.licht.weer?.[11] > 0.5, draden: b.mee > 0 });
-    const draaien = b.nu && b.beplant === !!m.planten && !b.mee && afstand(b.oog, z.oog) < 0.0001 && Math.abs(licht - b.licht) < 0.08 && Math.abs(z.fov - b.fov) < 0.001;
+    const draaien = b.nu && lichtverschil(lichtstand(z.licht), b.lichtstand) < 0.08 && b.beplant === !!m.planten && !b.mee && afstand(b.oog, z.oog) < 0.0001 && Math.abs(licht - b.licht) < 0.08 && Math.abs(z.fov - b.fov) < 0.001;
     const k = new Float32Array(28);
     k.set([...cam.diepte, w, h, 1 / z.belichting, breed, hoog, b.mee, draaien ? 1 : 0]);
     if (draaien) k.set(keer(b.nu, omgekeerd(cam.vp)), 12);
@@ -848,7 +911,12 @@ export class Rondkijk {
     const e = enc.beginRenderPass({ colorAttachments: [{ view: this.lagen[laag], loadOp: 'clear', storeOp: 'store' }] });
     e.setPipeline(this.p);
     e.setBindGroup(0, device.createBindGroup({ layout: this.p.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: this.u } }, { binding: 1, resource: m.kleur.createView() }, { binding: 2, resource: m.diepte.createView() }, { binding: 3, resource: this.lagen[b.nu ? b.laag : (laag ^ 1)] }, { binding: 4, resource: m.lin }] }));
-    e.draw(3); e.end(); device.queue.submit([enc.finish()]);
+    e.draw(3); e.end();
+    for (const { doel, groep } of this.kleiner[laag]) {
+      const pas = enc.beginRenderPass({ colorAttachments: [{ view: doel, loadOp: 'clear', storeOp: 'store' }] });
+      pas.setPipeline(this.halveer); pas.setBindGroup(0, groep); pas.draw(3); pas.end();
+    }
+    device.queue.submit([enc.finish()]);
     // Een ruit die nog buiten beeld is, hoeft de lege lucht niet
     // mee te mengen. Op zichtbaar glas blijft de overgang behouden.
     const wissel = !!b.nu && (b.beplant === !!m.planten || this.inBeeld.has(b.sleutel));

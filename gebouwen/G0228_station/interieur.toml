@@ -801,6 +801,9 @@ kap_zijrib_stap_m = 0.407
 kap_dekplank_m = 0.155
 kap_lichtkappen_m = [[2.24, 3.36], [0.19, 0.98]]
 vakken = 7
+# B1-05. Alleen de losse inrichting naar HUA 163325 (Amsterdam CS, 1930–1940) is optioneel.
+# De vaste werkbank uit 959-3210 blijft staan. Opstand, kleuren en verbindingen zijn aannamen C.
+werkbank_inrichting = true
 
 [windvang]
 bron = "HUA 959-3210, HUA 959-3203, F65729, F33161 en F65731"
@@ -824,6 +827,21 @@ bladhart_m = [0.365, 0.41]
 # keuze van de eigenaar (#308); de hoek en de kant zijn een aanname (C). De bovenlichten blijven staan: op F33161 staat een vleugel op een kier, en de
 # lichte streep begint op 2,17 m, onder de lijst. De twee klapdeuren in de zijschotten blijven dicht.
 stand_graden = 90
+# B1-01. Laat leeg om de gemeenschappelijke stand te volgen. Een paar [binnen, buiten]
+# bedient alleen de twee halbladen van het zuidvak, elk 0–90° het portaal in.
+# De kier op RAN F33161 is een vroege vergelijkingsstand, geen standbewijs voor 1939.
+# De ronding aan de as (42 mm bij een as op 45 mm) is een constructieve aanname C.
+stand_zuid_graden = []
+# B1-03. Noordelijke halbladen [middenzijde, noordzijde], 0–90° het portaal in.
+# Leeg volgt de wandelstand. Gebruik [0, 0] bij RAN F65729 (1895, vrijwel dicht).
+# HUA 959-3210 geeft de klapdeuren. De stand na 1919 blijft onzeker.
+stand_noord_graden = []
+# C. Twee bronzen taatsen per blad, stralen van pen, kraag en voet.
+# De pen past onder de bovenregel binnen de terugligging van 10 mm.
+# De sluitlippen laten samen 2 mm van de 8 mm naad over. Beslag en lippen
+# zijn constructieve aannamen. Op F65729 is geen kruk te onderscheiden.
+taats_noord_m = [0.005, 0.009, 0.014]
+sluitlip_noord_m = 0.003
 # stijlen in het zijschot, gemeten vanaf het zijfront
 schotstijlen_m = [0.595, 1.585, 2.075]
 # breedte van een licht, van een licht in de schuine kant, en van de stijl ertussen
@@ -929,10 +947,23 @@ betrouwbaarheid = "C"
 staat = true
 kast_m = [0.47, 0.22, 1.87]
 voor_zuil_m = 0.64
-voorkant = { papier = [[-0.175, 0.165, 1.64, 1.79], [-0.213, -0.05, 1.50, 1.61]], staal = [[-0.18, -0.13, 1.04, 1.10], [-0.165, 0.0, 0.81, 0.86]] }
+voorkant = { papier = [[-0.175, 0.165, 1.64, 1.81], [-0.213, -0.05, 1.50, 1.61]], staal = [[-0.18, -0.13, 1.04, 1.10], [-0.165, 0.0, 0.81, 0.86]] }
 bron = "ZN36252, dezelfde opname als HUA beeldbank 152534 (uiterlijk 1913)"
 methode = "Afstand uit de voet van de kast tussen de voet van de voorste zuil en die van de noordwand, langs dezelfde beeldkolom: 19,05 m, dus x 4,49 met de voorkant, tegen de zuilvoet aan. Hart 2 cm naast de zuilas. Breed, hoog en de vlakken op de voorkant uit die afstand. Diepte: tot de zuilvoet, niet te zien. De camera ZN36252 in [camera] legt de vloer hier 26 px te hoog. Op F65730 en F65729 staat bij deze zuil niets"
 betrouwbaarheid = "B"
+
+# B1-06. ZN36252, teruggespiegeld, venster Y 1439–1456. Licht gebogen
+# bovenzijde B. Naden, randprofiel, materiaalkleur en beslag C. Geen opschrift
+# of handelswaar afleesbaar. Aanwezigheid van déze kast in september 1939 C.
+venster_pijl_m = 0.050
+
+# B1-06. PGNC 20-9-1939, https://resolver.kb.nl/resolve?urn=MMRANM02:000034673:mpeg21:a0014
+# Uitgang links bij binnenkomst. Geen locatie, aantal of vorm van controlehekken
+# bekend. Losse proefopstellingen C in modelmeters. Beide standaard uit.
+# Controleer doorloop en botsvlakken opnieuw bij elke verplaatsing.
+[betimmering.kaartcontrole]
+rij = { staat = false, hart_m = [10.28, 12.10], vrij_m = 1.16, graden = 0.0 }
+uitgang = { staat = false, hart_m = [-10.28, 12.10], vrij_m = 1.16, graden = 0.0 }
 
 [betimmering.lessenaar]
 staat = false
@@ -943,6 +974,22 @@ blad_m = [1.03, 1.135]
 bron = "ZN36252, dezelfde opname als HUA beeldbank 152534 (uiterlijk 1913)"
 methode = "Kleinste kwadraten op de vier poten, drie hoeken van het blad en drie punten van het achterbord. Restfout tot 9 px van 1432 (4 cm), vooral zijwaarts. blad: hoogte voor en achter. Draaiing 47 tot 56 graden. Staat uit: op F65730 is de helft van deze plek te zien en leeg"
 betrouwbaarheid = "B"
+
+[buffetkamer]
+bron = "HUA 959-3201, 3203 en 3206, Nieuwsblad 2 mei 1894, RAN F33162 voor het zaalfront"
+methode = "B3-02. Deur van III en beide perronparen blijven staan. Binnenzijden naar het Nijmeegse timmerwerk, werkdeur en meubels C."
+betrouwbaarheid = "C"
+aan = true
+werkdeur_graden = 0.0
+restauratie_graden = 0.0
+meubels = true
+invulling = true
+x_m = [-47.666, -41.10]
+y_m = [11.57, 15.03]
+achterwerk_m = 11.34
+plafond_m = [6.026, 6.22]
+werkvakken_m = [-45.27, -44.27, -43.24]
+restauratie_m = [-40.70, 13.55]
 
 [buffet]
 bron = "RAN F33162 (rechtgetrokken) en HUA 959-3203"
@@ -1038,10 +1085,71 @@ venster_m = [6.968, 0.243, 3.62, 4.90, 5.00, 0.10]   # hart, halve breedte, onde
 rond_m = [0.47, 3.94, 1.134]     # hart achter de wand, hart y, straal
 rond_venster = [9.65, 2.78, 4.09, 4.17]      # halve hoek in graden, onder, aanzet, kruin
 
+[uitgifte]
+bron = "RAN F33162 en HUA 959-3201, 3203 en 3208"
+methode = "B3-01. Twee haakse kasten en een centrale werkvloer. IJk de twee armen van III op F33162. Geen personenroute door de lift of de kasten."
+betrouwbaarheid = "C"
+aan = true
+invulling = true
+luik_open = false
+glas = "room"         # lichte velden. uurglas voegt in de bestaande bibliotheek eigen licht toe
+hoekstijl_m = -46.733
+werk_m = [4.96, 11.34]
+balklaag_m = [6.026, 6.22]
+lift_m = [-47.356, -46.746, 10.258, 11.34]
+
 [buffet.kast]
 bron = "RAN F33162 en HUA 959-3203"
 methode = "Planken en deur zoals ze op de foto in de opening staan, geprojecteerd op het vlak achter de muur. Op 959-3203 staat de kast in een nis van 1,74 m diep (B3). Die nis ligt buiten de ruimte die dit onderdeel mag vullen; de kast staat daarom te ondiep."
 betrouwbaarheid = "C"
+
+[restauratiezaal]
+bron = "HUA 959-3203, 3201, 3205 en 3206, F65728, F33035, 1912, lunch 1936 en koffie 1938"
+methode = "B4-01. Korte toog op 53 procent van de zaaldiepte en een doorgang naar B5. B3-02 levert de zijdeur. B3-01 levert het kastwerk. Inrichting naar de functie en vergelijking HUA 166110."
+betrouwbaarheid = "C"
+aan = true
+x_m = [-40.70, -31.25]
+y_m = [2.3596, 15.03]
+plafond_m = [6.212, 6.472]
+toog_m = [-39.930, -39.000, 5.311, 12.046]
+nis_m = [5.828, 11.226, 3.60]
+sprong_m = [-41.045, 14.615]
+graden = [0.0, 0.0]
+tafels = true
+servies = true
+verlichting = true
+
+[damessalon]
+bron = "3203, 3206, G–H in 3209 door de wachtkamer, RAN F65728, jaarverslag 1896 en vergelijking HUA 166240"
+methode = "B6-01. Salonzijde van B5. Het plan geeft de dam en de wand. Het gebruik van de vroegere deur in 1935–1939 is onzeker. De inrichting volgt de functie en de vergelijking met Sneek."
+betrouwbaarheid = "C"
+aan = true
+x_m = [-21.10, -15.38]
+y_m = [8.88, 15.03]
+plafond_m = [6.212, 6.472]
+dam_m = [-15.814, 10.094, 10.652]
+portaal_m = [-16.525, 1.22]
+tafel_m = [-18.33, 12.21]
+leestafel = true
+kranten = true
+spiegel = true
+hanglamp = true
+
+[wachtzaal]
+bron = "HUA 959-3203, 3209 doorsnede G–H, F65728, jaarverslag 1896 en NS-aanbesteding 22 februari 1939"
+methode = "B5-01. De twee frontons, consoles en paneelrijen volgen G–H. Voor de assen geldt 3203. Behang en inrichting C."
+betrouwbaarheid = "C"
+aan = true
+meubels = true
+invulling = true
+salon_graden = 0.0
+x_m = [-31.02, -21.46]
+y_m = [2.3596, 15.03]
+plafond_m = [6.212, 6.472]
+pijlers_m = [5.311, 11.751]
+panelen_m = [7.223, 9.766]
+restauratie_m = 8.503
+achterkant_m = -21.10
 
 [buffet.lambrisering]
 bron = "RAN F33162"
@@ -1157,8 +1265,17 @@ kap = [0.118, 0.057, 0.028]
 # Dat het hout licht eiken is en de schroten grijsgroen geschilderd zijn, is een keuze van de eigenaar (28-12-2026). De tinten zelf: C.
 eiken_licht = [0.37, 0.225, 0.115]
 eiken_donker = [0.11, 0.058, 0.028]     # groeven en rozetten
+restauratiepapier = [0.40, 0.379, 0.303]
+salonpapier = [0.427, 0.297, 0.211]
+zaalpapier = [0.305, 0.364, 0.259]
+zaalbies = [0.454, 0.406, 0.240]
+zaalkleed = [0.642, 0.603, 0.511]
+zaalstof = [0.272, 0.078, 0.040]
 wandverf = [0.235, 0.247, 0.178]
 wandnaad = [0.072, 0.077, 0.052]         # naden, en de donkere figuren van het fries
+chefbehang = [0.55, 0.444, 0.293]         # B8-07. De behangsoort en kleuren zijn onbekend.
+chefdruk = [0.363, 0.316, 0.198]
+chefkleed = [0.208, 0.049, 0.029]
 vloerdeel = [0.105, 0.072, 0.049]         # dof en grijsbruin
 
 [tegels]
@@ -1434,6 +1551,28 @@ beeld_m = [0.033, 1.577, 7.18, 11.43]
 [web]
 inklap = { betimmering = 0.23, bogen = 0.41, zuilen = 0.48, lampen = 0.44, gewelf = 0.43, loketten = 0.78, windvang = 0.94, gaanderij = 0.65 }
 
+[dienstgang]
+bron = "NA 4.RGD 983.3, november 1935. HUA 959-3203, 3205, 3208, 3209 en 3210. GN8177 en GN8178."
+methode = "B7-02. Modelmeters. Haldeur en eerste venster A, grenzen van 1935 B. Neggen, afwerking en aansluiting op de chefkamer C."
+betrouwbaarheid = "C"
+aan = true
+einde_m = 21.23
+y_m = [2.46, 4.51]
+balklaag_m = [6.026, 6.22]
+raamas_m = 19.84
+
+[garderobe]
+bron = "NA 4.RGD 983.3 (november 1935), HUA 959-3203, 3208 P–R en 3210, RAN ZN36252"
+methode = "B7-01. Modelmeters na ijking van N3. B voor grondplan en tweede kozijn. P–R is een vergelijking. Uitgifte en inventaris C."
+betrouwbaarheid = "C"
+aan = true                       # schakelt tegelijk de kopmuur, het tweede deurblad en de kamer om
+meubels = true                   # één losse balie binnen, twee haakrekken en een achterrek
+invulling = true                 # koffers, papieren en baliebel bij de meubels
+achterwand_m = 19.91
+y_m = [4.77, 7.97]
+gangwand_m = 4.51
+balklaag_m = [5.93, 6.22]
+
 # De kamers achter de ramen van de vleugels en de hoekgebouwen (#232): vloer, wanden, plafond, lambrisering, kroonlijst, deuren en vitrage,
 # verder leeg. Zonder die kamers keek je dwars door het gebouw heen. Een uitgewerkte kamer komt in de plaats van een regel hieronder; de
 # wachtkamer derde klasse (interieur_inrichting.wachtkamer) is er al een. Gebouwd door bouwlib/kamers.py.
@@ -1533,6 +1672,20 @@ x_m = [15.6, 21.6]
 y_m = ["plein", 3.6]
 deuren = [["oost", 2.2, 3.2]]
 
+[chef]
+bron = "NA 4.RGD 983.3 (november 1935), HUA 959-3203 en 3208, jaarverslag 1896. Werkplek naar HUA 163671, Amsterdam (1939)."
+methode = "B8-07. Modelmeters na ijking van N3. B voor grondplan, A voor de bestaande ruiten, C voor de binnenafwerking."
+betrouwbaarheid = "C"
+aan = true
+meubels = true
+invulling = true
+deur_graden = 90.0               # proefstand naar binnen, 0 = dicht
+x_m = [21.48, 27.63]
+y_m = [2.46, 7.97]
+balklaag_m = [6.026, 6.22]
+gang_m = [21.23, 3.54, 4.77]     # westvlak, deurhart en einde bij de twee muurkasten
+dienstdeur_m = [25.48, 26.84]    # B8-02 aan de perronzijde, dicht
+
 [[kamers.kamer]]
 naam = "chef"
 laag = "begane_grond"
@@ -1556,11 +1709,35 @@ y_m = ["plein", 7.6]
 deuren = [["oost", 5.4, 6.8]]
 meubels = [[36.0, 36.7, 2.6, 7.0, 1.05]]
 
+[telegraaf]
+bron = "NA 4.RGD 983.3, november 1935. HUA 959-3203, F45949. Vergelijkingen Opperdoes en Amersfoort."
+methode = "B8-01. Plaats, omvang en zijopening B. Meubilair, toestellen en afwerking C. Drie dichte bladenparen aan het perron als opstellingskeuze."
+betrouwbaarheid = "C"
+aan = true
+graden = 90.0
+meubels = true
+telegraaftoestel = true
+telefoon = true
+lampen = true
+x_m = [15.30, 24.61]
+onderslagen_m = [17.98, 21.24]
+
 [[kamers.kamer]]
 naam = "telegrafie"
 laag = "begane_grond"
 x_m = [15.6, 24.8]
 y_m = [7.9, "perron"]
+
+[perrongang]
+bron = "NA 4.RGD 983.3 (november 1935), HUA 959-3203, 3208, bestaande perrongevel."
+methode = "B8-02. Zijopeningen en gang in modelmeters vanaf N3. Vloerpeil en balklaag van de chefkamer, perronkozijn en dorpel van de schil. Afwerking en lamp vervangbaar."
+betrouwbaarheid = "C"
+aan = true
+lamp = true
+x_m = [24.84, 27.70]
+y_m = [8.29, 14.95]
+telegraaf_m = [9.74, 10.73]
+adjunct_m = [9.69, 10.70]
 
 [[kamers.kamer]]
 naam = "gang naar het perron"
@@ -1569,6 +1746,20 @@ x_m = [24.9, 27.7]
 y_m = [7.9, "perron"]
 deuren = [["west", 9.4, 10.4], ["oost", 9.6, 10.6]]
 
+[adjunct]
+bron = "NA 4.RGD 983.3, november 1935. HUA 959-3203, F45949 en jaarverslag 1896. Vergelijkingen Weert en Utrecht 1939."
+methode = "B8-03. Kastvakken en zijopening B. Doorlopend behang, inrichting, lamp en deurstanden C. De gangdeur opent de kamer in. Houd de eerste kast dicht voor de looproute."
+betrouwbaarheid = "C"
+aan = true
+graden = 90.0
+kast_graden = [0, 90]
+meubels = true
+lamp = true
+x_m = [27.97, 31.15]
+kastfront_m = 9.38
+vakken_m = [[27.97, 28.29, 29.15, 29.51], [29.66, 29.98, 30.78, 31.15]]
+noordwand_m = 31.51
+
 [[kamers.kamer]]
 naam = "souschefs"
 laag = "begane_grond"
@@ -1576,17 +1767,58 @@ x_m = [27.9, 31.1]
 y_m = [9.0, "perron"]
 deuren = [["west", 9.6, 10.6]]
 
+[conducteurs]
+bron = "NA 4.RGD 983.3 (november 1935), HUA 959-3203, P–R op 3208, jaarverslagen 1903 en 1907."
+methode = "B8-04. Betimmering en plafond naar de doorsnede. Vier vakken volgens N3, grens bij de post voorlopig. Vrije bediening voor kasten B8-05."
+betrouwbaarheid = "C"
+aan = true
+tafel = true
+koken = true
+lampen = true
+x_m = [31.51, 44.08]
+y_m = [9.38, 14.95]
+scheiding_m = 44.33
+balklaag_m = [5.93, 6.22]
+onderslagen_m = [34.48, 37.99, 41.30]
+betimmering_m = [1.18, 1.59]
+kastkop_m = 3.28
+
 [[kamers.kamer]]
 naam = "conducteurs"
 laag = "begane_grond"
 x_m = [31.4, 40.8]
 y_m = [9.0, "perron"]
 
+[treinkasten]
+bron = "NA 4.RGD 983.3, november 1935. HUA 959-3203, P–R op 3208 en jaarverslag 1903."
+methode = "B8-05. Negen openingen in acht vakken, waarvan twee bij de treinsmid. Planken naar P–R, timmerwerk naar Weert. Stand van de bladen voorlopig."
+betrouwbaarheid = "C"
+aan = true
+graden = [0, 0, 86, 0, 0, 0, 78, 0, 82]
+planken = true
+plankhoogten_m = [0.43, 0.94, 1.44, 1.94]
+rug_m = [7.97, 8.29]
+negge_m = 9.24
+vakken_m = [[31.51, 32.88], [33.04, 34.42], [34.66, 36.22], [36.37, 37.91], [38.16, 39.52], [39.68, 44.08], [44.33, 45.84], [45.99, 47.55]]
+fronten = [[0, 31.75, 32.65, -1], [1, 33.31, 34.12, 1], [2, 35.06, 35.86, -1], [3, 36.64, 37.41, 1], [4, 38.35, 39.18, -1], [5, 39.94, 40.79, -1], [5, 41.68, 42.37, 1], [6, 44.67, 45.50, -1], [7, 46.35, 47.09, 1]]
+
 [[kamers.kamer]]
 naam = "treinsmid"
 laag = "begane_grond"
 x_m = [41.0, 44.0]
 y_m = [9.0, "perron"]
+
+[werklieden]
+bron = "NA 4.RGD 983.3, november 1935. HUA 959-3203, P–R op 3208, F45949."
+methode = "B8-06. Kamer en twee vakken van de werklieden. Voorlopig einde bij de post. Los tafelstel als proef."
+betrouwbaarheid = "C"
+aan = true
+tafel = true
+lamp = true
+x_m = [44.33, 47.55]
+y_m = [9.38, 14.95]
+post_m = [48.04, 7.97]
+balklaag_m = [5.93, 6.13]
 
 [[kamers.kamer]]
 naam = "sorteerlokaal"

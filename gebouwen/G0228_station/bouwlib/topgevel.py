@@ -91,6 +91,31 @@ def hoekbeeld(B, st, c, s, W, xa, z0):
     a, b = sorted((c + s * (xa + 0.02), c + s * (W + 0.07)))      # de plaat houdt op bij de voet van de schuine rand (F65727)
     B.sdoos(st, "hardsteen", a, b, z0 - 0.01, z0 + 0.08, 2 * D_HART + 0.02, 0.05, rug=True)
     # In 1893 was de steen licht (F65727); op GN8177 (ca. 1930) is het dier donkerder dan de banden en de pinakels op de schouders.
+    if B.detail >= 2 and B.rijk and not getattr(B, "web", False):
+        from mathutils import Matrix
+        from .beelden import vleugel18
+        from .perron.staal import beeld, zet as plaats
+
+        def dier():
+            v, f = vleugel18.vorm()
+            if s < 0:
+                v[:, 0] *= -1
+                f = f[:, ::-1]
+            return v, f
+
+        vorm = "vleugel18_" + ("links" if s < 0 else "rechts")
+        beeld(B, "steen_zwart", vorm, dier)
+        groep = next(k for k, laag in B.delen.items() if laag is B.v)
+        naam = groep + "." + vorm
+        stand = Matrix((st.u, -st.n, (0, 0, 1))).transposed().to_4x4()
+        stand.translation = st.p(c + s * 5.0, z0 + 0.08, D_HART)
+        plaats(B, naam, vorm, stand)
+
+        def duid(objs):
+            objs[naam]["betrouwbaarheid"] = "C"
+
+        B.na_objecten.append(duid)
+        return
     doel = 5000 if is_fijn(B) else 1800 if B.detail >= 2 else 500
     net = fabeldier(doel=doel) if B.detail >= 2 else fabeldier(stap=0.018, doel=doel, fijn=False)
     zet(B, st.__class__(st.p(c + s * 5.0, z0 + 0.08, D_HART), st.n), "steen_zwart", net, spiegel=s < 0)

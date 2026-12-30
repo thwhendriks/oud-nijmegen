@@ -1979,12 +1979,13 @@ def maak(g, a, hier):
             coord = coords.get(zelfde or gr["mat"], "gevel")
             # Tegels veranderen zelden: bewaard in three/cache/tegels (niet in git), met als sleutel een hash
             # van de knopen van het materiaal en de bakinstellingen. THREE_TEGELS_OPNIEUW=1 bakt alles opnieuw.
-            sleutel = _vingerafdruk(bakmat, (list(maat), coord, tc["px"], tc["samples"], plat, BAKVLAK_M))
+            tegel_px = tc.get("px_per_materiaal", {}).get(bakmat.name, tc["px"])
+            sleutel = _vingerafdruk(bakmat, (list(maat), coord, tegel_px, tc["samples"], plat, BAKVLAK_M))
             e["tegel"] = tegel_uit_cache(bakmat, sleutel, tegelcache, tex)
             bron = "cache"
             if e["tegel"] is None:
                 with Verborgen(scene):
-                    e["tegel"] = bak_tegel(scene, bakker, bakmat, maat, coord, tc["px"], tc["samples"], plat, tex)
+                    e["tegel"] = bak_tegel(scene, bakker, bakmat, maat, coord, tegel_px, tc["samples"], plat, tex)
                 tegel_in_cache(bakmat, sleutel, tegelcache, tex, e["tegel"])
                 bron = "gebakken"
             if stenen:

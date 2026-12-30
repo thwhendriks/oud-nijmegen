@@ -24,7 +24,8 @@ Meetwaarschuwing 959-3201: 0,93 graden gedraaid; coördinaten gecorrigeerd (form
 | HUA 809779 (zelfde opname als F67796) | 1935 | plaats van alle objecten, richting van de armen, dak van het wachtlokaal |
 | F58063 | archief 1930, toont het sporenplan van 1935 | tweede meting van de masten en de lantaarns langs de singel |
 | GN8177 | ca. 1930 volgens het archief | vorm van de lichtmast en de telefooncel, voetpunten |
-| GN5833, GN5834 | - | vorm van de lantaarn met één arm |
+| GN5833, GN5834, GN5835 | GN5835 uit 1935 | vorm van de eenarmige lantaarn en profiel van de kap bij het hotel |
+| GN17105, GN5833 | circa 1930–1940 | stand van het luik op het ronde eiland |
 | GN5834, GN5835 | 1938, 1935 | paal met bord in de bocht naar de Spoorstraat |
 | GN8180 | ca. 1930 | dezelfde paal van achteren, met een tweede, gelijke paal op de hoek van de singel |
 | F17654, F5688, F18038 | 1939 | leesbare straatnaamborden in de binnenstad, ter vergelijking |
@@ -51,8 +52,8 @@ Meetwaarschuwing 959-3201: 0,93 graden gedraaid; coördinaten gecorrigeerd (form
 
 - **Lichtmast.** Witte buis op een zeskantige voet van 1,7 m, een bol op de top en drie gebogen armen van 1,24 m met een
   schoor. De lampen hangen op 10,9 m. De armen staan bij alle vier de masten op 90, 210 en 330 graden.
-- **Twee soorten lampen.** Op het voorplein een ondiepe kap met glas eronder (GN8177). In het zuidplantsoen een diepe
-  klokvormige kap (F97122). Voor de andere twee masten is die klokvorm overgenomen (C).
+- **Twee soorten lampen.** Op het voorplein een ondiepe kap met glas eronder (GN8177). Op het ronde eiland en in het
+  zuidplantsoen diepe klokken (GN5833 en F97122). De noordelijke mast volgt die uitvoering (C).
 - **Wachtlokaal.** Houten hok met een zadeldak, de nok haaks op de stationsgevel. Aan de zuidkant een loket onder een
   luifel. Wit bord "M.B.S." op de nok, bord met de dienstregeling aan de topgevel, kachelpijp in het westelijke dakvlak.
 
@@ -62,8 +63,8 @@ Meetwaarschuwing 959-3201: 0,93 graden gedraaid; coördinaten gecorrigeerd (form
 - De luchtfoto van 1936 toont een donkere stip binnen 0,6 m van de lichtmast op het voorplein, de telefooncel en de mast op
   het ronde eiland. De lantaarn bij het hotel is er niet te onderscheiden.
 - GN5834 zet de lantaarn bij het hotel ongeveer 1 m westelijker dan de twee luchtfoto's.
-- De nieuwe camera voor GN8177 (gevel en voorgrond samen) geeft hoogten die ongeveer 5% te groot zijn. De hoogte van de
-  mast is daarom geschaald naar de lampen op 809779. De top zit in die render 0,7 m lager dan op de foto.
+- Bij de oude proef van #73 lag de top op GN8177 circa 0,7 m lager dan op de foto.
+  Bij de latere ijking met de filmcamera wijkt de top 2,0 px af op 3972 × 2688 px. De hoogte blijft 13,0 m.
 - **Paal met bord.** GN5834, GN5835 en 809779 geven voetpunten die tot 1,9 m verschillen; het gemiddelde is gebruikt. Op 809779 is de
   schaduw te zien, met het bord aan het eind. Met de schaduw van de trammast ernaast (8,7 m) volgt daaruit 2,82 m, tegen 2,87 m op
   de andere twee foto's. Op F58063 valt de plek achter een boom.
@@ -91,7 +92,9 @@ Meetwaarschuwing 959-3201: 0,93 graden gedraaid; coördinaten gecorrigeerd (form
   een spandraad aan.
 - `gebouw.toml` `[omgeving.straatmeubilair]`: alle andere objecten.
 - `bouwlib/omgeving/straatmeubilair.py`: `lantaarn()`, `telefooncel()`, `wachtlokaal()`, `bordpaal()`. Samen 4.540 driehoeken op detail 1
-  en 2, geen op detail 0.
+  en 2 bij de eerdere proef van #73, geen op detail 0. De vernieuwde masten staan in [E5.2](E5.2_lichtmast.md).
+  Voor het luik en de eerdere greep geldt de latere [vergelijking van de mastvoet](E5.2_mastvoet.md).
+  De [afwerking van beslag en hoekbouten](E5.2_lak.md) volgt de lak van de sokkel.
 
 ## Bijsturingen
 
@@ -105,7 +108,7 @@ Meetwaarschuwing 959-3201: 0,93 graden gedraaid; coördinaten gecorrigeerd (form
 - Alle kleuren. De foto's zijn zwart-wit; alleen de helderheid volgt de foto.
 - De noord-, oost- en zuidwand van het wachtlokaal, die op de foto's deels schuilgaan.
 - Het toestel in de telefooncel. De ruiten en de tekst "telefoon" zijn weggelaten.
-- De vorm van de lampen op het ronde eiland en het noordeiland.
+- De vorm van de lampen op het noordeiland en aan de enkele armen.
 - De dikte, de achterkant en de kleur van het bord bij het Oranje Hotel.
 
 ## Onderdelen
@@ -113,10 +116,10 @@ Meetwaarschuwing 959-3201: 0,93 graden gedraaid; coördinaten gecorrigeerd (form
 | Code | Onderdeel | Dossier | Status |
 |---|---|---|---|
 | E5.1 | Kiosken | [dossier](E5.1_kiosk.md) | gebouwd als wachtlokaal M.B.S.; oude kiosk vervallen |
-| E5.2 | Lichtmast en lantaarns | [dossier](E5.2_lichtmast.md) | gebouwd |
+| E5.2 | Lichtmast en lantaarns | [dossier](E5.2_lichtmast.md) · [mastvoet](E5.2_mastvoet.md) · [lak](E5.2_lak.md) | gebouwd |
 | E5.3 | Telefooncel, vlaggenmast en gedenkteken | [dossier](E5.3_telefooncel_vlaggenmast_gedenkteken.md) | telefooncel gebouwd; vlaggenmast en gedenkteken bewust weggelaten |
 
-De drie onderdeeldossiers beschrijven nog de toestand van vóór #73. Ze vielen buiten de bestanden van die taak.
+De dossiers E5.1 en E5.3 beschreven ten tijde van #73 nog de eerdere toestand.
 
 ## Open vragen
 

@@ -29,7 +29,7 @@ def _gaas(naam, vlakken, klei):
         me.materials.append(bpy.data.materials[mnaam])
     me.polygons.foreach_set("material_index", idx)
     me.update()
-    ruit_uv(me)
+    ruit_uv(me, vlakken)
     return me
 
 
@@ -53,7 +53,7 @@ def maak_objecten(B, betrouwbaarheid, klei=False):
     return objs
 
 
-def ruit_uv(me):
+def ruit_uv(me, vlakken):
     """Legt op de ruiten een eigen UV-laag 'Ruit' voor het patroon van het glas.
 
     Glas-in-lood krijgt per opening dezelfde verdeling als de binnenwand van de hal
@@ -78,7 +78,9 @@ def ruit_uv(me):
         us = [q.x + q.y for q in pts]
         u0, z0 = min(us), min(q.z for q in pts)
         b = max(us) - u0
-        if n == "glas_lood" and len(pts) <= 20 and b > 1e-6:
+        if n == "glas_lood" and hasattr(vlakken[p.index][1], "uv"):
+            uv = vlakken[p.index][1].uv          # drielichten boven de drie hoofdingangen
+        elif n == "glas_lood" and len(pts) <= 20 and b > 1e-6:
             uv = [((a - u0) * 5 / b, (q.z - z0) / 0.9) for a, q in zip(us, pts)]
         else:
             uv = [(a / 1.2, q.z / 1.2) for a, q in zip(us, pts)]

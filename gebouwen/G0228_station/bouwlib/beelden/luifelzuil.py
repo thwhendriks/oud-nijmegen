@@ -277,7 +277,11 @@ def zuiltje(m, soort, licht=False):
         delen = [bol(bolmaat, schijf, m["ribben"]), sn.draai(hart, 36), rolrand(rand, hals, m["puntjes"][soort]), sn.draai(prof, 72)]
         if "kussen_m" in s:
             delen.append(kussen([tuple(p) for p in s["kussen_m"]]))
-    P, V = kapiteel(*((0.0020, 1480) if licht else ()))
+    if licht:
+        P, V = kapiteel(0.0020, 1480)
+    else:
+        from . import luifelblad14
+        P, V = luifelblad14.vorm()
     delen += [([(x, y, z + ring + br) for x, y, z in P], V), dekplaat(s["hoog_m"] - dik, half, dik)]
     P, V = _voor_de_muur(*sn.voeg(*delen), maat(m["muur_m"]))
     return [(x / q, y / q, z / q) for x, y, z in P], V

@@ -1776,6 +1776,31 @@ driehoeken op detail 2, budget 8.000. Een webproef met alle zes branches van
 de omgeving samen telt 245.692 driehoeken op het scherm. Volgende stap is
 beoordeling van de beplanting.
 
+### #70 · E3.2 Rijwielbewaarplaats, herzien op 30 december 2026 door Codex GPT-6
+
+De kranten van 1920 en 1921 plaatsen de stalling rechts op het plein. Op F86868 zijn delen
+van de noordwand zichtbaar die op de KLM-beelden achter bomen verdwijnen. Zie het
+[dossier](boom/E_omgeving/E3_noordeiland/E3.2_gebouw.md) voor de bronnen en de status van de vergunningen.
+HOK en MBS staan los van deze bouw. De vleugels blijven op de gemeten voetafdruk.
+
+- Eerste vergelijking op vier standpunten met de oude bouw. Noordwand opengewerkt,
+  dubbel stel bovenlichten toegevoegd, geschilderde velden verdiept, boei met hoekaansluiting
+  hoger, bevestigingen en pijpen aangebracht. Lichte vak in de kop versmald.
+- Controle op dezelfde camera’s. De dakhoek op F86868 kwam van circa (713,376)
+  naar (740,348), bij een aflezing van (737,343). GN285 wijst op een lagere lijst
+  achter het schuine dak. Niet gebruiken om de noordhoek bij de latere werffoto terug te zetten.
+- Open toegang, gemetselde penanten, uitneembare inrichting en opschrift.
+  Tweede detailproef met doorlopende verstekken, ronde handvatten, beslag en zadelafwerking.
+  Na de close-up zijn de spatbordstangen op de spatborden aangesloten, de wielprofielen
+  doorgetrokken en de koplamp en trapas gesloten. Nameting en uitvoertest herhaald.
+  Het lichte eiland heeft 5.705 driehoeken inclusief planten en HOK. E3.2 afzonderlijk 3.348 in
+  de lichte vorm en 662.524 vóór het samenvoegen van punten in de detailversie.
+- De eerste twee fotoreeksen in Cycles duurden ongeveer 15 s per reeks, de tien werkbeelden
+  samen ongeveer 36 s op Apple M1. De negen detailbeelden vroegen circa 201 s.
+  De eigen proef controleerde ook de hoogte van de deur,
+  de vrije route, de tram en de verdeling voor de kijker. Verslag en lokale beelden blijven bij de
+  NOORD-overdracht. Volgende stap is beoordeling bij de gezamenlijke integratie.
+
 ### #72 · Tramhuisje opnieuw ingemeten (Claude Code, 22-12-2026)
 
 Het tramhuisje is opnieuw gemeten op 809779 en F58063 samen. Het midden ligt op
@@ -1801,6 +1826,140 @@ omdat de luchtfoto's dezelfde hoogte geven.
 
 Het huisje telt 1.314 driehoeken, was 1.322. Het webmodel telt 221.095, inclusief
 de oude kiosk; `main` telt 219.871.
+
+### E5.2 · De negen lantaarnpalen, vervolg op #73 (Codex, GPT-6, 30-12-2026)
+
+De vier hoge en vijf slanke palen blijven op de standplaatsen van #73.
+De lichte buis versmalt bij twee moffen. Elke arm heeft een doorlopende
+boog, een schoor, een trekstang en een hangende fitting. GN8177 en GN8178
+tonen de donkere bol, de stijlen eronder, het luik in de voet en de korte
+kap met glas. GN5833 toont diepe klokken op het ronde eiland en F97122
+dezelfde uitvoering in het zuidplantsoen. HUA 959-3201 geeft alleen de
+vroegere plaats uit 1892. Zie [E5.2](boom/E_omgeving/E5_straatmeubilair/E5.2_lichtmast.md)
+voor de uitsneden en de aannames over beslag, glas, kleur en noordeiland.
+
+In de eerste proef hingen de armuiteinden enkele pixels te laag. Na correctie
+naar 11,25 m op de grote mast blijft het glas op dezelfde hoogte dankzij een
+langere pen. De drie eindpunten liggen bij de bestaande filmcamera 0,1 tot
+4,8 pixels van GN8177. Het glas in de open klokken is naar boven gebracht om
+de hoogte van het bestaande lichtpunt te behouden. De mastklem sluit aan op
+de spandraad op 8,90 m.
+
+De eerste vormproef (3c82d6a8) gaf een kleur- en glansverschil bij de
+bovenste ringen. In de tweede ronde delen alle gelakte delen, ook de kap,
+één groenzwarte lak met dezelfde korrel per meter. De bol is fijner
+verdeeld en de kraag heeft een omgezette lip. De 1024 × 1024 px grote
+tegel voor de kijker is gecontroleerd met de eigen bakker. De gemiddelde
+ruwheid is 0,415. De oorspronkelijke zwart-witfoto's geven geen kleur.
+
+De losse bouw met materialen duurde 1,56 s op de M1. De top op 1920 × 2160
+en de kroon op 2400 × 2160 px vergden samen 63 s in Cycles op Metal.
+De vormproef telt 178.940 driehoeken, waarvan 49.198 uniek, tegen 3.254 voorheen.
+De lichte uitvoering heeft 17.276 driehoeken. De twee versies
+houden de 17 armaturen en de drie kraanlampen samen in buiten_lamp_vc.
+Bij de gezamenlijke bouw opnieuw de nachtverlichting en weerspiegelingen
+beoordelen. Het oppervlak van het lichtgevende glas is gewijzigd.
+
+#### E5.2 · Archiefvergelijking 1, voorplein (Codex, GPT-6, 30-12-2026)
+
+De aangepaste voet van de mast op het voorplein past beter op GN8177 en
+GN8178. Het verschil in breedte daalde van 12,0 tot 4,5 px en van 11,6
+tot 0,9 px. De kraag ligt nu op 1,75 m, de banden op 1,98 en 2,33 m.
+De top van de voet op GN8177 wijkt nog 1,7 px af. De andere acht voeten
+zijn in deze ronde niet veranderd. Zie [E5.2](boom/E_omgeving/E5_straatmeubilair/E5.2_lichtmast.md).
+
+#### E5.2 · Archiefvergelijking 2, Oranje Hotel en rond eiland (Codex, GPT-6, 30-12-2026)
+
+Op GN5835 meet de glasrand ongeveer 85% van de kapbreedte. Bij de acht
+korte lampen komt de nieuwe rand op 86%, de vorige onderste 30 mm op 71%.
+De binnenbol, de open mond en de overdracht op de singel zijn interpretaties.
+Op GN17105 en GN5833 ligt het luik rechts. Alleen de voet van het ronde
+eiland draait 150° rechtsom. De hoogte van de greep is losgemaakt van het
+bovenste scharnier. Zo komt op het voorplein ook in de volle versie de
+greep op de plek uit de eerste meting. De lak en de standplaatsen zijn gelijk
+gebleven. Zie [bronnen en onzekerheden](boom/E_omgeving/E5_straatmeubilair/E5.2_lichtmast.md).
+
+De volle versie heeft 67.924 unieke driehoeken en 193.992 na plaatsing.
+De lichte heeft er 19.644 na plaatsing. Op de M1 duurde de losse bouw
+inclusief materialen 1,60 s. De vorm- en lichtproef vergde 9,19 s, de vijf
+aanzichten 1,33 s, vier vergelijkingsbeelden samen 22,90 s, de kroon
+28,71 s en de ijking op GN8177 17,82 s. Controleer bij de gezamenlijke bouw
+het avondlicht en de weerspiegeling van de twintig lichtbronnen.
+
+#### E5.2 · Archiefvergelijking 3, de top (Codex, GPT-6, 30-12-2026)
+
+Op GN17101, GN5032 en GN5835 staan donkere platte stroken onder een
+ronde top. De onderste band is vervallen. Bij de korte mast is de bovenste
+armbevestiging 15 cm gezakt. Op GN8177 en GN8178 bestrijkt de bekroning
+nu 62,5 en 67,3 px hoog langs de as, tegenover circa 63 en 66 px op de foto.
+Vier stijlen rondom is een aanname. Zie [E5.2](boom/E_omgeving/E5_straatmeubilair/E5.2_lichtmast.md).
+De bouw- en materiaalproef vergde 10,94 s, de zes aanzichten 4,50 s en beide
+toprenders samen 24,20 s op de M1. Volgende stap is de vergelijking van
+de armaturen bij één en drie armen.
+
+#### E5.2 · Archiefvergelijking 4, armaturen en ophanging (Codex, GPT-6, 30-12-2026)
+
+Op GN17101 en GN5032 meet de afstand van de arm tot de kaprand ongeveer
+1,18 en 1,19 maal de breedte van de kap. Bij de slanke mast brengt een
+9 cm langere pen die verhouding van 0,87 op 1,12. GN45168 laat een kortere
+ophanging zien. De lichtpunten blijven op hun plaats. De korte kap heeft
+een tweede schouder en een dunne zoom. De stijlen onder de bol hebben
+afgeschuinde kanten. De lichte bus en de lus bij het voorplein blijven
+aannames (C). Zie [E5.2](boom/E_omgeving/E5_straatmeubilair/E5.2_lichtmast.md).
+
+Eén mast krijgt één tot drie armen. De beugel is per aansluitmaat gedeeld
+en het armatuur per type. Het aantal verandert de spandraad, de kap en de
+mastvoet niet. Eén en drie zijn op het plein en de singel te herkennen.
+Twee tegenover elkaar is een vrije instelling (C). De negen masten houden
+hun zeventien lampen. In beide detailstanden liggen de twintig bronnen
+met de kraanlampen in dezelfde lichtgroep. Controleer bij de gezamenlijke
+bouw het avondlicht en de weerspiegeling op natte bestrating.
+
+De volle uitvoering telt 60.542 unieke driehoeken en 198.784 na plaatsing.
+De lichte telt 20.116 na plaatsing. De volle bouw op de M1 duurde 1,72 s
+in de vorm- en lichtproef van 10,13 s. De zes aanzichten waren binnen
+1,07 s na de start van Blender geschreven. De twee kapbeelden en de
+kroon vergden samen 47,81 s. Alle 24 standen van het losse Blender-object
+en de bijbehorende GLB-uitvoer zijn gecontroleerd.
+
+#### E5.2 · Archiefvergelijking 5, de mastvoet (Codex, GPT-6, 30-12-2026)
+
+Mannesmann 160 (1931), nr. 716 C, toont een deur in de sokkel en een
+opening in de mast. Union Metal R-419 toont een luik in een buismast
+met een hanglamp. Geen leverancier is voor dit plein vastgesteld.
+Op GN8177 en GN8178 is ook het midden van het beslag bovenaan licht.
+Een bolle kap van 130 × 182 mm geeft in de tweede kijkrichting
+19,3 × 26,7 px bij circa 19 × 27 px op de foto. De slanke mast heeft
+een kortere kap naar GN5835. De opening onderaan en de diepte zijn
+aannames (C). De uitstekende scharnieren en het vierkant vervallen.
+Zie de [bronnen en meting](boom/E_omgeving/E5_straatmeubilair/E5.2_mastvoet.md).
+
+Na de toets van de smalle lijst blijft 2 mm ruimte aan weerszijden van
+het beslag. De volle bouw duurde 1,73 s op de M1 binnen een vorm- en
+lichtproef van 10,17 s. Er zijn 61.324 unieke driehoeken en 200.290
+na plaatsing, in de lichte versie 20.980. Zes aanzichten op schaal,
+dezelfde voorpleincamera voor de oude en de nieuwe voet (41,93 s)
+en een blik van onderen op het hotelbeslag (16,25 s) zijn getoetst.
+Alle 24 standen kloppen in Blender en in de lokale GLB-uitvoer.
+De integrale controle van schemerlicht en natte bestrating blijft open.
+
+#### E5.2 · Lak, handgreep en hoekbouten (Codex, GPT-6, 30-12-2026)
+
+De kap op het luik, de zeshoekige koppen en de ringen delen de lak van
+de mastvoet. De twee maten van de kap blijven behouden. De boog heeft
+48 segmenten en het profiel 40 ringen. Zes bouten per zware sokkel en
+acht per slanke sokkel hebben een afgeschuinde kop en een dunne ring (C).
+De afwerking blijft een keuze. Zie de [lakproef](boom/E_omgeving/E5_straatmeubilair/E5.2_lak.md).
+
+De stationsuitvoer kiest voor de lantaarnlak 2048 px per meter, inclusief
+de cachesleutel. De andere materialen houden hun bestaande instelling.
+Op de M1 met Metal duurde het maken van de tegel en de uitvoerkanalen
+69 s. De vorm- en lichtproef duurde 10,49 s, waarvan 1,83 s voor de
+volle bouw. Er zijn 84.830 unieke en 243.396 geplaatste driehoeken.
+De lichte uitvoering houdt 20.980 driehoeken. Zes aanzichten en vier
+vergelijkingsbeelden zijn gemaakt. Die laatste vergden samen 81,84 s.
+Alle 24 standen zijn in Blender en als GLB beproefd. Controleer bij de
+gezamenlijke bouw de tegel, het avondlicht en de weerspiegelingen.
 
 ### #73 · Straatmeubilair opnieuw ingemeten (Claude Code, 22-12-2026)
 
@@ -1838,6 +1997,42 @@ is niet te lezen en is weggelaten. Getest op detail 0, 1 en 2. Het straatmeubila
 palen zien, op beide hoeken van de hoteltuin, waar geen gevel staat. Vergeleken met 128 foto's van elders in de stad vallen
 tramhalte, ANWB-wegwijzer en verkeersbord af op de vorm. Niet bewezen: de naam is nergens te lezen en een zelfde paal is elders niet
 gevonden. Alleen het dossier en de toelichting in `gebouw.toml` zijn aangepast, het model niet.
+
+### E5.3 · Gispen-telefooncel bij #73 (Codex GPT-6, 30-12-2026)
+
+De variant cel-03 vervangt het open raamwerk door zestien ruiten met geprofileerde
+regels, een deur met gebogen greep, een afgeronde dakrand en de betonnen voet.
+Zelfde middelpunt op het halte-eiland. De maat van de onderbouw en de inrichting
+zijn ontleend aan [Rijksmuseum NG-2018-490](https://id.rijksmuseum.nl/200548181)
+en de [reconstructie omstreeks 1936](https://bulletin.rijksmuseum.nl/article/download/9731/10513/16662#page=7).
+Het woord en de verdeling volgen RAN GN8177 (2420, 1740, 300 × 337), GN8178 en
+F93343. De contouren zijn aangevuld naar het
+[zijaanzicht van de museumcel](https://commons.wikimedia.org/wiki/File:Telephone_booth_%28the_Netherlands%29_img.03.jpg).
+
+Deur aan de stationskant (B). De twee buizen staan dan binnen 4 px van die in
+GN8177 na lokale uitlijning, anders ruim 40 px ernaast. De filmcamera zelf is
+ongewijzigd en past lokaal minder goed. C voor de inbouwdiepte, de kleine
+opschriften, ‘ook telegrammen’, de scharnierzijde, de tinten en de precieze
+uitvoering van de Münzfernsprecher 28c. Geen naoorlogs gidsenrek.
+
+Het [tweede aanzicht van OSeveno](https://commons.wikimedia.org/wiki/File:Telephone_booth_%28the_Netherlands%29_img.02.jpg)
+toont muurvoegen in de blauwe band. Op de zijruit weerspiegelen takken en lucht.
+De blauwe en uitgespaarde delen krijgen dezelfde glasglans. De schuine sokkel
+is donker, de vlakke buitenrand nog iets donkerder. Licht terrazzo alleen binnen.
+Het onderscheid tussen de voet en de lichte wand is op GN8177 zichtbaar.
+Het precieze oppervlak en hoe ver het onder het straatwerk ligt blijven C.
+
+De [hoorn van de 28c](https://img.webme.com/pic/t/telefonzelle/m28c_sw.jpg) hangt
+met een oog aan een haak. De museumcatalogus noemt ook een deurdranger en
+schokdemper. Gelede armen bestonden al in [1928](https://patents.google.com/patent/US1692699A/en).
+C voor de exacte bevestigingen en sluitsnelheid in Nijmegen. De losse kijker
+gebruikt de draaipunten van celbeslag.py. De vaste stationsbouw toont de
+gesloten stand. Geen wijziging aan de projectcamera of de loopbesturing.
+
+Los getoetst met het straatmeubilair en de bestrating in Blender 5.3.1.
+Volledig 56.972 driehoeken, vereenvoudigd 8.334. Deur van 0° tot 86° in 173
+standen, 44 controles op botsingen van het beslag. Geen aanloop vastgesteld.
+Bij integratie de glasgroep cel_glas en de aansluiting op de film controleren.
 
 ### #74 · Straten en rooilijnen rond het plein (Claude Code, 22-12-2026)
 
@@ -1959,6 +2154,52 @@ Langs de stadskant van het zuidplantsoen ligt nu het eindpunt van de Maas-Buurts
 - **Datering:** de tekening is van 28 februari 1935 of 1936; het jaartal is op de scan niet zeker te lezen. Is het 1936, dan zijn 809779 en F97122 later gemaakt
   dan RAN opgeeft (1935). Zie [E4.1](boom/E_omgeving/E4_tram/E4.1_sporen_en_bovenleiding.md).
 - **Omvang:** 476 driehoeken: 192 voor de rails en 284 voor de keien eromheen (budget 1.000).
+
+### 30 december 2026 · E5.1 · Wachtlokaal van de M.B.S. (#73 en #141)
+
+Op RAN F33189 en F97122 staat dezelfde rij wachtenden. De eerste afdruk
+geeft het opschrift boven het loket het duidelijkst. F93153 laat de uitbouw
+en een vrije luifelsteun zien. F24191 geeft de andere zijde van het nokbord.
+De langgerekte S, korte insnijding van de M en schouders van de drager zijn
+naar deze foto's getekend. Op het scherpe deel van het hangbord is de naam
+te lezen. De drie velden en streepjes eronder geven het tekstbeeld weer.
+Er zijn geen tijden of bestemmingen aangevuld.
+
+De proef kiest de latere stand van het plein, circa 1936–1939. De wijziging
+van het spoor in 1936 dateert het houtwerk niet. Grondplan, paal, spoor en
+bovenleiding blijven als in E5 en E4.1. De stoep ligt op 0,09 m. De
+borstwering komt op 0,77 m boven de stoep en het hangbord begint op 2,085 m.
+Drie aanzichten geven samen een goot op 2,73 m en een nok op 3,42 m.
+De sprong van het loket is teruggebracht tot 1,07 m. Op F93153 wijken de
+twee controlepunten ervan ongeveer 2,6 en 4,6 beeldpunten af.
+De lange kachelpijp volgt F33189. Voor F93153 past pijphoogte_m = 3.36
+beter. Op F33189 zijn de vakken bij de pijp licht. Het derde is donker op
+F93153. Geen van beide foto's bewijst dichte beschieting, vitrage of het
+doel van de afscherming. Alle vakken hebben het gewone stationsglas en
+de UV-laag Ruit op 1,20 m. De losse doeken erachter zijn een voorstel (C).
+Kies raamdoek = "vlak", "vitrage" of "geen". Met derde_vak = false blijft
+het derde scherm weg, ook in de eerste twee standen. In de lichte
+webuitvoer houdt web_doorkijk de vlakken van dit huisje bij elkaar.
+Hiermee blijven de schermen en binnenvlakken na de selectie bewaard en
+krijgen alleen de gemarkeerde ruiten in stoffering doorzicht. Dit werkt
+ook zonder het afzonderlijke bestand van het halinterieur.
+
+De donkere lijn onder het bord op F24191 is uitgewerkt als nokafdekking
+met draagregel. De vier schoren staan op platen in de dakhelling. De
+aansluitingen bij de schouders en de precieze vorm van het beslag blijven
+een reconstructie (C). De proef toetst zestien contactpunten, acht pennen
+en tien doorsneden van de nok.
+
+Kleur, dakmetaal, deur aan het pad en inrichting zijn aannamen (C).
+De herinnering aan Osinga in *Langs de lijn, Nijmegen – Gennep*, § 1.19,
+noemt de winterkachel en de verkoop van soep. De meubels zijn één
+vervangbare invulling. Zet `inrichting = false` voor de lege schil.
+De verf van het M.B.S.-bord, de planknaden en het blanke veld delen één
+driehoeksnet per leeszijde. Zo concurreren ze ook op afstand niet om
+dezelfde beeldpunten. De twee openingen in de B blijven vrij. De
+lettercontouren zijn gelijk aan mbs-02. De vormproef telt nu 42.660
+driehoeken, de lichte versie 4.398. De vlakken zijn per teken en per
+zijde gecontroleerd, evenals de buitenrand en de normaalrichting.
 
 ### #140 · Haltepalen en borden bij de tramhalte (Claude Code, 23-12-2026)
 
@@ -5066,3 +5307,97 @@ Alle 27 opmaakcontroles zijn geslaagd. In Chromium met WebGPU op 1280 × 720
 en op gesimuleerd telefoonformaat 390 × 844 kon ik na de start van beide
 filmvarianten de film overslaan, geluid starten, een eigen foto maken,
 het album openen en teruggaan naar het station. Geen nieuwe modelbouw.
+
+## 30 december 2026 · GTN op het Stationsplein (Codex GPT-6)
+
+E4.2, vervolg op #72 en #218. Stand en hoofdmaten behouden. F32804 en
+F91747 tonen al vroeg een open kroon. De datering in het dossier is bijgesteld.
+Portalen, gebogen huiven, panrijen, goot, klokwerk, hoekbank, bovenlichten en
+vitrine uitgewerkt. In de tweede ronde zijn de deurpanelen in verstek gezet,
+de kruk en het langschild afgerond en de nerf van de zitlatten gecorrigeerd.
+Een laatste proef verfijnde de rand van het sleutelgat en de glans van het
+beslag. Kleuren, inrichting, windvaan en beslag blijven reconstructies (C).
+
+Het model heeft 302.820 driehoeken na plaatsing, de lichte kijker 25.042.
+De toets vond na herstel van de goothoeken geen dubbele vlakken. Van 12.329
+zichtlijnen met glas als eerste treffer gingen er 37 geheel door het huisje.
+De proef zonder schotten en uitrusting gaf 2.497 op 12.512. Geen doorsnijding
+van de tramgeometrie boven de stoep. Alle 42 uitvoergroepen zijn getoetst op
+materiaalindeling en detailcoördinaten. De klokken in de nieuwe cameraproef
+op F32804 wijken circa 23 en 6 px af. Voor de volgende ronde blijven een
+indelingsplan, kleurbewijs en een opname van de westzijde van belang.
+
+Lokale bouw en controle van de varianten met de proef van de uitvoergroepen
+duurden circa 15 s. Het pleinbeeld van het losse huisje kostte 15,5 s en de
+detailopname van de kruk 23,5 s met Cycles op de Apple M1. Controleer bij de
+gezamenlijke bouw het licht onder de kap, de ruiten en de extra geometrie.
+
+### Nameting GTN · 30 december 2026 · Codex GPT-6
+
+Op verzoek van Tim dezelfde camera’s voor en na de correctie gebruikt. Op F32804
+meet het scherm circa 106 px. De projectie is van 152,5 naar 105,4 px gegaan.
+Een eerste versmalling van de paal liet nog uitstekende sierlijsten staan. Na
+herstel van de aansluiting is de breedtefout op alle zes regels meer dan
+gehalveerd. Op GN8177 meet de paal nog 19 px tegenover circa 14–16 px. De
+dakligging op 809779 verandert niet. De eerdere variant blijft lokaal bewaard.
+
+De eindproef heeft 302.890 driehoeken, de lichte variant 25.038. Van 11.751
+eerste treffers op glas gaven er 39 vrij doorzicht. Geen gelijke of lege vlakken
+en geen missers bij de plafondtoets. De controles van de looplijn, tram,
+42 uitvoergroepen en materiaalregels zijn herhaald. Circa 15 s voor de bouw
+en controle van de varianten met de uitvoerproef. Gezamenlijke toets bij de
+volgende integratie.
+
+### Hoeken GTN · 30 december 2026 · Codex GPT-6
+
+E4.2, vervolg op de fotoproef bij #72 en #218. RAN GN44446 (1930) laat banken zien
+aan weerszijden van het portaal en een breed onverdeeld veld rechts. F91746 en F93257
+zijn als hetzelfde gezicht behandeld. Geen maat afgeleid uit de inventaris van doos
+123 van de NVBS. Geen van deze bronnen bewijst het wandmateriaal in 1935–1939.
+
+In de nieuwe proef ligt het begin van de gebogen hoek 0,54 m achter de laatste
+raamstijl. De wand van 1,75 m straal, zijwangen, bank met booglatten, betimmering
+en plankvloer volgen de nis. Op de bocht vervallen per hoek zes glasvlakken.
+Op de rechte stukken blijft het glas staan. Herhaling rondom en afwerking C.
+Met `hoekvorm = "schuin"` keren de eerdere glasvakken en het scherm terug.
+
+Voor de eerste vergelijking zijn de twee zichtbare banken op GN44446 en de bank
+op F91746 en F32804 afgelezen. Voor GN44446 geldt een kwart van de originele
+beeldmaat. De horizontale afwijking van de acht uiteinden op de geprojecteerde
+modellen daalt gemiddeld van 18,5 naar 5,8 px. Op F91746 wordt de breedte van
+de zitting minder nauwkeurig. Het verschil tussen een vlakke en gebogen bank
+op gelijke terugstand is klein. De foto’s beslissen de boogstraal niet.
+
+De volumeproef, de twee lichte standen en de rijke uitvoering gaven geen
+dubbele of ontaarde vlakken. In de rijke uitvoering bleven 56 glasvlakken over.
+De extra proeven in Station-bijgebouwen/GTN-hoeken/controle hebben de wand, wangen,
+planknaden en 113 doorsneden van de houten latten getoetst. De eerdere overdracht
+in Station-bijgebouwen/GTN blijft apart beschikbaar.
+
+## 30 december 2026 · Gezamenlijke stationsversie (Codex GPT-6)
+
+De gezamenlijke bronversie bouwt voort op #340–342. In 84 geteste bijdragen
+zitten 62 interieuronderdelen, de ondergrond, vijf onderdelen van het plein,
+vijftien ornamentbijdragen en versie 7 van de reflecties. De ondergrond hoort
+bij de reizigers- en bagageroute. Voor de seinpost, wachtkamer, perronplaat,
+trap, noordelijke plint en hoge traptoren zijn de laatste correcties gebruikt.
+De bovenste dienstlift blijft dicht. Deelproeven en gereconstrueerd meubilair
+kunnen afwijken van de werkelijke inrichting in 1935–1939.
+
+De buitenste sluitstenen uit #321 en #322 krijgen de goedgekeurde B1-vorm.
+De twee binnenstenen en de eerdere toestand van #320 blijven behouden. De
+grote hangrozet uit #323 en de overige vrijgegeven herhalingen zijn opgenomen.
+De onzekere toewijzing van de elf leeuwen onder de perronkap blijft open.
+
+De oude ingangen krijgen bij de gezamenlijke plaatsing één bestemming.
+Verwijzingen met licht of gewoon kiezen de zuinige stand, vol kiest de
+ruime stand. De kijker leest opties en ankers samen. Bij ontbrekende WebGPU
+of een herhaalde vastloper verschijnt een melding op dezelfde pagina.
+
+De acht bronproeven voor glas en reflecties en negen toegangsproeven slagen.
+In de aanvullende Blender-proef van de dienstvertrekken zijn twaalf camera’s,
+26 looprichtingen, 81.984 meetpunten en de plint van de adjunct gecontroleerd.
+Blender voegde bij camera 11 het achtervoegsel .001 toe omdat de maas al
+dezelfde naam had. De hercontrole op het bewaarde bestand onderscheidt beide
+objecttypen. De eerste kijkerproef gebruikt de nieuwe code op de eerdere
+webgegevens. De gezamenlijke export en webtoets volgen afzonderlijk.

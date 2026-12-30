@@ -123,6 +123,25 @@ class Hek:
                 K.doos(-lang - 0.03, -lang + 0.03, 0.0003, 0.008, -0.025, 0.025)
                 self.klos(K, -w, eind["overstek_m"])
 
+    def kopstijl(self, K, lang):
+        """Schoor tussen de zijkant van de eindstijl en de bovenzijde van de schoen."""
+        eind = self.h["eindstijl"]
+        self.stijl(K, eind, schoor=False)
+        w, hoog = eind["stijl_m"] / 2, eind["schoor_m"][0]
+        d, h = eind["schoor_dik_m"] / 2, .008
+        if lang <= w + 2*d:
+            raise ValueError("Te weinig ruimte voor de kop van de hellingschoor")
+        dx, dz = lang-w, hoog-h
+        r = d*math.hypot(dx, dz)
+        u, v = r/dz, r/dx
+        # Schrijf de strip uit op de twee raakvlakken. Laat verborgen kopvlakken weg.
+        K.plaat([(-w, hoog+v), (-lang-u, h), (-lang+u, h), (-w, hoog-v)], -d, d,
+                rand=lambda a, b: a[0] != b[0] and a[1] != b[1])
+        K.plaat([(-lang-.030, 0), (-lang+.030, 0), (-lang+.030, h), (-lang-.030, h)],
+                -.025, .025, rand=lambda a, b: a[1] or b[1])
+        if not self.web:
+            self.klos(K, -w, eind["overstek_m"])
+
     def klos(self, K, a, uit):
         """Gebogen strip onder de leuning waar die voorbij de laatste stijl steekt."""
         o, (dik, breed) = self.H - self.h["leuning_m"], self.h["strip_m"]
@@ -270,6 +289,18 @@ class Hek:
             if aan in ("kolom", "aan") or (aan == "dicht" and i):
                 continue
             soort = {"schoor": "hek_eindstijl", "trapstijl": "hek_trapstijl"}.get(aan, "hek_stijl")
+            if i == 0 and aan == "schoor" and "kop_schoor_m" in l:
+                # Eigen vorm van de twee landingen. Laat ook de kortere
+                # standaardschoor op het andere perron ongemoeid.
+                maat = l["kop_schoor_m"]
+                soort += f"_kop_{round(1000 * maat)}"
+                if soort not in B.vormen:
+                    nu = B.v
+                    B.vorm(soort)
+                    self.kopstijl(self.los(), maat)
+                    B.v = nu
+                zet(B, f"{DEEL}.{soort}_{naam}_{i:02d}", soort, self.matrix(pad, s))
+                continue
             if aan == "schoor" and "schoor_uit_m" in l and not self.web:   # dicht bij het eind van de dekplaat: een steilere schoor
                 soort += "_steil"
                 if soort not in B.vormen:

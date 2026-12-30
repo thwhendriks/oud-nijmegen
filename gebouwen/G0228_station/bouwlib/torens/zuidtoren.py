@@ -16,6 +16,7 @@ from ..geo import Stelsel, boogpunten
 from ..penanten import fijn
 from ..schaal import gevelfactor
 from .spits import spits
+from . import woningtrap, woningbordes
 from .traptoren import MUUR, STEEN, T, VLAKKEN, _blok, _boog, _dagkant, _rond, _versiering, bekroning
 
 LAAG = 0.0625          # hoogte van een steen met voeg (materialen.baksteen)
@@ -41,6 +42,8 @@ def zuidtoren(B, cx, cy, r, z_kraag, z_goot, z_spits, z_top, dak="lei_spits", r_
     blok(B, st["Z"], r, m)
     achtkant(B, st, r, m)
     B.knip(i0, (m["blok"]["x_links_m"], 0, 0), (-1, 0, 0))      # links staat het hoekgebouw
+    woningtrap.kamer(B,m)
+    woningbordes.kamer(B,m)
     overgang(B, st, r, r_boven, m)
     klok(B, cx, cy, r_boven, m, z_goot)
     if B.detail >= 1:
@@ -176,7 +179,7 @@ def blok(B, s, a, m):
             _blok(B, s, a, *sorted((i * half, i * (half + b))), z0, z1, .035)
     b = a - n["diep_m"]
     ingang(B, s, a, b, half, m)
-    drielicht(B, s, b, half, gat, m["drielicht"])
+    drielicht(B, s, b, half, gat, m["drielicht"], woningtrap.opties(m)["aan"])
     _plint(B, s, a, b, ul, ur, m)
 
 
@@ -240,7 +243,12 @@ def ingang(B, s, a, b, half, m):
         for k in (-1, 1):
             _blok(B, s, a, *sorted((k * half, k * (half + breed))), neut0, neut1, .035)
             _blok(B, s, b, *sorted((k * (h0 + .003), k * (half - .002))), neut0, neut1, .03)
-    voordeur(B, s, van, stap[-1], max(z for z, _, _ in g["treden_m"]), g["deur"])
+    keuze = woningtrap.opties(m)
+    boventrede = max(z for z, _, _ in g["treden_m"])
+    if keuze["aan"]:
+        woningtrap.voordeur(B, s, van, stap[-1], boventrede, g["deur"], keuze["graden"])
+    else:
+        voordeur(B, s, van, stap[-1], boventrede, g["deur"])
     achter, onder = van, min(0, m["trottoir_m"] - .05)
     for z, h, d in g["treden_m"]:
         if z >= vloer - 1e-6:
@@ -293,7 +301,7 @@ def voordeur(B, s, d, opening, z0, m):
 
 # ---------------------------------------------------------------- drielicht
 
-def drielicht(B, s, b, half, nis, m):
+def drielicht(B, s, b, half, nis, m, binnen=False):
     """Drie lichten onder de boog van de nis, met kolommetjes ertussen. b: vlak van de nis."""
     z0, z1 = m["dorpel_m"]
     B.sdoos(s, STEEN, -half, half, z0, z1, b - .22, b + .16)
@@ -306,7 +314,7 @@ def drielicht(B, s, b, half, nis, m):
             if p - 1e-9 <= u <= q + 1e-9:
                 return zp + (zq - zp) * (u - p) / (q - p)
         return boog[0][1]
-    if B.detail < 2:
+    if B.detail < 2 and not binnen:
         B.vlak("roet", [s.p(-half, z1, glas), s.p(half, z1, glas)] + [s.p(*q, glas) for q in boog[::-1]])
         B.vlak(MUUR, [s.p(*q, voor) for q in ((-half, z1 - .01), (-half, z1), (half, z1), (half, z1 - .01))][::-1])
     lichten = m["lichten_m"]
@@ -338,7 +346,7 @@ def drielicht(B, s, b, half, nis, m):
             c = s.p((p + q) / 2, 0, voor - (q - p) / 2)
             B.ring(MUUR, c.x, c.y, (q - p) * .42, z1, (q - p) * .42, zk, 12)
             B.sdoos(s, MUUR, p + .02, q - .02, z1 + .01, zk - .01, glas, voor - (q - p) / 2)
-        if B.detail < 2:
+        if B.detail < 2 and not binnen:
             continue
         for u, kant in ((p, -1), (q, 1)):
             if abs(u) < half - 1e-6:
@@ -352,7 +360,7 @@ def drielicht(B, s, b, half, nis, m):
                 B.sdoos(s, STEEN, p - (0 if p <= -half + 1e-6 else uit), q + (0 if q >= half - 1e-6 else uit), za, top, glas, voor + uit)
             else:
                 B.vlak(STEEN, [s.p(p, za, voor + uit), s.p(q, za, voor + uit), s.p(q, top, voor + uit), s.p(p, top, voor + uit)])
-    if B.detail < 2:
+    if B.detail < 2 and not binnen:
         return
     for (p, q, zg, kruin), rij in zip(lichten, bogen):
         B.vlak("glas", [s.p(p, z1, glas), s.p(q, z1, glas)] + [s.p(*w, glas) for w in rij[::-1]])
