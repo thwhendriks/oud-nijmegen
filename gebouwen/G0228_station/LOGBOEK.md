@@ -5433,3 +5433,15 @@ een verschil. De glasdoorlaat, de shader en de berekende geometrie blijven
 gelijk. De eerste vormstap duurde circa 35 seconden. De kleuruitvoer
 duurde 2.887 seconden en blijft bruikbaar. De volgende stap is de
 zichttoets met de gecorrigeerde waarden.
+
+### 31 december 2026 · Codex · blokkenindeling van de webkijker bij #343
+
+De ingepakte indeling van 347.931 blokken beslaat 11.346.883 bytes.
+De site verdeelt haar over twee bestanden onder de cachegrens van 10 MB.
+De kijker haalt ze tegelijk op en leest ze in de oorspronkelijke volgorde.
+Kleinere modellen en de bouwmap houden hun ene bestand. De contactkaart,
+de mistproef en de ornamenttoets lezen beide indelingen.
+
+De hoofdbelichting duurde circa 115 minuten. Voor deze wijziging blijft
+het hele model bruikbaar. De volgende stap is de vergelijking van alle
+bytes met de bouwmap en de proef in de volledige kijker.

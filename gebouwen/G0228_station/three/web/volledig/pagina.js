@@ -4,7 +4,7 @@ import { film, schrijf } from './film/speler.js';
 import { Geluid } from './geluid.js';
 import { Loper, Vloer, b2t, standpunten } from './lopen.js';
 import { geluidTijdens, Meting } from './meten.js';
-import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js';
+import { Model, Stroom, Werkers, haalBlokjes, pakUit, zichtbaar } from './model.js';
 import { PEIL } from './shaders.js';
 import { Motor, leesLicht, vraagApparaat } from './motor.js';
 import { Planten, leesPlanten } from './planten.js';
@@ -697,7 +697,9 @@ async function start() {
   const lijst = haal('data/inhoud.json').then((b) => { inhoud = JSON.parse(new TextDecoder().decode(b)); if (inhoud.versie) versie = `?v=${inhoud.versie}`; });
   let binnen = 0;
   const tel = (deel, belofte) => belofte.then((r) => { binnen += deel; balk.stap('bestanden', 0.35, binnen); return r; });
-  const [werkers, blokjes, botsen, lucht, rondom] = await Promise.all([tel(0.1, Werkers.open(KEUZE.werkers, haal)), ...[['blokjes', 0.45], ['botsen', 0.1], ['lucht', 0.1]].map(([n, deel]) => tel(deel, lijst.then(() => haal(`data/${n}.bin`)))),
+  const [werkers, blokjes, botsen, lucht, rondom] = await Promise.all([tel(0.1, Werkers.open(KEUZE.werkers, haal)),
+    tel(0.45, lijst.then(() => haalBlokjes(inhoud.vorm.kop, haal))),
+    ...[['botsen', 0.1], ['lucht', 0.1]].map(([n, deel]) => tel(deel, lijst.then(() => haal(`data/${n}.bin`)))),
     tel(0.25, lijst.then(() => Promise.all(['buiten', 'binnen', 'plein', ...Object.keys(inhoud.omgeving.spiegel_extra_m || {})].map(async (n) => [n, leesLicht(new Uint8Array(await pakUit(await haal(`data/spiegel_${n}.bin`))))]))))]);
   stip('eerste bestanden');
   // Optioneel en onafhankelijk van het eerste beeld. Bij een fout werkt de diepteberekening door.

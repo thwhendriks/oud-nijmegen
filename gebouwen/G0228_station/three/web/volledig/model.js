@@ -11,6 +11,20 @@ const GROF = 24;                 // beeldpunten: zolang iets zover naast zijn pl
 const SOORT = { Float32Array, Uint32Array, Int32Array, Int16Array, Uint16Array, Uint8Array };
 /** Wacht tot de pagina in beeld is. Een iPhone laat werk vallen dat vanuit de achtergrond naar de videokaart gaat, zonder dat te melden. */
 export const zichtbaar = () => (document.hidden ? new Promise((ok) => { document.addEventListener('visibilitychange', () => ok(zichtbaar()), { once: true }); }) : Promise.resolve());
+// De delen komen parallel binnen. Iedere lezer schrijft op zijn eigen plek en
+// controleert via 'naar' het aantal bytes, ook als hij opnieuw moet beginnen.
+export async function haalBlokjes({ blokdelen }, haal) {
+  if (!blokdelen) return haal('data/blokjes.bin');
+  const bytes = new Uint8Array(blokdelen.reduce((a, b) => a + b, 0));
+  let begin = 0;
+  await Promise.all(blokdelen.map((lengte, i) => {
+    const naar = bytes.subarray(begin, begin + lengte);
+    begin += lengte;
+    return haal(`data/blokjes_${i}.bin`, { naar });
+  }));
+  return bytes.buffer;
+}
+
 export async function pakUit(data) { return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer(); }
 
 /** Staat de doos op plek o van d (midden en halve maat) helemaal buiten een van de vlakken v? */

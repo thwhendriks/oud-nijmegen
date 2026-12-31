@@ -4,13 +4,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { inflateRawSync } from 'node:zlib';
+import { leesBlokjes } from './blokjes.mjs';
 import { Model } from '../web/volledig/model.js';
 import { standpunten } from '../web/volledig/lopen.js';
 
 const [map, id, bron] = process.argv.slice(2);
 assert(map && id && +bron > 0, 'Geef de datamap, ornamentsleutel en het aantal driehoeken van het bronmodel');
 const inhoud = JSON.parse(readFileSync(join(map, 'inhoud.json'), 'utf8'));
-const bytes = inflateRawSync(readFileSync(join(map, 'blokjes.bin')));
+const bytes = inflateRawSync(leesBlokjes(map, inhoud.vorm.kop));
 const m = new Model(inhoud, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length));
 const delen = new Set(m.groepen.flatMap(({ naam }, i) => inhoud.groepen[naam].ornament === id ? [i] : []));
 assert(delen.size, 'Geen groep in het uitgepakte model voor ' + id);
