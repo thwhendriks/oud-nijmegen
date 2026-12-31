@@ -4,13 +4,27 @@
 // Een blokje is goed genoeg als zijn eigen fout op het scherm kleiner is dan de drempel en die van de ouder niet. Dat geeft
 // overal precies een laag, zonder gaten. Een pagina die nog niet binnen is telt als "nog niet mogelijk": dan blijft het
 // grovere niveau staan tot de fijne er is.
-import { vlakkenVan, bedekt, dekVan, muurVan, NIETS } from './wiskunde.js?v=my99tw9q';
+import { vlakkenVan, bedekt, dekVan, muurVan, NIETS } from './wiskunde.js?v=mybj6n21';
 
 const KLEIN = 0.25;              // van een wortel: is zijn straal minder dan dit deel van de drempel, dan zie je hem niet
 const GROF = 24;                 // beeldpunten: zolang iets zover naast zijn plek staat, zie je gaten en scherven
 const SOORT = { Float32Array, Uint32Array, Int32Array, Int16Array, Uint16Array, Uint8Array };
 /** Wacht tot de pagina in beeld is. Een iPhone laat werk vallen dat vanuit de achtergrond naar de videokaart gaat, zonder dat te melden. */
 export const zichtbaar = () => (document.hidden ? new Promise((ok) => { document.addEventListener('visibilitychange', () => ok(zichtbaar()), { once: true }); }) : Promise.resolve());
+// De delen komen parallel binnen. Iedere lezer schrijft op zijn eigen plek en
+// controleert via 'naar' het aantal bytes, ook als hij opnieuw moet beginnen.
+export async function haalBlokjes({ blokdelen }, haal) {
+  if (!blokdelen) return haal('data/blokjes.bin');
+  const bytes = new Uint8Array(blokdelen.reduce((a, b) => a + b, 0));
+  let begin = 0;
+  await Promise.all(blokdelen.map((lengte, i) => {
+    const naar = bytes.subarray(begin, begin + lengte);
+    begin += lengte;
+    return haal(`data/blokjes_${i}.bin`, { naar });
+  }));
+  return bytes.buffer;
+}
+
 export async function pakUit(data) { return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer(); }
 
 /** Staat de doos op plek o van d (midden en halve maat) helemaal buiten een van de vlakken v? */
@@ -142,12 +156,106 @@ export class Model {
       if (goed[g] || buitenBeeld(v, nv, dag, o) || (z.oog && bedekt(z.dek, dag[o], dag[o + 1], dag[o + 2], straal[g]))) continue;
       for (let i = eenB[g], e = i + eenN[g]; i < e; i++) neem(i, false);
     }
+    return this.schrijfKeuze(uit, n, z.oog && dichtst);
+  }
+
+  /** Eerste poging waarop een niveau mag worden gebruikt en de poging
+   * waarop een wortel te klein wordt. Alleen afhankelijk van de geometrie
+   * en de beginfout. Dezelfde vermenigvuldiging en grensgevallen als in
+   * de oorspronkelijke reeks van zestig pogingen. */
+  schaduwGrenzen(fout) {
+    const { G, dag, strak, groep, eenB, bol, wortels } = this;
+    const grens = new Float64Array(60), N = grens.length;
+    grens[0] = fout;
+    for (let j = 1; j < N; j++) grens[j] = grens[j - 1] * 1.4;
+    const niveau = new Uint8Array(G), klein = new Uint8Array(wortels.length);
+    for (let g = 1; g < G; g++) {
+      const f = dag[g * 7 + 6];
+      let j = 0;
+      if (f > strak[groep[eenB[g]]]) j = N;
+      else while (j < N && f > grens[j]) j++;
+      niveau[g] = j;
+    }
+    for (let k = 0; k < wortels.length; k++) {
+      const i = wortels[k], r = bol[i * 4 + 3];
+      let j = N;
+      if (r < strak[groep[i]]) { j = 0; while (j < N && r >= grens[j]) j++; }
+      klein[k] = j;
+    }
+    return { grens, niveau, klein };
+  }
+
+  /** Zoek de eerste passende schaduwlijst. De stand van de zon, zichtvlakken,
+   * geladen pagina’s en verborgen materialen worden elke keer opnieuw getoetst. */
+  kiesSchaduw(z, uit) {
+    const { G, dag, open, zelf, bol, groep, nd, nr, verborgen, donker, eenB, eenN, wortels, ouder } = this;
+    const nG = this.groepen.length, v = vlakkenVan(z.vp, true), nv = v.length;
+    const telB = (uit.telB ||= new Uint32Array(nG)), telH = (uit.telH ||= new Uint32Array(nG));
+    // Vier beginfouten bij de drie kaarten (twee maten dichtbij).
+    const tabel = this.schaduwTabel ||= new Map();
+    if (!tabel.has(z.fout)) {
+      if (tabel.size >= 4) tabel.delete(tabel.keys().next().value);
+      tabel.set(z.fout, this.schaduwGrenzen(z.fout));
+    }
+    const { grens, niveau, klein } = tabel.get(z.fout), N = grens.length;
+    const { vanaf, tot, blokken, hoeken } = this.schaduwWerk ||= {
+      vanaf: new Uint8Array(G), tot: new Uint8Array(wortels.length),
+      blokken: new Int32Array(N + 1), hoeken: new Int32Array(N + 1),
+    };
+    // Een nog ontbrekende pagina dwingt meteen de grovere vorm af.
+    for (let g = 1; g < G; g++) vanaf[g] = open[g] ? niveau[g] : 0;
+    blokken.fill(0); hoeken.fill(0);
+    let n = 0;
+    // Een blok telt vanaf zijn eigen niveau tot (exclusief) het niveau
+    // waarop zijn ouder het vervangt. Tel alleen de twee veranderingen.
+    const neem = (i, eind) => {
+      const begin = vanaf[zelf[i]];
+      if (begin >= eind || verborgen[groep[i]] || donker[i]) return;
+      const o = i * 4, x = bol[o], y = bol[o + 1], zz = bol[o + 2], r = bol[o + 3];
+      for (let q = 0; q < nv; q += 4) if (v[q] * x + v[q + 1] * y + v[q + 2] * zz + v[q + 3] < -r) return;
+      const h = (nd[i] + 1) * 3;
+      blokken[begin]++; blokken[eind]--; hoeken[begin] += h; hoeken[eind] -= h;
+      nr[n++] = i;
+    };
+    for (let k = 0; k < wortels.length; k++) {
+      tot[n] = klein[k];
+      neem(wortels[k], klein[k]);
+    }
+    const wortelEind = n;
+    for (let g = 1; g < G; g++) {
+      const eind = vanaf[g];
+      if (!eind || buitenBeeld(v, nv, dag, g * 7)) continue;
+      for (let i = eenB[g], e = i + eenN[g]; i < e; i++) neem(i, eind);
+    }
+    // Afdekking en materiaalgrenzen kunnen de aantallen niet-monotoon maken.
+    // Neem altijd de eerste passende trede, ook als een latere trede groter is.
+    let j = 0, b = 0, h = 0;
+    for (; j < N; j++) {
+      b += blokken[j]; h += hoeken[j];
+      if (b <= uit.MB && uit.beginH + h <= uit.maxH) break;
+    }
+    telB.fill(0); telH.fill(0);
+    let gekozen = 0;
+    if (j < N) {
+      z.fout = grens[j];
+      for (let k = 0; k < n; k++) {
+        const i = nr[k];
+        if (vanaf[zelf[i]] > j || j >= (k < wortelEind ? tot[k] : vanaf[ouder[i]])) continue;
+        const g = groep[i];
+        nr[gekozen++] = i; telB[g]++; telH[g] += (nd[i] + 1) * 3;
+      }
+    }
+    return this.schrijfKeuze(uit, gekozen);
+  }
+
+  schrijfKeuze(uit, n, dichtst) {
+    const { nr, groep, nd } = this, { telB, telH } = uit, nG = this.groepen.length;
     // op volgorde van materiaal: per materiaal een aaneengesloten stuk van de hoekenlijst
     const plekB = uit.plekB, plekH = uit.plekH, trek = uit.trek;
     let b = uit.beginB, h = uit.beginH;
     trek.length = 0;
     uit.volgorde ||= Uint16Array.from({ length: nG }, (_, i) => i);
-    if (z.oog) uit.volgorde.sort((p, q) => dichtst[p] - dichtst[q]);        // wat dichtbij is eerst: dat dekt de rest af
+    if (dichtst) uit.volgorde.sort((p, q) => dichtst[p] - dichtst[q]);        // wat dichtbij is eerst: dat dekt de rest af
     for (const g of uit.volgorde) {
       if (!telB[g]) continue;
       plekB[g] = b; plekH[g] = h;
@@ -365,9 +473,9 @@ export class Stroom {
 /** Een paar werkers met een rij. */
 export class Werkers {
   static async open(aantal, haal) {
-    const [meshopt, basis, eigen, wasm] = await Promise.all(['lib/meshopt_decoder.js', 'lib/basis_transcoder.js', 'werker.js?v=my99tw9q', 'lib/basis_transcoder.wasm'].map((u) => haal(u)));
+    const [meshopt, basis, eigen, wasm] = await Promise.all(['lib/meshopt_decoder.js', 'lib/basis_transcoder.js', 'werker.js?v=mybj6n21', 'lib/basis_transcoder.wasm'].map((u) => haal(u)));
     const samen = URL.createObjectURL(new Blob([meshopt, '\n', basis, '\n', eigen], { type: 'text/javascript' }));
-    for (const pad of [samen, 'werker.js?v=my99tw9q']) {
+    for (const pad of [samen, 'werker.js?v=mybj6n21']) {
       try {
         const w = new Werkers(aantal, pad), te_laat = new Promise((_, mis) => { setTimeout(() => mis(new Error('de werkers starten niet')), 10000); });
         await Promise.race([te_laat, ...w.w.map((x) => new Promise((_, mis) => { x.addEventListener('error', () => mis(new Error('de werker start niet'))); })), Promise.all(w.w.map((x) => w.doe({ taak: 'begin', wasm: wasm.slice(0) }, [], x)))]);

@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-film data-versie="my99tw9q" data-album lang="nl">
+<html data-film data-versie="mybj6n21" data-album lang="nl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,9 +7,6 @@
 <meta name="description" content="Proef: het volledige model van het station van Nijmegen (1894) in de browser, in delen geladen en getekend met WebGPU.">
 <meta name="theme-color" content="#a9b0b5">
 <script>
-  // op de website (data-film, van delen_site.mjs) staat de gewone kijker hiernaast, voor wie dit model niet aankan: zie ook naarGewoon in pagina.js
-  if ('film' in document.documentElement.dataset && !navigator.gpu) location.replace('../proef/?gewoon');
-
   /** Opnieuw laden, hoogstens eens per minuut: anders blijft een pagina daar soms in hangen. Kan het niet, dan geeft hij false. Dit staat hier en niet in
    *  pagina.js, want het is ook nodig als de server een van de scripts niet geeft (onerror hieronder). */
   function herlaad() {
@@ -39,6 +36,8 @@
   .laden .balk i { display: block; height: 100%; width: 0; background: var(--inkt); transition: width 200ms ease; }
   .klaar .laden { opacity: 0; pointer-events: none; }
   .laden .anders { display: none; letter-spacing: 0; text-transform: none; font-size: .95rem; }
+  .toneel.mis > :not(.laden) { display: none !important; }
+  .toneel.mis > .laden { opacity: 1 !important; pointer-events: auto !important; color: #242323; background: #f7f5ef; padding: 1.4rem; border-radius: .4rem; text-align: center; }
   .mis .laden .balk { display: none; } .mis.geen .laden .webgpu, .mis:not(.geen) .laden .later { display: block; }
   .punten { position: absolute; left: 0; right: calc(var(--r) + 50px); top: 0; display: flex; gap: 6px; padding: var(--t) 24px 10px var(--l); overflow-x: auto; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); scrollbar-width: none; overscroll-behavior-x: contain; }
   .punten::-webkit-scrollbar { display: none; }
@@ -137,8 +136,8 @@
   .kaal > :not(canvas) { display: none !important; }
   .wenk[hidden] { display: block; opacity: 0; } .toneel:not(.klaar) .wenk { opacity: 0; }
 </style>
-<link rel="stylesheet" href="film/speler.css?v=my99tw9q" onerror="herlaad()">
-<link rel="stylesheet" href="verkennen.css?v=my99tw9q"><link rel="stylesheet" href="album.css?v=my99tw9q"></head>
+<link rel="stylesheet" href="film/speler.css?v=mybj6n21" onerror="herlaad()">
+<link rel="stylesheet" href="verkennen.css?v=mybj6n21"><link rel="stylesheet" href="album.css?v=mybj6n21"></head>
 <body>
 <main class="toneel" id="toneel">
   <script>
@@ -162,13 +161,13 @@
       const v = document.createElement('video'), m = innerWidth < innerHeight ? 'staand' : 'liggend', q = h.dataset.versie ? `?v=${h.dataset.versie}` : '';
       v.className = 'film-video'; v.muted = v.playsInline = true; v.preload = 'auto';
       v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-      v.poster = `film/begin_${m}.webp${q}`; v.src = `../proef/film/${m}.mp4${q}`; v.dataset.maat = m;
+      v.poster = `film/begin_${m}.webp${q}`; v.src = `film/${m}.mp4${q}`; v.dataset.maat = m;
       t.append(v);
       v.play().catch(() => {});
     })();
   </script>
   <canvas id="beeld" tabindex="0" aria-label="Driedimensionaal beeld van het station. Pijltjes of WASD om te lopen, Shift om te rennen, spatie om te springen, H voor alle toetsen."></canvas>
-  <div class="laden" role="status"><span id="ladentekst">Laden</span><span class="balk"><i id="ladenbalk"></i></span><span class="anders webgpu">Deze proef heeft WebGPU nodig: Safari op iOS 26 of nieuwer, of een recente Chrome of Edge. <a href="../proef/?gewoon">De gewone kijker</a> werkt overal.</span><span class="anders later">Laad de pagina opnieuw. Lukt het dan nog niet, bekijk dan <a href="../proef/?gewoon">de gewone kijker</a>.</span></div>
+  <div class="laden" role="status"><span id="ladentekst">Laden</span><span class="balk"><i id="ladenbalk"></i></span><span class="anders webgpu">Open deze link in een recente browser met WebGPU en ingeschakelde grafische versnelling.</span><span class="anders later">Sluit andere 3D-tabbladen. <a id="spaar" href="?zuinig&amp;film=uit">Probeer de zuinige stand</a>.</span></div>
   <div class="doel" id="doel" aria-hidden="true"></div>
   <p class="wenk" id="wenk">Sleep om te kijken, tik om te lopen</p>
   <nav class="punten" id="punten" aria-label="Standpunten"></nav>
@@ -218,7 +217,7 @@
           <label hidden>Levend weer<input id="levend" type="checkbox"></label>
           <label>Beeld opbouwen over meerdere beelden<input id="stapelen" type="checkbox" checked></label>
         </div>
-        <p class="bron">Loopt dit niet goed op jouw apparaat? <a href="../proef/?gewoon">De gewone kijker</a> is lichter.</p>
+        <p class="bron">Loopt het beeld niet vloeiend? Kies bij Geheugen de zuinige stand.</p>
         <p class="bron" id="weerbron" hidden>Het weer van nu komt van <a href="https://open-meteo.com/">Open-Meteo</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.nl">CC BY 4.0</a>, en wordt pas opgehaald als je op Nu in Nijmegen tikt.</p>
         <p class="bron">Bomen en struiken naar modellen van <a href="https://vinish.dev/free-3d-models/">vinish.dev</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.nl">CC BY 4.0</a>: “Elm Tree”, “Lime Tree”, “Plane Tree”, “Ash Tree”, “Lombardy Poplar”, “Juniper”, “Yew Tree”, “Berry Bush” en “Tall Privet Hedge”. Aangepast voor dit model: stam en takken op maat gebracht en vervormd, vlakke bladkaarten vervangen door losse bladeren, kleuren gedempt, en alles vereenvoudigd voor de browser.</p>
       </div>
@@ -235,7 +234,7 @@
   <h2 class="maat">Het model</h2>
   <p class="klein">Bron en werkwijze: <a href="https://github.com/thwhendriks/oud-nijmegen">github.com/thwhendriks/oud-nijmegen</a>.</p>
 </dialog>
-<script type="module" src="film/speler.js?v=my99tw9q"></script>
-<script type="module" src="pagina.js?v=my99tw9q" onerror="herlaad() || document.getElementById('toneel').classList.add('mis')"></script>
+<script type="module" src="film/speler.js?v=mybj6n21"></script>
+<script type="module" src="pagina.js?v=mybj6n21" onerror="herlaad() || document.getElementById('toneel').classList.add('mis')"></script>
 </body>
 </html>

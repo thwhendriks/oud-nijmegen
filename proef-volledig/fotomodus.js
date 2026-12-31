@@ -1,6 +1,6 @@
 // Een optionele camera voor de volledige WebGPU-kijker. De motor en de loper blijven
 // van de wandeling. Alleen tijdens het fotograferen is er een tweede uitvoerdoek.
-import { klem, glad, rad, keerPunt } from './wiskunde.js?v=my99tw9q';
+import { klem, glad, rad, keerPunt } from './wiskunde.js?v=mybj6n21';
 
 const stops = [1.2, 1.4, 1.8, 2, 2.8, 4, 5.6, 8, 11, 13, 16, 19, 22];
 const oneindig = 100000;
@@ -121,7 +121,7 @@ export function fotomodus({ toneel, motor, loper, geluid, onrustig, meteen }) {
   // de gewone camera werken. Ook de eerste snelle opname kan op de import wachten.
   let boek;
   const album = document.documentElement.hasAttribute('data-album')
-    ? import('./verkennen.js?v=my99tw9q').then(({ verkennen }) => {
+    ? import('./verkennen.js?v=mybj6n21').then(({ verkennen }) => {
         boek = verkennen({ open, sluit, status, sessie: () => sessie });
         return boek;
       }).catch(e => console.warn('Album niet beschikbaar', e))
@@ -173,7 +173,7 @@ export function fotomodus({ toneel, motor, loper, geluid, onrustig, meteen }) {
     diafragma();
     try {
       if (!lens) {
-        const { Fotolens } = await import('./fotolens.js?v=my99tw9q');
+        const { Fotolens } = await import('./fotolens.js?v=mybj6n21');
         if (sessie !== s) return;
         const gemaakt = await Fotolens.maak(motor, live);
         if (sessie !== s) return;

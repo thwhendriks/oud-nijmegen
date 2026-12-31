@@ -8,7 +8,7 @@
 //
 // Wie de film al zag, minder beweging wil of data spaart, krijgt alleen het slot ('kort'). Zonder gegevens (de film is
 // niet meegepakt, zie gereedschap/pak.mjs) doet deze module niets en laadt de kijker zoals altijd.
-import gegevens from './gegevens.js?v=my99tw9q';
+import gegevens from './gegevens.js?v=mybj6n21';
 
 const html = document.documentElement, toneel = document.getElementById('toneel');
 const VERSIE = new URL(import.meta.url).searchParams.get('v');
@@ -219,7 +219,7 @@ function speel() {
   if (v.error) stuk();                                 // mislukt voordat deze code er was
 }
 function toonLagen(aan) { for (const e of [lagen.jaar, lagen.foto, lagen.regel]) if (e.hidden === aan) e.hidden = !aan; }
-function zetBron(v) { v.dataset.maat = maat; v.poster = bij(`begin_${maat}.webp`); v.src = bij(`../../proef/film/${maat}.mp4`); }
+function zetBron(v) { v.dataset.maat = maat; v.poster = bij(`begin_${maat}.webp`); v.src = bij(`${maat}.mp4`); }
 async function start() {
   const { video, doek } = lagen;
   try {

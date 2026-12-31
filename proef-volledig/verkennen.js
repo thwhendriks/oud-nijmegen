@@ -1,8 +1,8 @@
 /* De bezoeker kiest zelf voor Verkennen. De normale camera, belichting,
    geluidsknop en loopbediening blijven van de volledige stationskijker. */
-import {} from './plekken.js?v=my99tw9q';
-import {} from './album.js?v=my99tw9q';
-import { Fotolens } from './fotolens.js?v=my99tw9q';
+import {} from './plekken.js?v=mybj6n21';
+import {} from './album.js?v=mybj6n21';
+import { Fotolens } from './fotolens.js?v=mybj6n21';
 
 export function verkennen(kijker) {
 const $ = id => document.getElementById(id);

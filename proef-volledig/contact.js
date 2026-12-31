@@ -1,4 +1,4 @@
-import { VAK, DICHTHEID, BREED, DIEP, LINKS, VOOR, GEBIEDEN } from './contactkaart.js?v=my99tw9q';
+import { VAK, DICHTHEID, BREED, DIEP, LINKS, VOOR, GEBIEDEN } from './contactkaart.js?v=mybj6n21';
 
 // Kleine contactschaduwen in de dieptekaart van dit beeld. De lichtkaarten en het
 // licht per hoekpunt blijven de schaduw van de grotere omgeving verzorgen.

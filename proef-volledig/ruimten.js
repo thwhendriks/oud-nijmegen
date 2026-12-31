@@ -2,12 +2,16 @@
 // De beelden uit Blender (RONDOM in shaders.js) zijn op één ochtend gemaakt: 's nachts en in de regen stond er nog een perron in de zon in. Voor het spoor en het middenperron
 // was er geen: de rails spiegelden de voorkant van het station, en het ijzer van het middenperron het eerste perron.
 // Langs de perrons en het spoor loopt de plek van het beeld met je mee, in de tunnel ligt hij vast. Elk beeld wordt kant voor kant gemaakt, daarna van glad naar ruw gezet
-// (KUBUS in shaders.js) en vloeit dan in. Er is één laag meer dan er ruimten zijn: daarin komt het nieuwe beeld, en de laag van het oude is daarna de vrije.
-import { LAGEN, RUIMTEN, SPOOR, VLAK } from './shaders.js?v=my99tw9q';
-import { camera, KANTEN } from './rondkijk.js?v=my99tw9q';
-import { keer, omgekeerd, perspectief } from './wiskunde.js?v=my99tw9q';
+// (KUBUS in shaders.js) en vloeit dan in. De vijf ruimten en één verplaatsbare kaart delen één wissellaag.
+import { KUBUS_MAAT, MONSTERS } from './kubusfilter.js?v=mybj6n21';
+import { wachtMetOmgeving, wisselMetFilter } from './spreiding.js?v=mybj6n21';
+import { lokaalGewicht, zelfdeVak } from './plaatselijk.js?v=mybj6n21';
+import { lichtstand, lichtverschil } from './reflecties.js?v=mybj6n21';
+import { LAGEN, RUIMTEN, SPOOR, VLAK } from './shaders.js?v=mybj6n21';
+import { camera, KANTEN } from './rondkijk.js?v=mybj6n21';
+import { keer, omgekeerd, perspectief } from './wiskunde.js?v=mybj6n21';
 
-const N = 256, MATEN = 6, DICHTBIJ = 0.05;
+const N = KUBUS_MAAT, MATEN = MONSTERS.length, DICHTBIJ = 0.05;
 const OVER = 0.4;                   // s: zo lang vloeit een nieuw beeld in
 const TEMPO = 45;                   // ms tussen twee stukken werk als er geen haast is
 const OPNIEUW = { ver: 3, licht: 0.1, na: 8, elders: 0.4 };        // na zoveel meter lopen, zoveel stops ander licht of zoveel seconden (de wolken drijven); elders: stops, voor ruimten waar je niet bent
@@ -35,18 +39,17 @@ const KLAAR = VLAK + /* wgsl */`
 `;
 
 export class Ruimten {
-  static async maak(motor) {
-    const x = new Ruimten(), { device, formaat, kubusP } = motor, F = GPUTextureUsage, B = GPUBufferUsage, module = device.createShaderModule({ code: KLAAR }), maten = Math.log2(N) + 1;
+  static async maak(motor, filter) {
+    const x = new Ruimten(), { device, formaat } = motor, F = GPUTextureUsage, B = GPUBufferUsage, module = device.createShaderModule({ code: KLAAR }), maten = Math.log2(N) + 1;
     x.p = await device.createRenderPipelineAsync({ layout: 'auto', vertex: { module, entryPoint: 'vs' }, fragment: { module, entryPoint: 'fs', targets: [{ format: formaat }] }, primitive: { topology: 'triangle-list' } });
     x.glad = device.createTexture({ size: [N, N, 6], format: formaat, mipLevelCount: maten, usage: F.TEXTURE_BINDING | F.RENDER_ATTACHMENT | F.COPY_SRC });
     x.u = device.createBuffer({ size: 16, usage: B.UNIFORM | B.COPY_DST }); x.los = [x.glad, x.u];
-    const klein = (kant, ruw, mip) => { const b = device.createBuffer({ size: 16, usage: B.UNIFORM | B.COPY_DST }), d = new ArrayBuffer(16); new Uint32Array(d)[0] = kant; new Float32Array(d).set([ruw, N >> mip, 60000], 1); device.queue.writeBuffer(b, 0, d); x.los.push(b); return { buffer: b }; };
-    const groep = (naam, uniform, bron) => device.createBindGroup({ layout: kubusP[naam].getBindGroupLayout(0), entries: [{ binding: 0, resource: uniform }, { binding: 2, resource: motor.luchtKlem }, { binding: 3, resource: x.glad.createView({ dimension: 'cube', ...bron }) }] });
-    const zes = [0, 1, 2, 3, 4, 5];
-    x.halveer = Array.from({ length: maten - 1 }, (_, i) => zes.map((k) => ({ doel: vlak(x.glad, k, i + 1), g: groep('halveer', klein(k, 0, i + 1), { baseMipLevel: i, mipLevelCount: 1 }) }))).flat();
-    x.ruwer = Array.from({ length: MATEN - 1 }, (_, i) => zes.map((k) => groep('ruwer', klein(k, 1 - Math.sqrt(1 - (i + 1) / (MATEN - 1)), i + 1))));
+    const werk = filter.voor(x.glad);
+    x.halveer = werk.halveer.flat();
+    x.ruwer = werk.ruwer;
     // per ruimte: waar het beeld is gemaakt, in welke laag het staat, hoeveel hemellicht er toen was, en het licht waarbij het klopte
-    x.stand = RUIMTEN.map((naam, i) => ({ naam, i, hart: PLEK[naam].hart([0, 0, 0]), laag: LAGEN - RUIMTEN.length - 1 + i, hemel: 1, helder: null, op: 0 }));
+    x.stand = RUIMTEN.map((naam, i) => ({ naam, i, hart: PLEK[naam].hart([0, 0, 0]), laag: LAGEN - RUIMTEN.length - 2 + i, hemel: 1, helder: null, op: 0 }));
+    x.lokaal = { naam: 'lokaal', laag: LAGEN - 2, op: 0 };
     return Object.assign(x, { motor, bytes: N * N * 6 * 1.33 * (formaat === 'rgba16float' ? 8 : 4), vrij: LAGEN - 1, oud: null, over: 1, ronde: null, leeft: false, hemel: 1, vorige: performance.now(), laatst: 0 });
   }
   /** Voor Beeld in shaders.js. Een beeld van zonet telt mee met het hemellicht van nu, tot het nieuwe er is. Hoogstens vier keer zo
@@ -60,6 +63,16 @@ export class Ruimten {
     return [...stand.flatMap((s) => [...s.hart, s.helder ? s.laag : -1]), ...(was ? [...was.hart, laag] : [0, 0, 0, 0]),
       oud ? oud.i : -1, t, 1, was?.helder ? deel(was) : -1, ...stand.map(deel), oud && !oud.helder ? 1 : 0, 0, 0];
   }
+  // Deel de bestaande tussenbeelden met de vijf vaste ruimten. Een
+  // onvolledige kubus mag nooit door de materiaalkleur heen verschijnen.
+  schrijfPlaats(D) {
+    const s = this.lokaal;
+    if (!this.gewicht || !s.helder) return;
+    D.set(s.vlak, 272);
+    D[278] = this.gewicht;
+    D[279] = Math.min(4, this.hemel / Math.max(1e-7, s.hemel));
+    D.set([...s.hart, s.laag], 284);
+  }
   /** In welke volgorde de beelden nodig zijn, en welke daarvan bij deze plek horen. */
   static volgorde([x, y, z]) {
     if (z > GEVEL) return [['perron', 'spoor', 'midden', 'helling', 'tunnel'], 0];
@@ -68,45 +81,86 @@ export class Ruimten {
     return z < (SPOOR.van + SPOOR.tot) / 2 ? [['midden', 'spoor', 'perron', 'helling', 'tunnel'], trap ? 5 : 3] : [['perron', 'spoor', 'midden', 'helling', 'tunnel'], trap ? 5 : 3];
   }
   /** Voor elk beeld, na de ruiten. bezig: die tekenden net al een kant. Geeft of er haast is. */
-  stap(z, bezig) {
+  stap(z, bezig, water = false) {
     const nu = performance.now(), dt = Math.min(0.1, (nu - this.vorige) / 1000), L = z.licht;
+    this.wacht = false;
     this.vorige = nu; this.hemel = L.hemelVlak[1] * L.hemelDeel[1];
+    const vak = this.motor.rond?.plaats, lokaal = this.lokaal, licht = lichtstand(L);
+    const verschil = lichtverschil(licht, lokaal?.helder, 0.25);
+    this.gewicht = lokaal ? lokaalGewicht(lokaal, z.oog, verschil, nu) : 0;
     if (this.motor.herstelt) return false;
     // Een ronde kost twaalf deelstappen. Beoordeel ook tijdens zo'n
     // ronde of de kijker alweer naar een ander perronvak is gesprongen.
     if (this.ronde) {
-      const { s, hart } = this.ronde, doel = PLEK[s.naam].hart(z.oog);
+      const { s, hart } = this.ronde, doel = s === lokaal ? hart : PLEK[s.naam].hart(z.oog);
+      if (s === lokaal && (!zelfdeVak(vak, this.ronde.vak) ||
+          lichtverschil(licht, this.ronde.helder, 0.25) > 0.5)) this.ronde = null;
       if ((z.meteen && !this.sprong) || Math.hypot(doel[0] - hart[0], doel[2] - hart[2]) > HAAST.ver) this.ronde = null;
     }
     this.sprong = z.meteen;
     if (this.oud) { this.over = Math.min(1, this.over + dt / this.duur); if (this.over < 1) return false; this.vrij = this.oud.laag; this.oud = null; }
-    const helder = [...L.hemelDeel, ...L.zonKleur.map((v) => v * L.zonDeel)],
-      draai = (s) => (L.zonDeel > 0 ? 0.1 * Math.acos(Math.min(1, L.zon.reduce((som, v, k) => som + v * s.zon[k], 0))) * (180 / Math.PI) : 0),        // een graad telt als 0,1 stop
-      anders = (s) => (s.helder ? Math.max(draai(s), ...helder.map((v, k) => Math.abs(Math.log2((v + 1e-3) / (s.helder[k] + 1e-3))))) : Infinity);
+    // Geen kubus met een paar dagzijden en een paar nachtzijden na een
+    // sprong. Bij doorlopende tijd de ronde afmaken om hongeren te vermijden.
+    if (this.ronde && z.meteen && !z.loopt && lichtverschil(licht, this.ronde.helder) > 0.5) this.ronde = null;
     let r = this.ronde;
     if (!r) {
       const [namen, bij] = Ruimten.volgorde(z.oog);
       let beste = null;
       for (const [k, naam] of namen.entries()) {
-        const s = this.stand.find((v) => v.naam === naam), hart = PLEK[naam].hart(z.oog), ver = Math.hypot(...hart.map((v, i) => v - s.hart[i])), stops = anders(s), hier = k < bij;
+        const s = this.stand.find((v) => v.naam === naam), hart = PLEK[naam].hart(z.oog), ver = Math.hypot(...hart.map((v, i) => v - s.hart[i])), stops = s.helder ? lichtverschil(licht, s.helder) : Infinity, hier = k < bij;
         const nodig = !this.leeft ? !s.helder || (hier && ver > HAAST.ver) : hier ? ver > OPNIEUW.ver || stops > OPNIEUW.licht || (z.kort && nu - s.op > OPNIEUW.na * 1000) : stops > OPNIEUW.elders;
         if (!nodig) continue;
         const haast = !this.leeft || (hier && ver > HAAST.ver) || stops > (hier ? HAAST.licht : HAAST.elders), punt = (haast ? 1e6 : 0) + (hier ? 1e3 * Math.max(ver / OPNIEUW.ver, stops / OPNIEUW.licht) : 0) + (nu - s.op) / 1000 - k * (haast ? 1e4 : 0);
-        if (!beste || punt > beste.punt) beste = { punt, s, hart, haast };
+        if (!beste || punt > beste.punt) beste = { punt, s, hart, haast, direct: hier && haast };
       }
-      if (!beste) return false;
-      r = this.ronde = { ...beste, helder, zon: [...L.zon], hemel: this.hemel, belichting: z.belichting, k: 0 };
+      // Bezoeker bij een ruit op het plein. Laat bij draaien de scherpe
+      // vlakken voorgaan. Geen eigen opnamen voor ieder gebouw tegelijk.
+      if (vak && !z.meteen && !this.motor.rond.druk && z.oog[2] > 3 &&
+          (!zelfdeVak(vak, lokaal) || verschil > 0.12 || (z.kort && nu - lokaal.op > 8000))) {
+        if (!zelfdeVak(vak, this.kandidaat)) { this.kandidaat = vak; this.sinds = nu; }
+        if (nu - this.sinds > 145) beste = { s: lokaal, hart: vak.hart, vak, haast: true, direct: !lokaal.helder || verschil > 0.5 };
+      } else this.kandidaat = null;
+      // Blijf bij een stilstaande kijker tekenen tot de wachttijd en
+      // het invloeien van de kaart voorbij zijn, ook met stilgezet weer.
+      if (!beste) return !!this.kandidaat || (!!lokaal.helder && nu - lokaal.op < 260);
+      r = this.ronde = { ...beste, start: nu, helder: licht, hemel: this.hemel, belichting: z.belichting, k: 0 };
     }
+    // De aanvullende kaart heeft maar één zichtbare laag. Laat vóór
+    // de wissel de gewone omgevingskaart het ontbrekende deel overnemen.
+    if (r.s === lokaal) this.gewicht *= Math.min(1, (6 + MATEN - 1 - r.k) / 8);
     if (bezig || (!r.haast && nu - this.laatst < TEMPO)) return r.haast;
+    const delta = r.k < 6 ? lichtverschil(licht, r.helder, 0.25) : 0;
+    if (r.direct && r.k < 6 && wisselMetFilter(z, r, nu, Math.max(delta, lichtverschil(licht, r.s.helder)))) {
+      r.samen = this.wacht = true;
+      return true;
+    }
+    if (r.k < 6 && wachtMetOmgeving(z, r, water, this.motor.rond?.kosten, nu, delta)) {
+      this.wacht = true;
+      return true;
+    }
     this.laatst = nu;
     if (r.k < 6) this.teken(z, r); else this.zetRuwer(r.k - 6);
+    // Een geruilde beurt terugwinnen met de laatste twee maten (16 en 8).
+    // Alle zes kanten en filters staan in de wachtrij vóór de laagwissel.
+    if (r.samen && r.k === 6 + MATEN - 2) {
+      r.k++;
+      this.zetRuwer(r.k - 6);
+    }
     if (++r.k < 6 + MATEN) return r.haast;
     const { s } = r;
+    if (s === lokaal) {
+      // De huidige laag blijft leesbaar tot alle zes zijden en alle
+      // ruwheden in de vrije laag staan. Gebruik de oude laag daarna opnieuw.
+      const oud = s.laag;
+      Object.assign(s, r.vak, { laag: this.vrij, hemel: r.hemel, helder: r.helder, op: nu });
+      this.vrij = oud; this.ronde = null; this.gewicht = 0;
+      return true;
+    }
     // Ook bij haast blijft de overgang vloeiend, bijvoorbeeld halverwege
     // het middenperron waar het opnamepunt tien meter opschuift.
     this.oud = { ...s }; this.over = 0; this.duur = r.haast ? 0.18 : OVER;
     const laag = this.vrij;
-    Object.assign(s, { hart: r.hart, laag, hemel: r.hemel, helder: r.helder, zon: r.zon, op: nu });
+    Object.assign(s, { hart: r.hart, laag, hemel: r.hemel, helder: r.helder, op: nu });
     this.ronde = null; this.leeft ||= this.stand.every((v) => v.helder);
     return r.haast;
   }
@@ -114,17 +168,23 @@ export class Ruimten {
     const { motor: m } = this, { device } = m, M = Math.min(2 * N, ...m.groot), P = perspectief(90, 1, DICHTBIJ), vp = keer(P, camera(KANTEN[k], hart)), enc = device.createCommandEncoder();
     m.tekenRond(enc, z, { vp, schud: vp, terug: omgekeerd(keer(P, camera(KANTEN[k], [0, 0, 0]))), oog: hart, maat: M, perRad: N / 2, belichting, binnen: false });
     device.queue.writeBuffer(this.u, 0, Float32Array.of(M, N, belichting, 0));
-    this.pas(enc, this.p, vlak(this.glad, k, 0), device.createBindGroup({ layout: this.p.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: this.u } }, { binding: 1, resource: m.kleur.createView() }, { binding: 2, resource: m.lin }] }));
+    this.pas(enc, this.p, [vlak(this.glad, k, 0)], device.createBindGroup({ layout: this.p.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: this.u } }, { binding: 1, resource: m.kleur.createView() }, { binding: 2, resource: m.lin }] }));
     device.queue.submit([enc.finish()]);
   }
   /** Van glad naar ruw, een maat per keer. Bij 0: de kleinere maten van het gladde beeld zelf. */
   zetRuwer(mip) {
-    const { motor: { device, rondom, kubusP }, vrij } = this, enc = device.createCommandEncoder();
-    if (mip) this.ruwer[mip - 1].forEach((g, k) => this.pas(enc, kubusP.ruwer, vlak(rondom, vrij * 6 + k, mip), g));
-    else { for (const { doel, g } of this.halveer) this.pas(enc, kubusP.halveer, doel, g); enc.copyTextureToTexture({ texture: this.glad }, { texture: rondom, origin: [0, 0, vrij * 6] }, [N, N, 6]); }
+    // Ook het filteren van de kubus bezet de beurt voor een vervroegde kaart.
+    this.motor.opnameNr = this.motor.nr;
+    const { motor: { device, rondom }, vrij } = this, enc = device.createCommandEncoder();
+    const taken = mip ? this.ruwer(rondom, vrij, mip) : this.halveer;
+    for (const { p, doelen, g } of taken) this.pas(enc, p, doelen, g);
+    if (!mip) enc.copyTextureToTexture({ texture: this.glad }, { texture: rondom, origin: [0, 0, vrij * 6] }, [N, N, 6]);
     device.queue.submit([enc.finish()]);
   }
-  pas(enc, p, view, g) { const e = enc.beginRenderPass({ colorAttachments: [{ view, loadOp: 'clear', storeOp: 'store' }] }); e.setPipeline(p); e.setBindGroup(0, g); e.draw(3); e.end(); }
+  pas(enc, p, doelen, g) {
+    const e = enc.beginRenderPass({ colorAttachments: doelen.map((view) => ({ view, loadOp: 'clear', storeOp: 'store' })) });
+    e.setPipeline(p); e.setBindGroup(0, g); e.draw(3); e.end();
+  }
   weg() { for (const x of this.los) x.destroy(); }
 }
 const vlak = (t, laag, mip) => t.createView({ dimension: '2d', baseArrayLayer: laag, arrayLayerCount: 1, baseMipLevel: mip, mipLevelCount: 1 });

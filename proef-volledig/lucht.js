@@ -4,10 +4,11 @@
 // wolken worden met stralen door een laag met echte dikte gerekend. Dat is te zwaar om elk beeld te doen, dus het gebeurt vooraf in een koepelbeeld,
 // een paar rijen per beeld. In de koepel staat geen kleur, maar hoeveel zon en hoeveel hemellicht elke plek vangt: zakt de zon, dan kleuren
 // de wolken meteen mee, ook als de koepel nog niet opnieuw is gerekend.
-import { SkyAtmosphereLutRenderer, makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js?v=my99tw9q';
-import { BEELD, KANT, KUBUS, MISTWEG, RASTER_LEES, RONDOM_UV, VERTE, VLAK, halMaten } from './shaders.js?v=my99tw9q';
-import { zonderOverrides } from './vast.js?v=my99tw9q';
-import { WIND, dampkring, doorDampkring, onderDek, schijf, stand, wind } from './weer.js?v=my99tw9q';
+import { SkyAtmosphereLutRenderer, makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js?v=mybj6n21';
+import { KUBUS_MAAT, MONSTERS, halOvergang } from './kubusfilter.js?v=mybj6n21';
+import { BEELD, KANT, MISTWEG, RASTER_LEES, RONDOM_UV, VERTE, VLAK, halMaten } from './shaders.js?v=mybj6n21';
+import { zonderOverrides } from './vast.js?v=mybj6n21';
+import { WIND, dampkring, doorDampkring, onderDek, schijf, stand, wind } from './weer.js?v=mybj6n21';
 
 // zon: hoogste waarde in de koepel. voet en dik: onderkant en dikte van gewone wolken (km); midden: op dat deel van hun dikte verschuiven ze.
 export const KOEPEL = { zon: 8, voet: 1.3, dik: 1.3, midden: 6 / 13 };
@@ -422,43 +423,40 @@ ${KANT}
 }
 `;
 // Bij een sprong in de tijd klapte de spiegelvlek op de halvloer in één beeld om. Daarom wordt het beeld van de hal apart klaargezet, en vloeit het in OVER ms in.
-const OVER = 400, INVLOEI = VLAK + /* wgsl */`
-@group(0) @binding(0) var nieuw: texture_2d<f32>;
-@fragment fn fs(@builtin(position) p: vec4f) -> @location(0) vec4f { return textureLoad(nieuw, vec2i(p.xy), 0); }
-`;
+const OVER = 400;
 export class Spiegels {
   /** bronnen: [[laag in motor.rondom, beeld uit leesLicht], ...]. hal: { laag, inhoud, weerlicht, lamp }, voor de laag die het licht van de hal krijgt. */
-  static async maak(motor, lucht, bronnen, hal) {
+  static async maak(motor, lucht, bronnen, hal, filter) {
     const x = new Spiegels(), { device } = motor, F = GPUTextureUsage, B = GPUBufferUsage, formaat = motor.formaat;
-    const programma = (code, entryPoint, blend) => { const module = device.createShaderModule({ code }); return device.createRenderPipelineAsync({ layout: 'auto', vertex: { module, entryPoint: 'vs' }, fragment: { module, entryPoint, targets: [{ format: formaat, ...(blend && { blend }) }] }, primitive: { topology: 'triangle-list' } }); };
-    const meng = { srcFactor: 'constant', dstFactor: 'one-minus-constant' }, [levend, levendHal, halveer, ruwer, invloei] = await Promise.all([programma(LEVEND, 'fs'), programma(LEVEND_HAL(hal.inhoud), 'fs'), programma(KUBUS, 'halveer'), programma(KUBUS, 'ruwer'), programma(INVLOEI, 'fs', { color: meng, alpha: meng })]), N = 256, maten = Math.log2(N) + 1;
+    const programma = (code, entryPoint) => { const module = device.createShaderModule({ code }); return device.createRenderPipelineAsync({ layout: 'auto', vertex: { module, entryPoint: 'vs' }, fragment: { module, entryPoint, targets: [{ format: formaat }] }, primitive: { topology: 'triangle-list' } }); };
+    const [levend, levendHal, overgang] = await Promise.all([programma(LEVEND, 'fs'), programma(LEVEND_HAL(hal.inhoud), 'fs'), halOvergang(motor)]), N = KUBUS_MAAT, maten = Math.log2(N) + 1;
     Object.assign(x, { motor, device, lucht, stap: 0, klaar: true, deel: device.createBuffer({ size: 256 * 12, usage: B.UNIFORM | B.COPY_DST }), los: [] });
     x.glad = device.createTexture({ size: [N, N, 6], format: formaat, mipLevelCount: maten, usage: F.TEXTURE_BINDING | F.RENDER_ATTACHMENT });
     x.wolk = [0, 1, 2].map((k) => lucht.groepVoor(levend, k)); x.wolkHal = [0, 1, 2].map((k) => lucht.groepVoor(levendHal, k));
     const zaal = device.createBuffer({ size: 48, usage: B.UNIFORM | B.COPY_DST }); device.queue.writeBuffer(zaal, 0, Float32Array.of(...hal.weerlicht.gegevens.subarray(8, 16), ...hal.lamp, 0)); x.los.push(zaal);
     const raster = [{ binding: 4, resource: { buffer: zaal } }, ...['raster', 'tabel', 'lampen'].map((k, i) => ({ binding: 12 + i, resource: hal.weerlicht[k].createView() }))];
     const kant = (t, laag, mip) => t.createView({ dimension: '2d', baseArrayLayer: laag, arrayLayerCount: 1, baseMipLevel: mip, mipLevelCount: 1 });
-    const klein = (k, ruw, maat) => { const b = device.createBuffer({ size: 16, usage: B.UNIFORM | B.COPY_DST }), d = new ArrayBuffer(16); new Uint32Array(d)[0] = k; new Float32Array(d).set([ruw, maat, 60000], 1); device.queue.writeBuffer(b, 0, d); x.los.push(b); return { buffer: b }; };
-    x.zaal = device.createTexture({ size: [N, N, 6], format: formaat, mipLevelCount: 6, usage: F.TEXTURE_BINDING | F.RENDER_ATTACHMENT }); x.los.push(x.zaal); x.invloei = invloei;
-    x.over = Array.from({ length: 36 }, (_, i) => { const k = i % 6, mip = Math.floor(i / 6); return { doel: kant(motor.rondom, hal.laag * 6 + k, mip), g: device.createBindGroup({ layout: invloei.getBindGroupLayout(0), entries: [{ binding: 0, resource: kant(x.zaal, k, mip) }] }) }; });
+    const werk = filter.voor(x.glad);
+    x.zaal = device.createTexture({ size: [N, N, 6], format: formaat, mipLevelCount: MONSTERS.length, usage: F.TEXTURE_BINDING | F.RENDER_ATTACHMENT }); x.los.push(x.zaal);
+    x.invloei = overgang(x.zaal, motor.rondom, hal.laag);
     x.werk = []; x.bytes = 2 * N * N * 6 * 1.33 * (formaat === 'rgba16float' ? 8 : 4);
     for (const [laag, { breed, hoog, data }] of bronnen) {
       const bron = device.createTexture({ size: [breed, hoog], format: 'rgb9e5ufloat', usage: F.TEXTURE_BINDING | F.COPY_DST });
       device.queue.writeTexture({ texture: bron }, data, { bytesPerRow: breed * 4 }, [breed, hoog]);
       x.los.push(bron); x.bytes += breed * hoog * 4;
-      const naar = laag === hal.laag ? x.zaal : motor.rondom, zes = [0, 1, 2, 3, 4, 5], taak = (p, doel, mip, k, bindt, wolken) => ({ p, doel: kant(doel, (doel === motor.rondom ? laag * 6 : 0) + k, mip), g: device.createBindGroup({ layout: p.getBindGroupLayout(0), entries: bindt }), wolken });
+      const naar = laag === hal.laag ? x.zaal : motor.rondom, zes = [0, 1, 2, 3, 4, 5], taak = (p, doel, mip, k, bindt, wolken) => ({ p, doelen: [kant(doel, (doel === motor.rondom ? laag * 6 : 0) + k, mip)], g: device.createBindGroup({ layout: p.getBindGroupLayout(0), entries: bindt }), wolken });
       const binnen = laag === hal.laag, lucht6 = (doel) => zes.map((k) => taak(binnen ? levendHal : levend, doel, 0, k, [...(binnen ? raster : []), { binding: 0, resource: { buffer: x.deel, offset: k * 256, size: 128 } }, { binding: 1, resource: bron.createView() }, { binding: 2, resource: motor.luchtKlem }, { binding: 3, resource: motor.luchtTex.createView() }], binnen ? 'wolkHal' : 'wolk'));
-      const uit = (mip, n) => ({ binding: 3, resource: x.glad.createView({ dimension: 'cube', ...(n ? { baseMipLevel: mip, mipLevelCount: n } : {}) }) });
-      x.werk.push([...lucht6(x.glad), ...lucht6(naar)]);
-      for (let mip = 1; mip < maten; mip++) x.werk.push(zes.map((k) => taak(halveer, x.glad, mip, k, [{ binding: 0, resource: klein(k, 0, N >> mip) }, { binding: 2, resource: motor.luchtKlem }, uit(mip - 1, 1)])));
-      for (let mip = 1; mip < 6; mip++) for (const k of zes) x.werk.push([taak(ruwer, naar, mip, k, [{ binding: 0, resource: klein(k, 1 - Math.sqrt(1 - mip / 5), N >> mip) }, { binding: 2, resource: motor.luchtKlem }, uit()])]);
+      x.werk.push([...lucht6(x.glad), ...lucht6(naar)], ...werk.halveer);
+      for (let mip = 1; mip < MONSTERS.length; mip++) {
+        for (const stuk of werk.ruwer(naar, naar === motor.rondom ? laag : 0, mip)) x.werk.push([stuk]);
+      }
     }
     return x;
   }
   /** Opnieuw beginnen: deel is hoeveel lichter de grond nu is, of null voor het beeld van de bak; l: het licht op muren, nu en toen. */
   begin(deel, l) {
     const d = new ArrayBuffer(256 * 6), f = new Float32Array(d), u = new Uint32Array(d);
-    for (let k = 0; k < 6; k++) { u[k * 64] = k; f.set([0, 256, 60000, ...(deel || [1, 1, 1]), deel ? 1 : 0, ...(l ? [l.hemel, l.straal, l.zon, l.hemel0, l.straal0, l.zon0].flatMap((v) => [...v, 0]) : [])], k * 64 + 1); }
+    for (let k = 0; k < 6; k++) { u[k * 64] = k; f.set([0, KUBUS_MAAT, 60000, ...(deel || [1, 1, 1]), deel ? 1 : 0, ...(l ? [l.hemel, l.straal, l.zon, l.hemel0, l.straal0, l.zon0].flatMap((v) => [...v, 0]) : [])], k * 64 + 1); }
     this.device.queue.writeBuffer(this.deel, 0, d); this.stap = 0; this.klaar = false; this.sinds = null;
   }
   /** Een paar stukken per beeld: alles in één keer kost een telefoon meerdere beelden tijd. */
@@ -466,8 +464,8 @@ export class Spiegels {
     if (this.klaar) return;
     const nu = performance.now();
     for (; stukken > 0 && this.stap < this.werk.length; stukken--) {
-      for (const { p, doel, g, wolken } of this.werk[this.stap]) {
-        const r = enc.beginRenderPass({ colorAttachments: [{ view: doel, loadOp: 'clear', storeOp: 'store' }] });
+      for (const { p, doelen, g, wolken } of this.werk[this.stap]) {
+        const r = enc.beginRenderPass({ colorAttachments: doelen.map((view) => ({ view, loadOp: 'clear', storeOp: 'store' })) });
         r.setPipeline(p); r.setBindGroup(0, g); if (wolken) r.setBindGroup(1, this[wolken][this.lucht.welk]); r.draw(3); r.end();
       }
       this.stap++;
@@ -477,10 +475,7 @@ export class Spiegels {
     const was = this.sinds === null ? 0 : (this.vorig - this.sinds) / OVER; this.sinds ??= nu; this.vorig = nu;
     const af = stukken === Infinity ? 1 : Math.min((nu - this.sinds) / OVER, 1), deel = af >= 1 ? 1 : (af - was) / (1 - was);
     if (deel <= 0) return;
-    for (const { doel, g } of this.over) {
-      const r = enc.beginRenderPass({ colorAttachments: [{ view: doel, loadOp: 'load', storeOp: 'store' }] });
-      r.setPipeline(this.invloei); r.setBlendConstant([deel, deel, deel, deel]); r.setBindGroup(0, g); r.draw(3); r.end();
-    }
+    this.invloei(enc, deel);
     this.klaar = af >= 1;
   }
   weg() { this.glad.destroy(); this.deel.destroy(); for (const x of this.los) x.destroy(); }

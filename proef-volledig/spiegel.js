@@ -1,6 +1,7 @@
 // Het spiegelbeeld van het station in de natte straat, vanuit een oog onder het straatpeil.
 // De halvloer gebruikt het zachte licht uit de omgevingskaart (vast in shaders.js).
-import { een, keer, kijk, omgekeerd, perspectief } from './wiskunde.js?v=my99tw9q';
+import { lichtverschil } from './reflecties.js?v=mybj6n21';
+import { een, keer, kijk, omgekeerd, perspectief } from './wiskunde.js?v=mybj6n21';
 
 export const DEEL = 0.5;            // breedte van het spiegelbeeld tegen die van het scherm
 const RUIMER = [1.25, 1.12];        // wijder dan het beeld zelf, opzij en in de hoogte: een golfje of een schuine steen kijkt net naast de rand
@@ -65,13 +66,34 @@ export class Spiegel {
     if (this.w === maat[0] && this.h === maat[1]) return;
     this.weg(); [this.w, this.h] = maat;
     const beeld = (format, mipLevelCount = 1, usage = F.RENDER_ATTACHMENT) => device.createTexture({ size: maat, format, mipLevelCount, usage: usage | F.TEXTURE_BINDING });
-    this.kleur = beeld(this.formaat); this.diepte = beeld('depth32float'); this.trappen = beeld('rgba16float', TRAPPEN, F.RENDER_ATTACHMENT | F.COPY_SRC); this.oud = beeld('rgba16float', 1, F.COPY_DST); this.vorig = null; this.zicht = this.trappen.createView();
+    this.kleur = beeld(this.formaat); this.diepte = beeld('depth32float'); this.trappen = beeld('rgba16float', TRAPPEN, F.RENDER_ATTACHMENT | F.COPY_SRC); this.oud = beeld('rgba16float', 1, F.COPY_DST); this.vorig = this.laatste = null; this.zicht = this.trappen.createView();
     this.trap = Array.from({ length: TRAPPEN }, (_, i) => this.trappen.createView({ baseMipLevel: i, mipLevelCount: 1 }));
     this.eerstG = device.createBindGroup({ layout: this.eerstP.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: this.buf } }, { binding: 1, resource: this.kleur.createView() }, { binding: 2, resource: this.diepte.createView() }, { binding: 3, resource: this.oud.createView() }, { binding: 4, resource: this.lin }] });
     this.kleinG = this.trap.slice(1).map((_, i) => device.createBindGroup({ layout: this.kleinP.getBindGroupLayout(0), entries: [{ binding: 0, resource: this.trap[i] }, { binding: 1, resource: this.lin }] }));
     this.bytes = maat[0] * maat[1] * ((this.formaat === 'rgba16float' ? 8 : 4) + 4 + 8 * 2.334);
   }
   weg() { for (const t of [this.kleur, this.diepte, this.trappen, this.oud]) t?.destroy(); }
+  // Boven budget één keer hergebruiken. Gebruik in de hoofdshader altijd
+  // het actuele oog, met de projectie, oorsprong en belichting van de opname.
+  // Een snelle zwaai, sprong, andere lens of zon vraagt meteen vers beeld.
+  opname(z, vloer, verhouding, schud, nr, kosten, licht) {
+    const oud = this.laatste, tijd = performance.now();
+    // Een smalle strook natte straat door een opening kan bij een kleine
+    // beweging twee beelden mee. Houd de echte kijkstraal en controleer
+    // de totale verplaatsing sinds de laatste opname, ook bij lage fps.
+    const klein = z.vloer?.klein && oud?.klein;
+    if (oud && (klein || kosten > 11) && nr > oud.nr &&
+        nr - oud.nr <= (klein ? 2 : 1) && tijd - oud.tijd < (klein ? 56 : 45) &&
+        !z.meteen && !z.stil && oud.vloer === vloer && oud.fov === z.fov &&
+        Math.abs(oud.yaw - z.yaw) + Math.abs(oud.pitch - z.pitch) + Math.abs(oud.rol - (z.rol || 0)) < 0.045 &&
+        (z.schuif?.[0] || 0) === oud.x && (z.schuif?.[1] || 0) === oud.y &&
+        Math.hypot(oud.oog[0] - z.oog[0], 2 * vloer - oud.oog[1] - z.oog[1], oud.oog[2] - z.oog[2])
+          < Math.min(0.25, 0.06 * (z.oog[1] - vloer)) && lichtverschil(oud.licht, licht) < 0.08) return oud;
+    // Stop ook het middelen van opeenvolgende opnamen bij een andere lucht.
+    if (oud && lichtverschil(oud.licht, licht) >= 0.08) this.vorig = null;
+    return this.laatste = { ...this.camera(z, vloer, verhouding, schud), nr, tijd, licht, vloer,
+      klein: !!z.vloer?.klein, yaw: z.yaw, pitch: z.pitch, rol: z.rol || 0, fov: z.fov, x: z.schuif?.[0] || 0, y: z.schuif?.[1] || 0, belichting: z.belichting };
+  }
   /** De camera onder de vloer. z: als in motor.teken; vloer: hoogte (m); schud: verschuiving binnen een beeldpunt. */
   camera(z, vloer, verhouding, [jx, jy]) {
     const oog = [z.oog[0], 2 * vloer - z.oog[1], z.oog[2]], diep = z.oog[1] - vloer, fov = (2 * Math.atan(Math.tan((z.fov * Math.PI) / 360) * RUIMER[1]) * 180) / Math.PI;
