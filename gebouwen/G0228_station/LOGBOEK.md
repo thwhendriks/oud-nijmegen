@@ -5445,3 +5445,17 @@ de mistproef en de ornamenttoets lezen beide indelingen.
 De hoofdbelichting duurde circa 115 minuten. Voor deze wijziging blijft
 het hele model bruikbaar. De volgende stap is de vergelijking van alle
 bytes met de bouwmap en de proef in de volledige kijker.
+
+### 31 december 2026 · Codex · weerspiegeling van de lichtmasten bij #343
+
+Bij de nieuwe proef hingen 27 van de 47 berekende bollen op 93,4 cm.
+De koplampen in de fietsenstalling delen hun materiaal met de lichtmasten.
+Voor de weerspiegeling op straat tellen nu alleen de vlakken boven de
+masthoogtegrens van 3 m mee. De kaart van de 20 bollen behoudt alle
+posities en gebruikt alleen hun eigen oppervlak voor de straal. Alle
+512 lage driehoeken liggen onder 1 m en de 23.798 hoge liggen boven 4 m.
+Fietsen, lichtkaarten en grondmetingen blijven gelijk.
+
+De weerproef laadt nu ook de modules voor reflecties en contactschaduw.
+De bestaande toets voor het dak en de hoogte van de lampen slaagt in
+circa drie seconden. Controleer hierna het definitieve webpakket bij regen.

@@ -255,15 +255,26 @@ def bollen(vorm):
     for g in vorm.v['groepen']:
         if not g['naam'].startswith('buiten_lamp_') or 'opaal' in g['naam'] or not g['ni'] or not max(g['gloed'] or [0]):
             continue
+        # De koplampen in de fietsenstalling delen het materiaal met de masten.
+        # Alleen de bollen boven 3 m tellen voor de spiegeling op de natte straat.
+        pos, _, idx = vorm.hoeken(g)
+        hoog = pos[idx, 1] > 3
+        if np.any(hoog.any(axis=1) != hoog.all(axis=1)):
+            raise ValueError(f"{g['naam']} heeft een lampvlak over de grens van 3 m")
+        idx = idx[hoog.all(axis=1)]
+        if not len(idx):
+            continue
         bol, gloed = [], g['gloed']
-        for q in np.unique(np.round(vorm.hoeken(g)[0], 2), axis=0):
+        for q in np.unique(np.round(pos[np.unique(idx)], 2), axis=0):
             for b in bol:
                 if np.linalg.norm(b[0] / b[1] - q) < 0.6:
                     b[0] += q; b[1] += 1
                     break
             else:
                 bol.append([q.astype(float), 1])
-        straal = float(np.sqrt(vorm.vlak(g) / len(bol) / (4 * np.pi)))
+        a, b, c = (pos[idx[:, k]] for k in range(3))
+        vlak = float(np.linalg.norm(np.cross(b - a, c - a), axis=1).sum())
+        straal = float(np.sqrt(vlak / len(bol) / (4 * np.pi)))
         uit += [np.round([*(b[0] / b[1]), straal], 3).tolist() for b in bol]
     return dict(gloed=[round(float(x), 3) for x in gloed], bollen=uit)
 
