@@ -166,7 +166,7 @@ def _raam(B, s, a, g, z, diep, regel=True, glas=True):
     if B.detail < 1:
         return
     w, e = 0.045, d + 0.04
-    if not fijn(B):
+    if not fijn(B) and glas:
         return
     for k in (-1, 1):
         B.sdoos(s, "kozijn", *sorted((k * half, k * (half - w))), z, g["zg"], d, e)
@@ -360,7 +360,8 @@ def klok(B, st, a, z0, z_goot, m):
     kruin = k_["kruin_m"]
     g = dict(b=k_["breedte_m"], za=z0, zg=kruin - v["boog_m"], pijl=v["boog_m"], band=toppen[-1])
     dorpel, dik, nis = k_["dorpel_m"], k_["muur_m"], k_["nis_m"]
-    fijn_ = fijn(B)
+    schacht = m.get("spiltrap", True) and m.get("bovenbouw", True)
+    fijn_ = fijn(B) or schacht
     for i, k in enumerate(VLAKKEN):
         s, recht = st[k], i % 2 == 0
         if B.detail < 1:
@@ -386,18 +387,27 @@ def klok(B, st, a, z0, z_goot, m):
     if B.detail < 1:
         return
     if fijn_:
-        _binnen(B, st, a - dik, z0, z_goot, dict(g, za=dorpel))
+        _binnen(B, st, a - dik, z0, z_goot, dict(g, za=dorpel), schacht)
     _kroonlijst(B, st, a, z1, z_goot)
 
 
-def _binnen(B, st, a, z0, z1, g):
+def _binnen(B, st, a, z0, z1, g, schacht=False):
     """Binnenkant van de klokkamer, te zien door de open vensters."""
     for i, k in enumerate(VLAKKEN):
         s = st[k]
         j0 = B.merk()
         _wand(B, s, a, None, None, z0 + .05, z1 - .1, [g] if i % 2 == 0 else [], [], 0, 0)
+        if schacht:
+            # Laat de rechterhoek exact vallen op de linkerhoek van het volgende veld.
+            hoek = s.p(a*T, 0, a).xy
+            volgend = st[VLAKKEN[(i+1)%8]]
+            for _, vlak in B.v[j0:]:
+                for j, q in enumerate(vlak):
+                    if (q.xy-hoek).length < .00001:
+                        vlak[j] = volgend.p(-a*T, q.z, a)
         B.v[j0:] = [(mat, p[::-1]) for mat, p in B.v[j0:]]
-    B.vlak("luifelhout", [st[k].p(-a * T, z0 + .05, a) for k in VLAKKEN])
+    if not schacht:
+        B.vlak("luifelhout", [st[k].p(-a * T, z0 + .05, a) for k in VLAKKEN])
     B.vlak("luifelhout", [st[k].p(-a * T, z1 - .1, a) for k in reversed(VLAKKEN)])
 
 

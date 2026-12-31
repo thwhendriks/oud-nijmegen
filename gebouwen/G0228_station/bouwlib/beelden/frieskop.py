@@ -98,6 +98,9 @@ def _af(kl, doel):
 @sn.bewaar
 def vrouw(doel=2200):
     """Lang, ovaal gezicht dat iets naar links kijkt, met een scheiding in het haar, in een kap die langs beide kanten tot op de voet valt."""
+    if doel == 2200:
+        from . import kraag13
+        return kraag13.vorm()
     kl = _leeg()
     # kap: het hele blok, vol en rond, met een opening waar het hoofd los in staat, een omgeslagen rand en plooien tot op de voet
     _blok(kl, ((0.000, 0.025), (0.030, 0.049), (0.060, 0.076), (0.090, 0.104), (0.120, 0.126), (0.140, 0.131), (0.165, 0.126), (0.200, 0.120)), 0.018)
@@ -128,6 +131,9 @@ def vrouw(doel=2200):
 @sn.bewaar
 def man(doel=2200):
     """Man die naar rechts kijkt, met een platte baret tot op de wenkbrauwen, golvend haar en een brede kraag."""
+    if doel == 2200:
+        from . import kraag12
+        return kraag12.vorm()
     kl = _leeg()
     hoofd = Hoofd(kl, (0.027, 0.092, 0.106), 32, 39, 5, 0.62)
     hoofd.bol((0, -0.080, 0.005), (0.074, 0.090, 0.075), 0.010)

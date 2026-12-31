@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { inflateRawSync, deflateRawSync } from 'node:zlib';
+import { leesBlokjes } from './blokjes.mjs';
 import { MeshoptDecoder } from 'meshoptimizer';
 import { VAK, DICHTHEID, BREED, DIEP, LINKS, VOOR } from '../web/volledig/contactkaart.js';
 
@@ -25,7 +26,7 @@ const hoogten = [.016, .039, .083, .16];
 // Dezelfde stromen als in werker.js. Standaard alleen vaste geometrie nabij de vloer.
 export function leesVorm(data, inhoud, verwerk, alles = false, kies = null) {
   const { kop, paginas, groepen } = inhoud.vorm;
-  const buf = inflateRawSync(readFileSync(join(data, 'blokjes.bin')));
+  const buf = inflateRawSync(leesBlokjes(data, kop));
   const veld = (n, T) => { const [, o, l] = kop.velden[n]; return new T(buf.buffer, buf.byteOffset + o, l); };
   const bol = veld('bol', Float32Array), o = veld('o', Float32Array), zelf = veld('zelf', Uint32Array);
   const groep = veld('groep', Uint16Array), punt = veld('punt', Uint16Array), hoek = veld('hoek', Uint16Array), nd = veld('nd', Uint8Array);

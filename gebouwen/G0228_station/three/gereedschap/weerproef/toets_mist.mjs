@@ -10,10 +10,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 import { inflateRawSync } from 'node:zlib';
+import { leesBlokjes } from '../blokjes.mjs';
 
 const SITE = process.argv[2], WEB = join(dirname(fileURLToPath(import.meta.url)), '../../web/volledig'), TMP = mkdtempSync(join(tmpdir(), 'mist-'));
 writeFileSync(join(TMP, 'package.json'), '{"type":"module"}');
-for (const f of ['shaders.js', 'wiskunde.js']) cpSync(join(WEB, f), join(TMP, f));
+for (const f of ['shaders.js', 'contact.js', 'contactkaart.js', 'reflecties.js', 'wiskunde.js']) cpSync(join(WEB, f), join(TMP, f));
 const { KAPRUIMTE, KAPRAND, KAPLICHT, TUNNELRUIMTE, VLEUGELS, SPOOR } = await import(pathToFileURL(join(TMP, 'shaders.js')));
 
 const FIJN = 0.05;                        // m: zo nauwkeurig is de vorm
@@ -30,7 +31,7 @@ const inh = JSON.parse(readFileSync(join(SITE, 'data/inhoud.json'))), v = inh.vo
 const doos = vm.createContext({ WebAssembly, Uint8Array, Int8Array, Uint16Array, Uint32Array, Int32Array, Int16Array, Float32Array, Promise, self: {}, atob, console, setTimeout });
 vm.runInContext(`${readFileSync(join(SITE, 'lib/meshopt_decoder.js'), 'utf8')};globalThis.M = MeshoptDecoder`, doos);
 const M = doos.M; await M.ready;
-const SOORT = { Float32Array, Uint32Array, Int32Array, Int16Array, Uint16Array, Uint8Array }, kaal = inflateRawSync(readFileSync(join(SITE, 'data/blokjes.bin')));
+const SOORT = { Float32Array, Uint32Array, Int32Array, Int16Array, Uint16Array, Uint8Array }, kaal = inflateRawSync(leesBlokjes(join(SITE, 'data'), v.kop));
 const buf = kaal.buffer.slice(kaal.byteOffset, kaal.byteOffset + kaal.length);
 for (const [n, [t, plek, aantal]] of Object.entries(v.kop.velden)) m[n] = new SOORT[t](buf, plek, aantal);
 const fout = (g) => m.dag[g * 7 + 6], namen = v.groepen.map((g) => g.naam);

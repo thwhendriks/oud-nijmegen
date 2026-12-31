@@ -58,7 +58,15 @@ def rand(B, st, u0, u1, z, diep, g, zuiltjes, pijlers):
     trap, uit = g["blok_m"], g["blok_uit_m"]
     prof = [(-.05, onder), (-.05, onder+.018), (-.03, onder+.03), (-.03, top-.045), (0, top-.035), (0, top)]
     B.vlak("steen", [st.p(u0, onder, -.05), st.p(u1, onder, -.05), st.p(u1, onder, -diep), st.p(u0, onder, -diep)])
-    B.vlak("steen", [st.p(u0, top, 0), st.p(u1, top, 0), st.p(u1, top, -diep), st.p(u0, top, -diep)])
+    if st.n.y > 0 and g.get("pleinvoegen", True):
+        from . import gaanderijvloer
+        naam = "midden" if st.o.y < 0 else "plein"
+        gaanderijvloer.vloer(B, st, u0, u1, top, diep, abs(st.o.y-g[naam]["hart_m"]), 4)
+    elif st.n.y < 0 and g.get("perronvoegen", True):
+        from . import gaanderijvloer
+        gaanderijvloer.vloer(B, st, u0, u1, top, diep, abs(st.o.y-g["perron"]["hart_m"]), 6, steek=.200)
+    else:
+        B.vlak("steen", [st.p(u0, top, 0), st.p(u1, top, 0), st.p(u1, top, -diep), st.p(u0, top, -diep)])
     # Waar een blok onder zit, springt de rand naar voren: het verst onder een pijler.
     blokken = [(u-.20, u+.20, uit[0]) for u in zuiltjes]+[(a, b, uit[1]) for a, b in pijlers]
     grenzen = sorted({u0, u1, *(min(max(q, u0), u1) for blok in blokken for q in blok[:2])})
@@ -406,6 +414,9 @@ def gaanderijen(B, p):
     voorbogen(B, p, g)
     for x in p.assen:
         zuilenmuur(B, p, x, g, fijn)
+    if g.get("perronvoegen", True):
+        from . import gaanderijvloer
+        gaanderijvloer.drempels(B, p, g)
     print(f"gaanderij: {len(B.v)} vlakken")
 
 
@@ -802,5 +813,7 @@ def afdrukken(binnen, p, klei, licht, rijk=True):
     zet_kapitelen(binnen, p, klei, 0 if licht else 2 if rijk else 1)
     aantal = len(binnen)-aantal
     if rijk and not licht:                                  # de lichte uitvoeringen hebben een eenvoudig blok, zie vak()
-        zet("gaanderijroos", afdruk("gaanderijroos", rozet.gaanderijroos(), g["betrouwbaarheid"], klei, "steen"), rozen)
+        from .beelden import boogroos08
+        vorm = boogroos08.vorm()
+        zet("gaanderijroos", afdruk("gaanderijroos", vorm, "C", klei, "steen", lasafstand=.000001), rozen)
     print(f"gaanderij: {sum(map(len, hekken.values()))} hekken in {len(hekken)} soorten, {aantal} kapitelen")

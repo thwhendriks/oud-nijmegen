@@ -81,8 +81,33 @@ class _Spiegel:
 class Gang(Tunnel):
     def __init__(self, B, lig, g):
         super().__init__(B, lig, {**lig.p["tunnel"], "helling_m": g["helling_m"], "vloer": {**lig.p["tunnel"]["vloer"], "tunnel_m": g["tunnel_m"]}})
-        self.g = g
+        self.g = self.noordkop(g) if g.get("noordkop", True) else g
         self.dek = g["dek_m"] - self.d["dekplaat"]["dik_m"]
+
+    def noordkop(self, g):
+        """De oude strook van 3199 ligt in de latere wand van seinhuis P. Laat de hekregels ingemetseld."""
+        d = self.lig.p["middenperron"]["gebouwtjes"]
+        plint = d["seinhuis"]["x_m"][1] + d["plint_m"][1]
+        vakken = list(g["stuk_m"])
+        a, b, _, laag = vakken[7]
+        voet = d["voet_m"]
+        vakken[7] = [a, b, voet, laag]
+        platen = list(g["dekplaat"])
+        for i in (14, 15):
+            lijn = platen[i]["lijn_m"]
+            platen[i] = dict(platen[i], lijn_m=[[plint, lijn[0][1]], *lijn[1:]])
+        stroken = [s for s in g["strook_m"] if s[1] != a]
+        return dict(g, strook_m=stroken, dekplaat=platen, stuk_m=vakken, plint_seinhuis_m=plint)
+
+    def noordbed(self):
+        """Sluit de onderrand van beide plaatkransen aan. De lichtopening blijft vrij."""
+        g = self.g
+        a = g["plint_seinhuis_m"]
+        _, b, voet, _ = g["stuk_m"][7]
+        for y, kant in zip(g["y_m"], (1, -1)):
+            self.kader("x", y, kant).vlak([(a, voet), (b, voet), (b, self.dek), (a, self.dek)])
+        self.plaatbed(a, b, rechts=True)
+        self.plaatbed(*g["stuk_m"][-1][:2], links=True)
 
     def bouw(self):
         B, g = self.B, self.g
@@ -97,6 +122,8 @@ class Gang(Tunnel):
         for w in g["trapwand"]:
             self.trapwand(w)
         self.muren()
+        if g.get("noordkop", True):
+            self.noordbed()
         for s in g["dekplaat"]:
             self.dekplaat(s)
         for l in g["leuning"]:
@@ -155,8 +182,44 @@ class Gang(Tunnel):
             if v and i:
                 self.voeg(K, a0, self.helling(a0) - 0.1, self.dek, 0.03)
 
+    def plaatbed(self, a, b, links=False, rechts=False):
+        """Dicht de terugliggende onderrand aan de gangzijde. De lichte plaat is van onder al haaks."""
+        if self.web:
+            return
+        s, h = self.d["dekplaat"]["onder_m"], self.dek
+        y0, y1 = self.g["y_m"]
+        for y, kant in ((y0, 1), (y1, -1)):
+            K = self.kader("x", y, kant)
+            x0, x1 = a - s * links, b + s * rechts
+            K.vlak([(x0, h, 0), (x1, h, 0), (x1, h, -s), (x0, h, -s)], "perronvoeg")
+        for x, kant, dicht in ((a, 1, links), (b, -1, rechts)):
+            if dicht:
+                K = self.kader("y", x, kant)
+                K.vlak([(y0, h, 0), (y1, h, 0), (y1, h, -s), (y0, h, -s)], "perronvoeg")
+
+    def zuidplint(self):
+        """Buitenvlak van de bestaande hardstenen plint onder de kopwand van I/II."""
+        d = self.lig.p["middenperron"]["gebouwtjes"]
+        huis = next(h for h in d["gebouw"] if h["naam"] == "wacht12")
+        return huis["x_m"][0] + d["uit_kop_m"] - d["plint_m"][1]
+
+    def dekplaat(self, s):
+        # Alleen de twee langsplaten bij de zuidkop. De maatketen en hekankers van 3199 blijven intact.
+        if self.g.get("zuidkop", True) and s in self.g["dekplaat"][:2]:
+            lijn = s["lijn_m"]
+            s = dict(s, lijn_m=[*lijn[:-1], [self.zuidplint(), lijn[-1][1]]])
+        super().dekplaat(s)
+
+    def zuidkop(self):
+        """Het kopstuk zelf staat al in muren(). Hier alleen de opleggingen langs de open gedeelten."""
+        stukken = self.g["stuk_m"]
+        self.plaatbed(*stukken[0][:2])
+        self.plaatbed(*stukken[2][:2], links=True, rechts=True)
+
     def plafond(self):
         """Balken met troggen boven de dichte stukken, en de rechte koppen van het dek naast de openingen."""
+        if self.g.get("zuidkop", True):
+            self.zuidkop()
         g, stukken = self.g, self.g["stuk_m"]
         y0, y1 = g["y_m"]
         K = Kader(self.B, (0, 0, self.lig.peil), (1, 0, 0), (0, 0, 1), (0, 1, 0), "hardsteen")
@@ -173,6 +236,8 @@ class Gang(Tunnel):
                     self.lijst(self.kader("x", y, kant), {"onder_m": onder, "lijst_van_m": [q0, q1], "schuin_van_m": [q0, q1], "voegen_m": [q0 + 1.85 * k for k in range(1, int((q1 - q0) / 1.85))]})
             for x, kant, naast in ((a, -1, stukken[i - 1]), (b, 1, stukken[i + 1])):
                 top = naast[3] or self.dek                               # tot onder de dekplaat, of tot het hogere plafond ernaast
+                if g.get("noordkop", True) and x == g["stuk_m"][7][0]:
+                    top = g["stuk_m"][7][2]                             # tegen de onderkant van P
                 om = [(y0, onder), (y1, onder), (y1, top), (y0, top)]
                 if top - onder > 0.5 and not naast[3]:                   # de tussenmuur, gezien vanuit de lichtopening
                     self.tegels(self.kader("y", x, kant), om, False)
@@ -213,7 +278,7 @@ class Gang(Tunnel):
     def bagage(self):
         """De bagagetunnel tot de lift, met ruwe wanden (zoals C4)."""
         b, d, B = self.g["bagage"], self.d, self.B
-        (x0, x1), (y0, y1), (l0, l1), (m0, m1) = b["x_m"], b["y_m"], b["lift_x_m"], b["lift_y_m"]
+        (x0, x1), (y0, y1), m0 = b["x_m"], b["y_m"], b["lift_y_m"][0]
         spoor, p = d["plafond"]["spoor"], d["plafond"]
         voet, onder, smal, begin = d["vloer"]["bagage_h_m"], p["bagage"]["onder_m"], spoor["bagage_tot_x_m"], self.g["tunnel_m"][0][0]
         boven, h, z = onder + p["flens_m"], self.lig.z(voet), self.lig.z
@@ -226,17 +291,8 @@ class Gang(Tunnel):
         D = Kader(B, (0, 0, self.lig.peil), (0, 1, 0), (0, 0, 1), (1, 0, 0), "hardsteen")
         n = int((m0 - b["eerste_m"]) / b["veld_m"]) + 1
         self.troggen(D, self.g["tunnel"]["y_m"][0], m0, {**b, "onder_m": onder, "aantal": n}, x0, x1)
-        n, top, laag = max(1, round((m1 - m0) / d["lift"]["plank_m"])), z(b["lift_h_m"]), z(boven)
-        T = Kader(B, (0, 0, top), (1, 0, 0), (0, 1, 0), (0, 0, 1), "houtwerk" if self.web else "overpad")
-        if self.web:
-            T.vlak([(l0, m0, 0), (l1, m0, 0), (l1, m1, 0), (l0, m1, 0)])
-        else:
-            stap = (m1 - m0) / n
-            for i in range(n):
-                T.doos(l0 + 0.01, l1 - 0.01, m0 + stap * i + 0.004, m0 + stap * (i + 1) - 0.004, -0.06, 0.0)
-        rand = [(l0, m0), (l1, m0), (l1, m1), (l0, m1)]                  # de wand van het gat onder de vloer
-        for (ax, ay), (bx, by) in zip(rand, rand[1:] + rand[:1]):
-            B.vlak("hardsteen", [(bx, by, laag), (ax, ay, laag), (ax, ay, top + 0.02), (bx, by, top + 0.02)])
+        from . import eilanddek
+        eilanddek.bouw(self, b, z(boven))
 
     # --- trappen --------------------------------------------------------------------------------------------------------
 
@@ -298,8 +354,17 @@ class Gang(Tunnel):
         a0, a1, c0, c1 = g["latei_m"]
         K.doos(a0, a1, top, self.dek, c0 + 0.0004, c1, dicht=True)        # onder de dekplaat waar de trap onderdoor gaat
         for a0, a1, c0, c1 in g["strook_m"]:                              # het tegelwerk staat iets voor de muur van de gebouwtjes
+            if g.get("zuidkop", True) and a0 == g["stuk_m"][0][1]:
+                a1 = self.zuidplint()
             K.doos(a0, a1, self.dek, g["dek_m"], c0, c1, dicht=True)
         for a0, a1, c0, c1, h in g["bordes_m"]:
+            # 3199, tussen H en C. De vloer reikt tot het stootbord, ook onder de overstekende neus.
+            for vlucht in g["trap"]:
+                if (vlucht["langs"] == "-y" and vlucht["dwars_m"] == [a0, a1]
+                        and abs(vlucht["onder_m"] - h) < 1e-6):
+                    neus = vlucht["trede_m"][-1][0]
+                    c1 = neus + (0.0 if self.web else self.d["tree"]["terug_m"])
+                    break
             K.vlak([(a0, h, c1), (a1, h, c1), (a1, h, c0), (a0, h, c0)])
 
     # --- leuningen ------------------------------------------------------------------------------------------------------

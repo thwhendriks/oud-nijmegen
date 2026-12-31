@@ -23,6 +23,7 @@
 //   woord 2   textuurcoördinaat 2 x 16 bits, alleen met een textuur
 //   dan       lichtkaart: 2 x 15 bits; of licht per punt: helderheid als logaritme (9 bits), kleur (2 x 7) en deel zon (7).
 //             De bovenste twee bits zijn de betrouwbaarheid
+import { oppervlak } from '../web/volledig/reflecties.js';
 import { execFileSync } from 'node:child_process';
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync, writeSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -123,7 +124,7 @@ async function vorm(zone) {
     if (pl.verberg.includes(info.mat)) { rmSync(doel, { force: true }); rmSync(doel.replace('.json', '.bin'), { force: true }); continue; }
     if (existsSync(doel) && !process.argv.includes('--opnieuw')) continue;
     const t0 = Date.now();
-    const tegel = info.soort === 'glas' ? ['glas_lood', 'matglas'].includes(info.mat) : !!manifest.materialen[info.mat]?.tegel;
+    const tegel = info.soort === 'glas' ? oppervlak(info, manifest.materialen[info.mat]).lood : !!manifest.materialen[info.mat]?.tegel;
     const uv = tegel ? g.uv.map((x) => Math.round(x / STAP_UV) * STAP_UV) : null;
     let vc = null;
     if (info.soort === 'vc') {

@@ -130,6 +130,21 @@ def tweelicht(B, st, o, lagen=()):
         gedraaid(B, st, x, dz, STEEN, [(stijl + .02, voetblok), (stijl + .02, voetblok + .03), (stijl + .006, voetblok + .045), (stijl + .016, voetblok + .06), (stijl, voetblok + .09)])
     if vol:                                         # een ronde kop onder een vierkant dekblok (F65727)
         gedraaid(B, st, x, dz, STEEN, [(stijl, basis - .32), (stijl + .025, basis - .3), (stijl + .025, basis - .27), (stijl + .004, basis - .24), (stijl + .025, basis - .06)])
+    if vol and B.rijk and not getattr(B, "web", False):
+        from mathutils import Matrix
+        from .beelden import vensterblad15
+        from .perron.staal import beeld, zet as plaats
+        beeld(B, STEEN, "vensterblad15", vensterblad15.vorm)
+        groep = next(k for k, laag in B.delen.items() if laag is B.v)
+        naam = f"{groep}.vensterblad15_{round(st.o.y*1000):+d}_{round(x*1000):+d}"
+        stand = Matrix((st.u, -st.n, (0, 0, 1))).transposed().to_4x4()
+        stand.translation = st.p(x, basis, dz)
+        plaats(B, naam, "vensterblad15", stand)
+
+        def duid(objs):
+            objs[naam]["betrouwbaarheid"] = "C"
+
+        B.na_objecten.append(duid)
     B.sdoos(st, STEEN, x - .13, x + .13, basis - (.06 if vol else .1), basis + .08, glas, dk)
     if vol and roos:                                # de knop met bladeren onder het ronde venster (F65727); de vorm van de bladeren is C
         zet(B, st.__class__(st.p(x, basis + .02, dk), st.n), STEEN, loofwerk(900), schaal=.9, breed=1.15, diep=2.2, ribbe=50)
@@ -207,6 +222,21 @@ def _onder_de_klok(B, st, x, d, glas, stijl, licht, basis, ry, cy, m):
         B.vlak(STEEN, [st.p(*a, 0), st.p(*b, 0), st.p(*b, glas), st.p(*a, glas)][::-1])
 
 
+class Bovenlicht(list):
+    """Glasvlak met coördinaten van het lood, ook bij weglaten van het binnenblad in de volledige kijker."""
+
+
+def drielichtglas(B, mat, punten, m):
+    """De drie ingangen van het risaliet. Eén patroon voor de hal en het plein (F33161, F65729).
+    Een tegel bevat vier rijen. De zeskanten zijn 2,55 maal zo hoog als breed, net als in tegelbeeld.
+    Het midden ligt in een glasvak. De precieze zijdelingse aansluiting tegen de stijlen is C."""
+    begin, rij = m["roeden_m"]
+    hart = (min(p.x for p in punten)+max(p.x for p in punten))/2
+    vlak = Bovenlicht(punten)
+    vlak.uv = [((p.x-hart)*2.55/(4*rij)+.125, (p.z-begin)/(4*rij)) for p in vlak]
+    B.v.append((mat, vlak))
+
+
 def onderopening(B, st, x, soort, aantal, m, stappen, zg, pijl, lagen, vloer, deur_h):
     """Een ingang of venster onder de luifel (A2.5, A1.3): de getrapte dagkant met de boog erboven, de lichten met elk een eigen boogje, en
     daaronder de deur of het onderste deel van het venster.
@@ -250,7 +280,11 @@ def onderopening(B, st, x, soort, aantal, m, stappen, zg, pijl, lagen, vloer, de
     maten = {**m, "vlak_d_m": 0.0, "raam_d_m": draam, "boogsteen": "rollaag"}
     kolommen = lichtveld(B, sp, maten, boog, 0.0, lichten, steen, zv, zl, glas)
     ruit = _Boog.licht(half + .03, g + .02, boog.z(0) - .1 - g - .02)
-    B.vlak("glas_lood", [sp.p(u, z, glas) for u, z in ruit.omtrek(0.0, zl - .05, 8)])
+    punten = [sp.p(u, z, glas) for u, z in ruit.omtrek(0.0, zl - .05, 8)]
+    if soort == "risaliet":
+        drielichtglas(B, "glas_lood", punten, m)
+    else:
+        B.vlak("glas_lood", punten)
     if not raam:
         if m.get("dorpel_hol"):                     # de voorkant van de dorpel is een grote holle lijst (GN11218)
             n = 6 if vol else 2

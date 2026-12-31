@@ -195,7 +195,22 @@ def bekroning(B, st, r, c):
         (zr + 0.20, 0.350, 0.25, DONKER, DONKER), (zr + 0.30, 0.330, 0.232, DONKER, DONKER), (zr + 0.38, 0.322, 0.226, DONKER, DONKER),
         (zr + 0.50, 0.322, 0.226, DONKER, DONKER), (zr + 0.55, 0.305, 0.206, DONKER, DONKER), (zv, 0.305, 0.206, DONKER, DONKER)])
 
-    if B.detail >= 1:
+    if B.detail >= 2 and B.rijk and not getattr(B, "web", False):
+        from mathutils import Matrix
+        from . import gevelleeuw19
+        from ..perron.staal import beeld, zet as plaats
+        beeld(B, DONKER, "gevelleeuw19", gevelleeuw19.vorm)
+        groep = next(k for k, laag in B.delen.items() if laag is B.v)
+        naam = groep + ".gevelleeuw19"
+        stand = Matrix((st.u, -st.n, (0, 0, 1))).transposed().to_4x4()
+        stand.translation = st.p(c, zv - 0.012, D_HART - 0.195)
+        plaats(B, naam, "gevelleeuw19", stand)
+
+        def duid(objs):
+            objs[naam]["betrouwbaarheid"] = "C"
+
+        B.na_objecten.append(duid)
+    elif B.detail >= 1:
         doel = 7000 if fijn(B) else 3000 if B.detail >= 2 else 700
         net = leeuw(doel=doel) if B.detail >= 2 else leeuw(stap=0.02, doel=doel, fijn=False)
         zet(B, st.__class__(st.p(c, zv - 0.012, D_HART - 0.195), st.n), DONKER, net, schaal=(zl - zv + 0.012) / HOOG, breed=BREED, diep=DIEP)

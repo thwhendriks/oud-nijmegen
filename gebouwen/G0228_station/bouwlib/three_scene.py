@@ -70,12 +70,17 @@ def bouw(g, detail=2, voluit=(), weglaten=(), met_kamers=False):
     interieur_bogen.arcaden(Bi, p)
     interieur_gaanderij.gaanderijen(Bi, p)
     interieur_inrichting.loketten(Bi, p)
+    interieur_inrichting.losse_inrichting(Bi, p)
     interieur_borden.borden(Bi, p)
     interieur_schilderingen.schilderingen(Bi, p)
     interieur_inrichting.windvang(Bi, p)
     interieur_inrichting.wachtkamer(Bi, p)
     interieur.onder_dak(Bi, p)                          # het gewelf onder de lagere dakvoet van de middenbouw
     interieur.controleer(Bi, p)
+    from . import herenkapsalon
+    herenkapsalon.kamer(Bi, p, weglaten, B.detail)
+    from . import pleinkamer
+    pleinkamer.kamer(Bi, p, weglaten)
     if met_kamers:
         kamers.kamers(Bi, B, p, weglaten)
     B.leeg()                                            # het binnenwerk was de laatste die de openingen in de gevels nog nodig had

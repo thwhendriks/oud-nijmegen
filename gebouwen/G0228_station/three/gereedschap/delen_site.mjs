@@ -9,6 +9,7 @@
 //
 // Met THREE_FILM=1 komt de film ervoor, uit three/uit/film of THREE_FILM_UIT (van film/maak.sh). Er zitten archieffoto's in: of die openbaar
 // online gaan beslist de gebruiker.
+import { schrijfBlokjes } from './blokjes.mjs';
 import { bakAuto } from './contact_auto.mjs';
 import { bakFijn } from './contact_fijn.mjs';
 import { bakRuimte } from './contact3d.mjs';
@@ -102,7 +103,8 @@ function knip(DELEN, data, lib) {
       return [f, s.length, z.length];
     });
   }
-  for (const f of readdirSync(DELEN)) if (/^(blokjes|botsen|gras|lucht|klank|galm|spiegel_\w+)\.bin$/.test(f)) copyFileSync(join(DELEN, f), join(data, f));       // altijd het bestand zelf: een snelkoppeling werkt online niet
+  schrijfBlokjes(inhoud.vorm.kop, readFileSync(join(DELEN, 'blokjes.bin')), schrijf);
+  for (const f of readdirSync(DELEN)) if (/^(botsen|gras|lucht|klank|galm|spiegel_\w+)\.bin$/.test(f)) copyFileSync(join(DELEN, f), join(data, f));       // altijd het bestand zelf: een snelkoppeling werkt online niet
   // de kijker zet de versie achter elke naam, en de browser haalt een naam die hij al heeft nooit opnieuw op
   inhoud.versie = createHash('sha1').update(JSON.stringify(inhoud)).digest('hex').slice(0, 10);
   // het geluid (geluid/galm.mjs) is er los bij te maken en heeft zijn eigen versie: wie het model al heeft, haalt dan alleen het geluid op

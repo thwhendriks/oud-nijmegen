@@ -29,7 +29,10 @@ Meetwaarschuwing 959-3201: 0,93 graden gedraaid; coördinaten gecorrigeerd (form
 
 ## Wat we weten
 
-Zie de onderdelen.
+De [rijwielbewaarplaats E3.2](E3.2_gebouw.md) is in 1921 in gebruik genomen. De naam boven de
+deur, het lange rode dak en de plaats rechts van het station komen uit de kranten van 1920 en
+1921. De stalling is ook in de jaren dertig in gebruik. Het kleine vrijstaande hokje blijft een
+afzonderlijk object met onbekende functie.
 
 ## Waarnemingen
 
@@ -110,19 +113,20 @@ Gebouwd in #70: `bouwlib/omgeving/noordeiland.py`, maten in `gebouw.toml` onder 
 - **Beplanting:** één boom, één struik, één brede en 28 slanke coniferen. De boog staat op een bed van lichte grond.
 - **Plantmodellen:** in de renderscène komen op deze plekken de modellen van E2 (#69), en op de gazons losse grassprieten.
   Daarvoor moet #69 zijn samengevoegd. Zonder #69 staan er eenvoudige, hoekige vormen, net als altijd in de GLB en het webmodel.
-- **Driehoeken:** 3.611 op detail 1 en 2, 2.609 op detail 0 (budget 8.000). Op detail 0 vervallen de kozijnen en stijlen.
+- **Driehoeken.** De eerste eilandversie van #70 telde 3.611 driehoeken. Het lichte eiland met de vernieuwde
+  stalling, beplanting en het hokje telt 5.705 driehoeken bij een richtgetal van 8.000. De rijke versie van
+  E3.2 met afzonderlijke pannen, bakstenen, spaken en beslag is alleen voor de detailbouw.
 - **Niet in deze taak:** de lichtmast en de spandraadmast op dit eiland horen bij #73 en #71.
 
 ## Interpretatie
 
 Allemaal betrouwbaarheid C:
 
-- **De functie.** Die is onbekend. Het bord is blanco gelaten.
+- **Het opschrift.** De naam uit 1921 is als uitschakelbaar voorstel aangebracht. Voortbestaan en lettertype zijn onzeker.
 - **De kleuren.** Groen houtwerk, rode pannen en baksteen zijn een keuze. Alle foto's zijn zwart-wit; zeker is alleen
   dat de wanden en het dak donker zijn en de vensters, goten en daklijsten wit.
-- **De noordgevel en de kant van het station.** Op F58063 steekt van de noordgevel alleen een donkere strook onder het
-  dak boven de bomen uit, zonder brede witte lijst. De kant van het station is op geen foto te zien. Beide zijn dicht
-  gelaten, zonder vensters.
+- **De stationzijde** is voorlopig dicht. De werffoto F86868 toont op de noordwand twee reeksen
+  bovenlichten, een omgaande witte boei en een afvoer bij de hoek. De aantallen en maten zijn afgeleid.
 - **Het hokje.** De voet zit op 809779 deels achter het platte dak. Plaats en hoogte (2,4 m) zijn geschat.
 - **De achterbouw** achter de zichtbare pui, en de lichte plek naast de struik (X 33 tot 36, Y −14 tot −17). Die is als
   bestrating gelezen; een laag plat dakje kan ook.
@@ -134,10 +138,9 @@ Allemaal betrouwbaarheid C:
 | Code | Onderdeel | Dossier | Status |
 |---|---|---|---|
 | E3.1 | Eiland (1892 driehoekig plantsoen; jaren dertig eiland met band) | [dossier](E3.1_eiland.md) | gebouwd in #70, wacht op beoordeling |
-| E3.2 | Gebouw op het noordeiland | [dossier](E3.2_gebouw.md) | gebouwd in #70, wacht op beoordeling |
+| E3.2 | Rijwielbewaarplaats | [dossier](E3.2_gebouw.md) | gebouwd in #70, wacht op beoordeling |
 
 ## Open vragen
 
-- Wat was dit gebouw? De vele witte vensters en het bord boven de ingang wijzen op een publieke functie. Een adresboek
-  of bouwvergunning uit de jaren twintig zou dit beslissen.
-- Zie verder de onderdelen.
+- Hoe ver reikte de ingreep van 1926 en welk deel werd in 1936 gebouwd? Raadpleeg RAN 1335 inv. 20489.
+- Zie ook het [gebouw](E3.2_gebouw.md) voor de onzekerheden in de inrichting en de opeenvolgende vergunningen.

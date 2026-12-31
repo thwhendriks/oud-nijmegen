@@ -1383,8 +1383,15 @@ kelderlicht = { breedte_m = 1.2, dorpel_m = -0.26, geboorte_m = 0.4, boog_m = 0.
 # onder de waterslag. F33189 (1935) toont de spijlen op 0,2 m; HUA 809779 het open trapgat. De ingang aan de noordkant volgt uit de
 # looprichting van de treden, het hek daar is op 3203 gelijk getekend. A; vorm van de knoppen en boogjes B.
 [bouwdeel.keldertrap]
+# B3-06. Herijking op 3203 met werkelijke plint, 3205 en 3207 voor de telling.
+# Aanname C voor poortje, draairichting, profiel en dorpel. Standen 0–90°.
+# Beide bladen draaien naar het bordes, het hek naar de stoep. Gesloten bij levering.
 x_m = [-53.63, -49.61]
-y_m = -0.5
+y_m = -0.22
+hek_vakken = [21, 6, 6]
+poort_graden = 0.0
+deur_graden = [0.0, 0.0]
+dorpel_m = 0.14
 optreden = 9
 aantrede_m = 0.274
 bordes_hoogte_m = -1.76
@@ -1395,6 +1402,55 @@ deur_breedte_m = 1.3
 deur_geboorte_m = -0.03
 deur_boog_m = 0.21
 hek = { boven_m = 0.9, lijst_m = 0.05, onderregel_m = 0.24, spijl_om_m = 0.193, spijl_m = 0.022, stijl_m = 0.05, knop_onder_m = 0.13, knop_m = 0.06 }
+
+[bouwdeel.keldertrap.kelder_iii]
+bron = "HUA 959-3202 blad 2, langsdoorsnede A–B en grondplan. HUA 959-3203. Zuilassen F33162."
+methode = "B3-05. Modelmeters. B voor peilen en kruisvormige steunen. C voor de binnentreden, voortzetting van de bogen en afwerking."
+betrouwbaarheid = "C"
+aan = true
+grenzen_m = [-57.68, -48.05, 1.478, 9.276]
+peilen_m = [-2.24, 0.34]
+steunen_m = [[0.814, 1.525, 0.441, 0.695], [0.780, 1.525, 0.407, 0.661]]
+bogen_m = [[2.00, 1.575], [1.97, 1.625]]
+trede_m = [[1.710, 1.526], [2.079, 2.170]]
+ring_m = [-47.713, 5.319, 1.254]
+
+[bouwdeel.keldertrap.kelder_iii.perronvoet]
+bron = "HUA 959-3202, fundering, snede A–B en binnenaanzicht perron. 3203, plan zaal III."
+methode = "B3-07. Modelmeters. Dwarsmuur, twee koppen op de bestaande zuilassen, negen balklijnen, drie funderingsbogen. Geen loopvloer."
+betrouwbaarheid = "C"
+aan = true
+constructie = true        # uit voor alleen de dichte dwarsmuur met beide aanzetten
+achtervlak_m = 9.678
+aanzet_m = [8.93, 8.95]
+koppen_m = [[0.780, 0.983, 0.441], [0.780, 1.017, 0.441]]
+balkrijen = [3603, 3618, 3637, 3655, 3673, 3690, 3710, 3728, 3746]  # Y tussen 3584 en 3752 op 3202
+buiten_m = 15.48
+bogen_m = [[-55.802, 1.695, 1.288, 0.34], [-52.766, 1.966, 1.254, 0.39], [-49.596, 1.763, 1.220, 0.35]]  # hart, dag, onder vloerlijn, pijl (C)
+
+[bouwdeel.keldertrap.kelder_iii.buffetvoet]
+bron = "HUA 959-3202 blad 2, twee gearceerde rechthoeken, en 959-3203, plan buffetten."
+methode = "B3-08. Harten en maat in het plan. Hoogte en profilering bij analogie. Uitstap naar III is uitsluitend een meetstand."
+betrouwbaarheid = "C"
+aan = true
+uitstap = false
+steunen_m = [[-44.624, 11.853, 0.712, 0.610], [-44.651, 8.548, 0.644, 0.576]]
+sector_graden = [199.0, 253.0]     # inktrand op grijsgrens 180, vanaf de noordas richting perron
+binnen_m = 0.814
+bruto_m = 1.872                    # bij 20 optreden over 2,88 m met overlap na 13 treden
+
+[bouwdeel.keldertrap.kelder_iii.spiltrap]
+bron = "HUA 959-3203, kleine spil bij buffet. 959-3202, ring en vloerpeil in A–B. RAN F33162, ronding aan de zaal."
+methode = "B3-04. Proefverdeling. Geen opening in de zaal of onderaan de trap."
+betrouwbaarheid = "C"
+aan = true
+uitsparing = true     # alleen achter de gesloten boog, alleen als de trap aanstaat
+as_m = [-47.745, 5.351]
+straal_m = 0.847458   # maat van het gat op 3203
+trede_m = [0.052, 0.749, 0.042]   # spil, buitenkant, dikte
+optreden = 20
+stap_graden = 26.0
+begin_graden = 3.65   # eind van 19 sectoren op 229,65 graden
 
 # A7.2. Toren: beneden een vierkant blok met de ingang van de woning, boven de goot van de vleugel een achtkant, boven de kap rond
 # (959-3203, 3208 en 3204; zo ook op F65722, GN2935 en GN1169-A). Breedten en hoogten 959-3205, op de pixel gemeten met hetzelfde
@@ -1853,7 +1909,8 @@ deur = { half_m = 0.862, top_m = 3.555, afschuining_m = [0.018, 0.022], stop_m =
 # De drie deuren van de wachtkamer 3e klasse staan open: een keuze van de eigenaar (#308), geen vondst. [hart, blad links, blad rechts], van het perron af gezien;
 # 90 is haaks naar het perron. Op F65728 staan beide bladen van een gelijke deur ongeveer 120 graden open (nagemeten met de camera van #27, 117 tot 125). B.
 # Zo ver kan in het model niet: vanaf 94 graden raakt een blad het steenblok op de plint in de opening. C.
-open = [[-56.63, 92, 92], [-53.33333, 92, 92], [-50.0, 92, 92]]
+# B8-02, B8-04 en B8-06. Dienstgang, conducteurs en werklieden op proef open naar het perron.
+open = [[-56.63, 92, 92], [-53.33333, 92, 92], [-50.0, 92, 92], [26.66666, 90, 90], [33.33332, 90, 90], [46.66664, 90, 90]]
 # Siermetselwerk in de boogvelden, van zuid naar noord per vak. Van de foto's afgelezen: -40,0 ster, -36,67 blok en -33,33 schub (F65728);
 # 16,67 vlecht, 20,0 ruitster, 23,33 vlecht, 26,67 schub, 30,0 ruitster en 33,33 schub (F45949). De andere vakken herhalen die reeks. C.
 velden_links = ["vlecht", "schub", "ster", "blok", "vlecht", "ster", "blok", "schub", "ruitster", "schub", "vlecht", "ruitster", "vlecht"]
@@ -3040,7 +3097,7 @@ sneden_m = [
 sneden_m = [[5.50, [15.5, 1.15], [18.63, 1.15], [18.95, 1.15]], [11.93, [15.5, 1.15], [18.63, 1.15], [18.95, 1.15]]]
 
 [[bouwdeel.perron.vloer]]
-sneden_m = [[5.50, [20.80, 1.15], [28.42, 1.15], [36.97, 0.895]], [11.93, [20.80, 1.15], [28.42, 1.15], [36.97, 0.895]]]
+sneden_m = [[5.50, [20.666, 1.15], [28.42, 1.15], [36.97, 0.895]], [11.93, [20.666, 1.15], [28.42, 1.15], [36.97, 0.895]]]
 
 [[bouwdeel.perron.vloer]]          # het noordelijke deel van de hal
 sneden_m = [
@@ -3564,7 +3621,7 @@ pijl_m = 0.07                      # 3220 MM: de kruin ligt 0,08 m boven de onde
 lijst_m = { hoog_m = 0.15, uit_m = 0.055, schuin_m = 0.03, voeg_m = 1.85 }        # 3220 HH en MM; de schuine onderkant stopt voor de pilasters
 overdekking = { onder_m = 0.685, eerste_m = -14.907, veld_m = 0.627, aantal = 13, kop_m = [-15.12, -7.19], lijst_van_m = [-15.15, -7.14], schuin_van_m = [-14.70, -7.72], voegen_m = [-13.96, -12.11, -10.30, -8.40] }
 personen = { onder_m = 0.50, y_m = [28.47, 36.95], eerste_m = 29.20, veld_m = 0.739, aantal = 11, lijst_van_m = [28.16, 36.70], schuin_van_m = [28.62, 36.70], voegen_m = [29.65, 31.35, 33.06, 34.76] }
-bagage = { onder_m = 0.50, y_m = [18.99, 36.95], eerste_m = 20.86, veld_m = 0.667, aantal = 24, raveel_x_m = [7.68, 9.77], rand_m = [0.20, -3.72] }      # rand_m: versnijding langs beide wanden, breedte en bovenkant
+bagage = { onder_m = 0.50, y_m = [18.99, 36.95], eerste_m = 20.711, veld_m = 0.667, aantal = 24, overgang_m = 31.532, raveel_x_m = [7.68, 9.77], rand_m = [0.20, -3.72] }      # rand_m: versnijding langs beide wanden, breedte en bovenkant
 # De latei boven de ingang is een hardstenen balk van twee stenen met een afgeschuinde onderkant; daaronder ligt een ijzeren U-balk (3220 LL en MM).
 latei = { boven_m = 1.047, steen_m = 0.77, onder_m = 0.50, terug_m = [0.03, 0.09], schuin_m = 0.035, schuin_van_m = [-0.40, 4.22], voeg_m = 1.99, diep_m = 0.41 }
 spoor = { onder_m = -1.72, y_m = [37.45, 49.45], steen_m = [36.61, 37.45, -1.53], bagage_tot_x_m = 9.00 }     # steen_m: onder de perronmuur (3220 MM, stippellijn); bagage_tot_x_m: 3217 tekent de bagagetunnel onder de sporen 3,50 m breed; de ligger hieronder bevestigt dat
@@ -3600,7 +3657,7 @@ steen_diep_m = 0.22
 steen_uit_m = 0.02
 latei_uit_m = 0.05
 voet_m = -2.61
-treden_m = [[4.96, -2.85], [5.34, -3.11], [5.65, -3.37], [5.95, -3.61]]      # neus en bovenkant
+treden_m = [[4.810, -2.85], [5.130, -3.11], [5.435, -3.37], [5.760, -3.61]]      # neus en bovenkant
 poort_x_m = 4.80
 
 [bouwdeel.tunnel.poort]            # 959-3198 (blad 72a): maatcijfers van het aanzicht 1:5 en de details op ware grootte
@@ -3631,9 +3688,9 @@ buiten_m = [21.01, 23.02, -1.89, -0.41]
 glas_m = [21.214, 22.826, -1.755, -0.612]          # 1612 x 1143 mm
 terug_m = 0.12
 veld_m = 0.403
-hoogten = [0.0, 0.165, 0.326, 0.487, 0.656, 0.823, 0.995]
-roede_m = [0.030, 0.030]
-rand_m = 0.045
+hoogten = [0.0, 0.165, 0.326, 0.487, 0.656, 0.823, 1.0]
+roede_m = [0.026, 0.030]     # 3224-1 scan 04, 10 + 5 + 15 mm in de diepte
+rand_m = 0.064              # buiten het hart van de randroede, 1740 = 64 + 1612 + 64
 
 [[bouwdeel.tunnel.muurraam]]       # raam in de perronmuur boven de tunnel: 959-3195 en de stippellijnen op 3220 MM
 x_m = [-0.525, 4.525]
@@ -3658,7 +3715,7 @@ achter_y_m = 36.66
 
 [bouwdeel.tunnel.lift]             # 3217: "Opening lift"; het plateau op vloerhoogte is een aanname (C)
 x_m = [5.50, 11.93]
-y_m = [18.95, 20.80]
+y_m = [18.95, 20.666]    # tot de eerste flens van 3219, peil en hout van het luik blijven aannamen
 h_m = 1.13
 plank_m = 0.22
 
@@ -6172,13 +6229,21 @@ ballast_op_m = -0.32
 y_achter_m = 75.5
 zuid_x_m = [-195.0, -101.3]        # ten zuiden van de keermuur ligt ook aan de landkant spoor
 midden_y_m = 28.5                  # tot onder de perronmuur, die op y 28,42 begint
-kuil_m = [[-42.0, 18.5], [12.5, 18.5], [12.5, 50.0], [-0.9, 50.0], [-0.9, 28.5], [-42.0, 28.5]]      # de grond om de tunnels, onder en opzij
+# De rand ligt buiten de tunnelmuren, beide overdekte vakken, de trap en de twee hellingen.
+kuil_m = [
+  [-42.0, 18.5], [12.5, 18.5], [12.5, 56.02], [61.78, 56.02], [61.78, 60.02],
+  [-58.0, 60.02], [-58.0, 56.02], [-8.50, 56.02], [-8.50, 51.40], [-0.9, 51.40],
+  [-0.9, 28.5], [-42.0, 28.5],
+]
 kuil_diep_m = -5.2
-tunnel_m = [[-42.0, 12.5, 18.5, 28.5], [-0.9, 12.5, 28.0, 36.66]]      # geen grond waar de tunneltoegang en de tunnels liggen (C4): [x van, tot, y van, tot]
+tunnel_m = [                      # [x van, tot, y van, tot]. De grond tussen de twee perrons blijft liggen.
+  [-42.0, 12.5, 18.5, 28.5], [-0.9, 12.5, 28.0, 36.66],
+  [-0.9, 12.5, 49.53, 56.02], [-8.50, -0.9, 51.40, 56.02], [-58.0, 61.78, 56.02, 60.02],
+]
 land_m = [[112.2, 29.25, 0.47], [185.0, 29.25, 0.40], [185.0, 30.03, 0.40], [193.75, 30.77, 0.25], [205.15, 31.74, -0.05], [226.2, 33.53, -0.05], [235.0, 34.28, -0.05]]      # in de kern van de keermuren; tegen de muur +0,47 (3221, GG)
 
 [omgeving.tramhuisje]
-bronnen = ["HUA beeldbank 809779", "F58063", "GN8177", "GN1169-A", "F45954", "Gemeente Nijmegen luchtfoto 1936", "Gelders Archief 0039-12798-0002"]
+bronnen = ["GN44446", "F91746", "F32804", "F91747", "F93257", "GN8179", "F93148", "HUA beeldbank 809779", "F58063", "GN8177", "GN1169-A", "F45954", "Gemeente Nijmegen luchtfoto 1936", "Gelders Archief 0039-12798-0002"]
 methode = """
 Vierkant piramidedak gepast op de vier dakhoeken en de schoorsteenvoet in 809779 en
 F58063 samen (rest gemiddeld 1,9 px, circa 0,15 m). Portaal, wand, plint, palen en stoep uit
@@ -6189,7 +6254,18 @@ door de kaart van 1946. Aan de westzijde zijn portaal en klok aangenomen (C).
 De binnenkant (#218) is een aanname (C): er is geen plattegrond. Op GN8177, GN8179, F93148 en
 GN1169-A is het achter het glas donker en kijk je nergens door het huisje heen. Daarom een
 plafond, binnenkanten van hout, de schoorsteen tot de vloer en vier tussenwanden van
-de schoorsteen naar de rand van elk hoekraam. Diktes van plint en binnenwand: C.
+de schoorsteen naar de eindstijlen van de hoeken. Diktes van plint en binnenwand C.
+F32804 en F91747 bevestigen de open kroon al vroeg. Bank met latten, een lichte
+hoek, een vitrine en lichte roeden naar F32804, F91747, F93257 en GN8177 (B).
+Rijen van de pan uit GN1169-A en F32804. Tekening, maat van de onderverdeling,
+schermmateriaal, kleur, uurcijfers en tijd bij benadering (C). De invulling van de
+etalage, binnenbanken, toonbank, vloer en betimmering zijn verwisselbare keuzes (C).
+Vorm van de deurvelden naar GN8177 en F93257. De profielen, messing krukken, scharnieren,
+houtsoort, verflagen, slijtage, het metselverband en de tegels onder de ruiten zijn C.
+Op GN44446 (1930) zijn bij twee banken lichte vlakken zonder herkenbare roeden te zien.
+Ook F91746 toont het contrast met het naastgelegen raam. Een gebogen, gesloten wand met
+meelopende bank is een mogelijke uitleg (C). De straal en de herhaling achterom zijn C.
+Alleen de oudere kaart F91747 noemt een informatiebureau. Geen geveltekst overgenomen.
 """
 betrouwbaarheid = "B"
 x_m = -22.35
@@ -6201,10 +6277,20 @@ hoogte_top_m = 7.19                       # denkbeeldige top, in de schoorsteen
 vloer_m = 0.14                            # 5 cm boven het voorplein (C)
 wand_diepte_m = 4.05
 wand_breedte_m = 4.4
+hoekvorm = "rond"                        # C, "schuin" herstelt de vlakke glasvakken met scherm
+hoek_terug_m = 0.54                      # C, nis voorbij de buitenste vensterstijl
+hoek_straal_m = 1.75                     # C, gemeten op het buitenvlak
+veld_booglengte_m = 1.78                 # langs de wand
+bank_booglengte_m = 1.97                 # op dezelfde straal, voorlat verder naar buiten
+lichte_hoeken = [0, 1, 2, 3]             # omloop verondersteld, los van de banken
 portaal_diepte_m = 4.65
 portaal_breedte_m = 2.4
 deur_breedte_m = 0.85
 paal_m = 4.0                              # hart van de hoekpalen, langs beide assen
+paal_breedte_m = 0.118                    # C, onderste schacht op F32804 en GN8177
+scherm_breedte_m = 1.68                   # C, circa 105 px op F32804
+scherm_onder_m = 1.068                    # C, even boven de hoogste ruglat
+scherm_voor = true                        # C, doorlopend licht vlak vóór de roeden
 hoogte_plint_m = 1.2
 plint_dikte_m = 0.2                       # C
 binnenwand_dikte_m = 0.08                 # C
@@ -6220,6 +6306,23 @@ windvaan_m = 9.55
 hoogte_spits_m = 10.2
 stoep_zijde_m = 11.0
 stoep_straal_m = 2.4
+
+# Zijde 0 kijkt lokaal naar −Y (schuin spoor), dan +X, +Y, −X. Hoek rechts per zijde.
+banken = [0, 1, 2, 3]                     # F32804, F93257. Herhaling rondom C
+scherm = [0]                              # alleen voor de eerdere schuine variant
+etalage = 1                               # links van deze deur, -1 laat het vak vrij
+waar = true                               # losse presentatie, soort en aantal C
+schotten = true                           # variant #218
+inrichting = true                         # binnenmeubels, C
+vierde_klok = true                        # west, C
+vierde_deur = true                        # west, C
+windvaan = true                           # silhouet van 1941, C
+klok_uren = 1
+klok_minuten = 1
+pan_breedte_m = 0.18
+pan_lengte_m = 0.23
+bank_zithoogte_m = 0.45
+bank_diepte_m = 0.44
 
 # E1 vervangt de stoepen en het eiland uit ronde 11. De schaalfactor hierboven geldt daar niet voor.
 # Open lijnen van zuid naar noord. Per hoek [X, Y, afrondingsstraal] in m.
@@ -6293,16 +6396,16 @@ coniferen_m = [                                            # de boog achter en n
 ]
 
 [omgeving.noordeiland.paviljoen]
-bronnen = ["HUA beeldbank 809779", "F58063", "GN285", "F33007", "F67796"]
+bronnen = ["HUA beeldbank 809779", "F58063", "GN285", "F33007", "F67796", "F86868", "PGNC 19 maart 1921", "De Gelderlander 23 maart 1921"]
 methode = """
-Plattegrond en vensters uit 809779, teruggerekend op de gevelvlakken. Goot 2,2
-tot 2,6 m en nok 3,7 tot 4,5 m volgens de twee KLM-foto's; het midden is
-aangehouden. Indeling en vensterhoogten van de kopgevel uit GN285, met een
-eigen proefcamera, en F33007. Van F33007 zijn
-alleen de verhoudingen gebruikt: die camera klopt voor de gevel van het
-station, niet voor de voorgrond. Van de noordgevel toont F58063 alleen een
-donkere strook onder het dak; de kant van het station is niet te zien. Kleuren zijn een keuze, de foto's zijn zwart-wit.
+Rijwielbewaarplaats, E3.2. Omvang en kap uit de twee KLM-richtingen.
+Kop uit GN285 en F33007. F86868 geeft de hoek, boei en de twee reeksen
+bovenlichten op de noordwand. Maten, houtkleuren, precieze glasverdeling,
+deurstand en onderverdeling van het interieur blijven schattingen.
+De naam en het rode dak zijn beschreven in 1921. Zie het dossier voor fasen.
 """
+inrichting = true    # C, los te laten zonder wijziging van de buitengevel
+opschrift = true     # C, voortbestaan na de reclameaanvraag van 1926 onzeker
 betrouwbaarheid = "C"
 vleugel_m = [26.35, 31.85, -34.0, -13.7]                    # X0, X1, Y0, Y1 van de wanden
 goot_m = 2.6
@@ -6311,9 +6414,9 @@ overstek_m = 0.3
 schild_m = 2.95                                            # van kopgevel tot begin van de nok
 pijp_hoogte_m = 1.2
 achterbouw_m = [31.85, 38.4, -29.5, -17.5]
-achterbouw_dak_m = 3.1
-achterbouw_boei_m = 0.45
-achterbouw_overstek_m = [0.5, 1.0]                          # opzij en aan de pleinkant
+achterbouw_dak_m = 3.47
+achterbouw_boei_m = 0.93
+achterbouw_overstek_m = [0.25, 0.22]                          # opzij en aan de pleinkant
 plint_m = 0.4
 # Vensters: [begin, eind, soort] langs de gevel, van links naar rechts voor wie ervoor staat.
 # "hoog" = één wit vlak, "etalage" = laag wit vlak met een rij ruitjes erboven.
@@ -6322,8 +6425,10 @@ venster_boven_m = 2.1
 etalage_boven_m = 1.42
 ruitjes_onder_m = 1.62
 vensters_voor = [[0.55, 2.75, "hoog"], [3.2, 5.35, "etalage"], [5.8, 7.95, "hoog"], [12.3, 14.5, "hoog"], [14.9, 17.05, "etalage"], [17.5, 19.7, "hoog"]]
-vensters_kop = [[0.35, 1.15, "hoog"], [1.6, 3.9, "etalage"], [4.35, 5.15, "hoog"]]
-vensters_achterbouw = [[0.4, 1.2, "hoog"], [1.75, 4.0, "etalage"], [4.5, 5.35, "hoog"]]
+vensters_kop = [[0.55, 1.30, "hoog"], [1.78, 3.80, "etalage"], [4.30, 5.00, "hoog"]]
+vensters_achterbouw = [[0.55, 1.43, "hoog"], [1.96, 4.67, "etalage"], [5.18, 6.03, "hoog"]]
+vensters_noord = [[0.40, 2.45, "hoog"], [3.18, 5.67, "etalage"], [6.30, 8.67, "etalage"], [9.25, 11.31, "hoog"]]
+vensters_zij = [[0.39, 2.20, "hoog"], [2.67, 4.15, "kort"]]
 # Portiek met naambord: Y van de twee penanten, sprong en plat dak.
 portiek_y_m = [[-22.55, -21.6], [-25.25, -24.3]]
 portiek_sprong_m = 0.85
@@ -7152,12 +7257,16 @@ stukken = [["boog", 57.7, 10.38], ["boog", 140.0, -3.98], ["recht", 3.4]]
 
 # E5 Straatmeubilair. De lichtmast op het voorplein staat bij lantaarns hierboven, omdat daar een spandraad aan hangt.
 [omgeving.straatmeubilair]
-bronnen = ["HUA beeldbank 809779", "F58063", "GN8177", "GN5833", "F97122", "F93152"]
+bronnen = ["HUA beeldbank 809779", "F58063", "GN8177", "GN8178", "GN5833", "GN5834", "F97122", "F93152"]
 methode = """
 Voetpunten uit 809779 en F58063; waar beide foto's het object tonen is het midden genomen.
 De foto's verschillen op het plein tot 1,3 m en bij het ronde eiland 2,3 m. Hoogten en vorm van de
 masten uit GN8177 en GN5833. De richting van de drie armen (90, 210 en 330 graden) past bij
 alle vier de masten op 809779 binnen 2 px. Het tweede paar lantaarns komt alleen uit F58063 (C).
+E5.2. Voet en gebogen ijzers volgens GN8177 en GN8178. Arm op 11,25 m bij de hoge masten,
+vlucht 1,236 m volgens de foto-ijking van het plein (B). Ondiepe schotel met glas op het
+voorplein, diepe klok op het ronde eiland en in het zuidplantsoen volgens GN5833 en F97122.
+Kap op het noordeiland en bij de enkele armen, beslag, profieldikten en verf zijn aannames (C).
 Telefooncel: voet uit 809779, hoogten uit GN8177. Wachtlokaal: grondvlak en dak uit
 809779, indeling uit F97122. De zuid- en oostkant zijn deels verborgen (C).
 """
@@ -7177,8 +7286,22 @@ palen = [["bij wachtlokaal", -82.9, -42.8, 6.2]]  # naam, X, Y, hoogte
 [omgeving.straatmeubilair.telefooncel]
 x_m = -0.4
 y_m = -27.05
+# E5.3. X,Y uit #73. Gemiddelde zijde blijft voor de bestaande filmijking.
 zijde_m = 0.95
-hoogte_m = 2.45
+hoogte_m = 2.45        # boven het trottoir, onderste 90 mm voet in het werk (C)
+breedte_m = 0.90
+diepte_m = 1.00
+voet_m = [1.21, 1.36]
+deur_naar_station = true
+telegrammen = true
+bronnen = ["RAN GN8177", "RAN GN8178", "RAN F93148", "RAN F93343", "HUA 809779", "Rijksmuseum NG-2018-490"]
+methode = """
+Plaats en hoogte volgens E5.3 en #73. Vakken en opschrift A, verhoudingen B.
+Standaardmaat Gispen en inrichting naar de reconstructie omstreeks 1936
+(The Rijksmuseum Bulletin, p. 252-253). Exact type, voetinbouw, kleurnuances,
+draairichting en neventekst in Nijmegen zijn afleidingen C.
+"""
+betrouwbaarheid = "B"
 
 # Paal met een bord in de bocht naar de Spoorstraat, bij de poort van het Oranje Hotel. Hoogten boven het trottoir.
 [omgeving.straatmeubilair.bordpaal]
@@ -7275,21 +7398,44 @@ hoogte_m = 1.60
 ring_hoogte_m = 1.17
 
 [omgeving.straatmeubilair.wachtlokaal_mbs]
+bronnen = ["HUA 809779", "RAN F33189 = aanzicht F97122", "F93153", "F24191", "F26986", "E4.1", "E5.1"]
+betrouwbaarheid = "B"
+methode = """
+Latere stand, omstreeks 1936–1939. Grondplan en dekking uit E5, nok haaks op
+het station. Hoeken en borden op F33189 en F93153. Daklijn, hoogten en letters
+opnieuw gepast vanuit drie richtingen, inclusief F24191. Beplanking, zink en kleuren C.
+De kast achter het loket, bank, kachel en eetgerei zijn een losse invulling C
+naar het relaas over Osinga. De achterdeur en het bovenlicht zijn afgeleid
+uit de zichtbare boog op F24191. Lokale assen X naar noord en Y naar station.
+"""
+stoep_m = 0.09
+borstwering_m = 0.77
+inrichting = true
+# De hoge pijp volgt F33189. Alternatief 3,36 m naar F93153.
+pijphoogte_m = 4.23
+achteroverstek_m = 0.63
+spits_m = 0.94
+steun_vanaf_hoek_m = 3.35
+bovenlicht_m = 2.26
+# F33189 en F93153. Lichte vakken achter het glas, materiaal en doel onbekend (C).
+raamdoek = "vlak"          # alternatieven "vitrage" en "geen"
+derde_vak = true           # false voor het donkere zijvak op F93153
+
 x_west_m = -79.95
 x_oost_m = -75.95
 y_zuid_m = -41.7
 y_noord_m = -38.65
-y_dak_zuid_m = -43.1
-overstek_m = 0.35
-hoogte_goot_m = 2.65
-hoogte_nok_m = 3.45
-hoogte_bord_m = 4.5
+y_dak_zuid_m = -43.04
+overstek_m = 0.36
+hoogte_goot_m = 2.73
+hoogte_nok_m = 3.42
+hoogte_bord_m = 4.44
 loket_x_m = -78.7
 loket_breedte_m = 1.0
-loket_y_m = -42.9
-gevelbord_breedte_m = 2.86
-gevelbord_onder_m = 1.93
-gevelbord_boven_m = 2.98
+loket_y_m = -42.77
+gevelbord_breedte_m = 2.80
+gevelbord_onder_m = 2.085
+gevelbord_boven_m = 3.02
 kachelpijp_m = [-79.7, -41.1]
 
 [licht]

@@ -180,6 +180,33 @@ def voluutconsole(B, st, u, z, stam, voor, m):
 
     Dieptes in de maten zijn gerekend vanaf het voorvlak van de voorboog.
     """
+    if B.detail > 1 and B.rijk:
+        # #324 · één gedeelde mal. Neem de plaats uit de aanroep van wandpijlers
+        # of voorbogen. De perronconsole en de consoles van de zijmuur zijn andere stenen.
+        from mathutils import Matrix
+        from .beelden import wandconsole06
+        naam = "voluutconsole06"
+        if naam not in B.vormen:
+            punten, vlakken = wandconsole06.vorm()
+            B.vormen[naam] = [("steen", [Vector(punten[i]) for i in vlak]) for vlak in vlakken]
+        oorsprong = st.p(u, z, voor)
+        laag = m["knop_profiel_m"][-1][0]
+        hoog = m["hol_m"][0]
+        # Midden bij het portaal is de sprong kleiner. Houd de voorzijde
+        # én de aansluiting op de stam vast. De bovenzijde valt 6 mm in de boog.
+        maat = Matrix.Diagonal((m["breed_m"]/.31, (voor-stam)/.6378, (hoog-laag)/1.30, 1))
+        draai = Matrix((-st.u, st.n, OP)).transposed().to_4x4()
+        matrix = Matrix.Translation(oorsprong+OP*laag) @ draai @ maat @ Matrix.Translation((0, 0, -3.16))
+        groep = "gaanderij" if B.v is B.delen.get("gaanderij") else "betimmering"
+        sleutel = f"{groep}.{naam}_{round(oorsprong.x*1000):+d}"
+        B.plaats(sleutel, naam, matrix)
+
+        def duid(objs):
+            # Houd de vrije invulling apart van het bewijs voor de hele gaanderij.
+            objs[sleutel]["betrouwbaarheid"] = "C"
+
+        B.na_objecten.append(duid)
+        return
     fijn, half = B.detail > 1, m["breed_m"]/2
     boven, onder, terug = m["hol_m"]
     n, q = (6, 6) if fijn else (3, 2)

@@ -371,7 +371,8 @@ def middenbouw(B, D):
     a = m["zijarm_links"]
     penanten.arm(B, sl, dp - a["y"][1], dp - a["y"][0], a["uitsteek_m"], a["versnijding_m"], zf, lagen, m["penant_plint"])
     sr_ = Stelsel((xr, y0, 0), RECHTS)
-    gevel(B, sr_, "baksteen", 0, dp - terug, 0, zp, [], banden)
+    from . import garderobe, dienstgang
+    gevel(B, sr_, "baksteen", 0, dp - terug, 0, zp, garderobe.uitsparing(m) + dienstgang.uitsparing(m), banden)
     gevel(B, sr_, "baksteen", 0, dp, zp, zf, [], banden)
     fries.goot(B, fries.naar_voren(sr_, d), -d, dp + d, f, [(za_, zb_, n_)], ("hoek", "hoek"))
 
@@ -550,6 +551,9 @@ def vleugel(B, w, naam, vormen):
             B.vlak("zink", [(a, yv, z0), (b, yv, z0), (b, y0, z0), (a, y0, z0)])
     i_dak = B.merk()
     gebroken_kap(B, x0 - 0.05, x1 + 0.05, lijn, w.get("roeven_x_m"))
+    if naam == "linkervleugel" and B.detail >= 1 and w.get("bordesvrij", True):
+        from .torens import woningbordes
+        woningbordes.daksnede(B, i_dak, knip_buiten)
     _dakhuis(B, sg, gc, w, voet, i_dak, yk - (yv - vooruit), zk)
     helling = (zk - z0) / (yk - y0)
     # F3. De band staat rechtop vóór het steile vlak en dekt bovenaan af op het flauwe.
@@ -734,7 +738,7 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, vormen, z_trottoir):
             t = p["keldertrap"]
             kelder.append((*t["x_m"], t["bordes_hoogte_m"]))
             ops.append(dict(u=t["deur_x_m"], b=t["deur_breedte_m"], z0=t["bordes_hoogte_m"], z1=t["deur_geboorte_m"], boog=t["deur_boog_m"],
-                            soort="deur", glas="roet", delen=2, deur_h=t["deur_geboorte_m"] - t["bordes_hoogte_m"], sier=False, boogring=0.2, diepte=0.3))
+                            soort="gat", boogring=0.2))  # dagkant en twee bladen na de peilcorrectie
         i_lis = B.merk()
         hoekgevel.veldgevel(B, veld, m, lambda a, b: (a, b), ops, lagen, kelder)
         hoekgevel.zonder_zijkant(B, i_lis, 0, x1 if vrij < 0 else x0)       # daar loopt de zijmuur naar de vleugel door
@@ -837,9 +841,18 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, vormen, z_trottoir):
         banden = lagen
     gevel(B, si, "baksteen", strook[0], strook[1], 0, zf, [], banden)
     terug = p["voorgevel"]["veld_m"] if "voorgevel" in p and B.detail else 0.0
+    aansluiting = B.merk()
     for z0, z1, d in ((z_vleugel, z_kap, 0.0), (max(z_vleugel, z_kap), zf, terug)):     # boven de perronkap ligt het veld terug
         if z1 > z0:
             gevel(B, si, "baksteen", *((strook[1], dp - d) if vrij < 0 else (d, strook[0])), z0, z1, [], [])
+    if blok and B.detail and p.get("woningportaal", True):
+        # Alleen de onzichtbare aansluiting achter het mansardedak. De buitenranden blijven staan.
+        knip_buiten(B, aansluiting, [((0, 6.05, 0), (0, -1, 0)), ((0, 9.424, 0), (0, 1, 0)),
+                                     ((0, 0, 10.325-peil), (0, 0, 1))])
+        # Twee kleine aansluitingen binnen de kap, voor de provisiedeur en het portaal van de lift.
+        for begin, einde, boven in ((11.955, 12.785, 8.488), (10.258, 11.340, 8.320)):
+            knip_buiten(B, aansluiting, [((0, begin, 0), (0, -1, 0)), ((0, einde, 0), (0, 1, 0)),
+                                         ((0, 0, boven-peil), (0, 0, 1))])
     a, b, n = f["nissen_vleugel"]
     fries.goot(B, si, *loop, f, [(a, b, n) if vrij < 0 else (dp - b, dp - a, n)], ("hoek", "hoek"), rand=0.0, vlak=True)
     for s in p["schoorstenen"]:
@@ -855,7 +868,12 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, vormen, z_trottoir):
     if "keldertrap" in p and "voorgevel" in p:
         t = p["keldertrap"]
         hek = {**t["hek"], "boven_m": t["hek"]["boven_m"] + peil, "onderregel_m": t["hek"]["onderregel_m"] + peil}
-        hoekgevel.keldertrap(B, yv + p["voorgevel"]["veld_m"], {**t, "hek": hek}, z_trottoir + peil)
+        veld = yv + p["voorgevel"]["veld_m"]
+        midden = veld - p["voorgevel"]["midden"]["voor_m"]
+        hoekgevel.keldertrap(B, veld, midden, {**t, "hek": hek}, z_trottoir + peil)
+        if B.detail:
+            from . import kelderdeur
+            kelderdeur.ingang(B, midden, t, peil)
 
 
 # ------------------------------------------------------------ perronzijde
@@ -1061,7 +1079,11 @@ def bouw_station(B, G):
     luifel(B, D)
     vormen = D["middenbouw"]["dakkapel_vorm"]
     for wn in ("linkervleugel", "rechtervleugel"):
-        vleugel(B, D[wn], wn, vormen)
+        invoer = D[wn]
+        if wn == "linkervleugel":
+            from .torens import woningbordes
+            invoer = dict(invoer, bordesvrij=woningbordes.aan(D["linkerpaviljoen"]["toren"]))
+        vleugel(B, invoer, wn, vormen)
     lv, rv = D["linkervleugel"], D["rechtervleugel"]
     z_trottoir = G["omgeving"]["plein_voorplein"]["hoogte_m"]
     paviljoen(B, D["linkerpaviljoen"], "linkerpaviljoen", -1, lv["hoogte_goot_m"], lv["y_voorgevel_m"] + lv["voorgevel"]["veld_m"], vormen, z_trottoir)
@@ -1069,6 +1091,8 @@ def bouw_station(B, G):
     perronzijde(B, D)
     # Vlakken van twee materialen op dezelfde plek flikkeren in de browser. De perrongevel doet dit zelf, voordat de perrons erbij komen.
     los_vlakken(B, "middenbouw", "middenrisaliet", "luifel", "traptoren", "linkervleugel", "rechtervleugel", "linkerpaviljoen", "rechterpaviljoen")
+    from . import hoge_spil
+    hoge_spil.bouw(B, D)
     from .bijgebouwen import PER_BOUWDEEL
     for d in G["bouwdeel"]:
         if d["naam"] in PER_BOUWDEEL:

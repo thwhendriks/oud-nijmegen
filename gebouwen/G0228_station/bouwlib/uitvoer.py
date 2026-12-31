@@ -177,7 +177,11 @@ def _verwijder_binnenkant(obs, n_stralen=14, bereik=80.0, houd=()):
         bm = bmesh.new()
         bm.from_mesh(ob.data)
         weg = []
+        # Een doorkijk heeft ook de afscherming en inrichting achter het glas nodig.
+        bewaar = bm.faces.layers.int.get("web_doorkijk")
         for f in bm.faces:
+            if bewaar is not None and f[bewaar]:
+                continue
             n = f.normal
             if n.length < 0.5:
                 continue
@@ -640,6 +644,12 @@ def _ruitbeelden(map_uit, dekking):
                 normaal=bewaar("ruit_lood_normaal", normaal, "Non-Color"), golf=bewaar("ruit_golf_normaal", golf, "Non-Color"))
 
 
+def _doorkijk_stoffering(me, ruiten):
+    """Gebruik alleen gemarkeerde ruiten. Na het lassen zijn de oude vlaknummers ongeldig."""
+    veld = me.attributes.get("web_doorkijk")
+    return [i for i in ruiten if veld.data[i].value] if veld is not None else []
+
+
 def _glasmateriaal(naam, beelden, lood, doorkijk, dekking):
     """Glas voor de kijker: geen spiegel maar glas. Recht van voren kaatst het weinig, onder een schuine
     hoek veel (dat regelt de kijker zelf voor een niet-metaal). Achter dicht glas is het donker."""
@@ -813,6 +823,9 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
         print(f"WEB: doorkijk op de hal door {sum(len(v) for v in open_ruiten.values())} ruiten", flush=True)
     elif web.get("ramen_doorzichtig"):
         print("WEB: geen hal_schim.glb gevonden; bak eerst het interieur (--interieur --web). De ruiten van de hal spiegelen.", flush=True)
+    # Het MBS-wachtlokaal heeft een eigen interieur in het gaas, los van hal_schim.
+    if spiegel and web.get("ramen_doorzichtig") and "stoffering" in werk:
+        open_ruiten["stoffering"] = _doorkijk_stoffering(werk["stoffering"].data, ruiten["stoffering"])
     open_set = {n_: set(v) for n_, v in open_ruiten.items()}
 
     # omgeving voor de spiegelingen: lucht en plein, zonder het gebouw

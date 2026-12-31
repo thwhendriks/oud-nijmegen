@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station Nijmegen in 3D</title>
+</head>
+<body>
+<p><a id="station" href="./proef-volledig/">Open station Nijmegen in 3D</a></p>
+<script>
+  const link = document.getElementById('station');
+  const naar = new URL(link.href);
+  naar.search = location.search;
+  naar.hash = location.hash;
+  link.href = naar.href;
+  location.replace(naar.href);
+</script>
+<noscript>Schakel JavaScript in om het station te bekijken.</noscript>
+</body>
+</html>

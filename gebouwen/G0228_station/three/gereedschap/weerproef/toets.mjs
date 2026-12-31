@@ -83,7 +83,7 @@ goed('een lage zon komt niet onder een gesloten dek', ['regen', 'zwaar'].every((
 // De sterrenhemel (sterren.js). Zon en maan door dezelfde draaiing moeten uitkomen waar suncalc ze ziet, op de straalbreking na: dat zijn twee losse berekeningen. De Poolster staat
 // op de breedtegraad van Nijmegen in het noorden, en op 6 februari 1937 om 21.00 uur (UTC) staat Orion in het zuidwesten.
 {
-  for (const f of ['shaders.js', 'wiskunde.js', 'sterren.js', 'sterren_data.js']) cpSync(join(WEB, f), join(T, f));
+  for (const f of ['reflecties.js', 'contactkaart.js', 'contact.js', 'shaders.js', 'wiskunde.js', 'sterren.js', 'sterren_data.js']) cpSync(join(WEB, f), join(T, f));
   cpSync(join(process.argv[2], 'astronomy.browser.min.js'), join(T, 'lib/astronomy.browser.min.js'));
   await import(pathToFileURL(join(T, 'lib/astronomy.browser.min.js')));
   const A = globalThis.Astronomy, { draaiing, planeten, sterKleur } = await import(pathToFileURL(join(T, 'sterren.js'))), { STERREN, MELKWEG } = await import(pathToFileURL(join(T, 'sterren_data.js')));

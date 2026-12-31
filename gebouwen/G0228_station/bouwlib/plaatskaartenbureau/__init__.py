@@ -4,13 +4,13 @@ De vaste maten en de vorm van het front staan in hoofdvorm.py. Elk ander bestand
 functie bouw(B, h) en gebruikt alleen die gedeelde maten, zodat taken naast elkaar kunnen lopen.
 Dossiers: boom/B_binnen/B1_vestibule/B1.7_plaatskaartenbureau/.
 """
-from . import hoofdvorm, kast, loketopeningen, mededelingen, legblad, wachtrijhekken, kap, kuif
+from . import hoofdvorm, kast, loketopeningen, mededelingen, legblad, wachtrijhekken, kap, kuif, werkbank
 
 
 def bouw(B, p):
     B.kies("loketten")
     h = hoofdvorm.Hoofdvorm(p)
-    for deel in (kast, loketopeningen, mededelingen, legblad, wachtrijhekken, kap, kuif):
+    for deel in (kast, loketopeningen, mededelingen, legblad, wachtrijhekken, kap, kuif, werkbank):
         deel.bouw(B, h)
 
 

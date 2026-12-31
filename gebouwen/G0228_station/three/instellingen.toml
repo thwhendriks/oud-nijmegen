@@ -69,6 +69,9 @@ px = 1024
 samples = 8
 standaard_m = [1.5, 1.5]
 
+[tegel.px_per_materiaal]
+straatlamp_lak = 2048  # E5.2, ook voor de kleine boutkoppen en het beslag
+
 [tegel.maat_m]
 baksteen = [1.76, 1.0]
 # Leien sinds F7 (materialen.leispits): rijen van 0,11 m, leien van 0,20 m met willekeurige voegen.
@@ -77,6 +80,9 @@ lei = [2.0, 1.98]
 lei_spits = [2.0, 1.98]
 luifeldak = [2.08, 1.92]
 dakpan = [1.76, 1.8]
+# E4.2 · twaalf tegels van 117 mm. De lichte dakversie gebruikt 8 pannen en 10 rijen.
+tramhuis_borstwering = [1.404, 1.404]
+tramhuis_dakpan = [1.44, 1.34502924]
 # Bestrating ([omgeving.bestrating.steen] in gebouw.toml): een heel aantal stenen en een even aantal rijen
 # (halfsteensverband), zodat het verband over de naad doorloopt. Een bandstuk is 1,45 m.
 kassei = [1.55, 1.6]
@@ -104,6 +110,7 @@ natuursteen = [1.6, 1.6]
 hardsteen = [1.6, 1.6]
 ruitjes = [1.047, 1.047]       # acht rechte tegels per richting, inclusief voeg. Zie interieur.toml [tegels]
 gietijzer = [1.0, 1.0]
+straatlamp_lak = [1.0, 1.0]  # E5.2, dezelfde korrel van voet tot topbol
 kozijn = [1.0, 1.0]
 luifelhout = [1.0, 1.0]
 luifelrand = [1.0, 1.0]
@@ -157,7 +164,7 @@ papier_hal = 900.0
 schildering_hal = 300.0
 
 [glas]
-materialen = ["glas", "glas_lood", "matglas", "uurglas", "portaalglas", "ruit", "kapglas", "glas_loket"]
+materialen = ["glas", "glas_lood", "matglas", "uurglas", "portaalglas", "ruit", "kapglas", "glas_loket", "cel_glas"]
 
 [detail]
 # Detailniveaus per blok (gereedschap/niveaus.mjs en web/niveaus.js), voor groepen met licht per hoekpunt.

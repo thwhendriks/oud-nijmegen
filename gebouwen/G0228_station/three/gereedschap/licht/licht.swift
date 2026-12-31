@@ -41,6 +41,7 @@ func meld(_ s: String) { print(String(format: "%6.1f s  ", Date().timeIntervalSi
 // Wat elk soort glas doorlaat, zoals in de bak van Blender (uitvoer.maak_ramen_doorlatend en materialen.lichtdoorlatend).
 // Het tweede getal is het deel dat verstrooid wordt en dus geen rechte zonnestraal meer is.
 let GLAS: [String: ([Float], Float)] = [
+  "cel_glas": ([0.84, 0.86, 0.86], 0),  // E5.3, één vlak per heldere ruit, als blank gevelglas
   "glas": ([0.84, 0.86, 0.86], 0), "glas_lood": ([0.73, 0.76, 0.71], 0), "uurglas": ([0.84, 0.86, 0.82], 0), "matglas": ([0.55, 0.55, 0.45], 0),
   "portaalglas": ([0.8, 0.82, 0.8], 0), "glas_loket": ([0.84, 0.86, 0.86], 0), "ruit": ([0.8, 0.82, 0.8], 0), "kapglas": ([0.644, 0.68, 0.668], 0.38)]
 let BLAD: Set<String> = ["loof", "heester", "naaldgroen", "noord_loof", "noord_naald"]

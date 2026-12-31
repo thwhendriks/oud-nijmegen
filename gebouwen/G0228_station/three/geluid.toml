@@ -28,36 +28,45 @@ grond_stof = "straat"
 # strooit is overal geschat (C): de tabellen geven alleen hoeveel een stof opneemt.
 # materialen: de namen uit het model. Een * aan het eind staat voor de rest van de naam.
 
+# Station-4. De indeling van de nieuwe ruimtes en het plein is een schatting (C).
+# Papier tegen de wand telt als pleister. Voor de bekleding gebruiken we de bestaande
+# stof voor textiel. De telefooncel heeft een stalen raamwerk, glas en een vilten
+# plafond. Klein beslag, de hoorn en de armaturen blijven buiten het rooster.
+
 [stof.baksteen]
-materialen = ["baksteen", "voegwerk", "voeg", "rollaag", "profielsteen", "rode_profielsteen", "rode_steen", "siersteen", "steen", "steen_zwart", "rib", "roet", "beroet"]
+materialen = ["baksteen", "tramhuis_handvorm", "tramhuis_kalk", "voegwerk", "voeg", "rollaag", "profielsteen", "rode_profielsteen", "rode_steen", "siersteen", "steen", "steen_zwart", "rib", "roet", "beroet"]
 neemt_op = [0.02, 0.03, 0.03, 0.04, 0.05, 0.07, 0.07]
 strooit = 0.1
 bron = "Schoon metselwerk, vlak gevoegd: 'Smooth brickwork with flush pointing', tabel Absorption coefficients van akustik.ua (https://www.acoustic.ua/st/web_absorption_data_eng.pdf); 8000 Hz gelijk gehouden"
 betrouwbaarheid = "B"
 
 [stof.pleister]
-materialen = ["kalk", "gewelfkalk", "kamerwand", "kamerplafond", "schildering_hal", "papier_hal", "mbs_wand", "bord_*", "mededeling_*", "inkt", "wijzerplaat*", "cijferlak", "wapen_*", "zwart_bord", "halte_bord", "room", "rug_mededeling_*", "rug_papier_hal"]
+materialen = ["kalk", "gewelfkalk", "kamerwand", "kamerplafond", "schildering_hal", "papier_hal", "tramhuis_papier", "mbs_wand", "bord_*", "mededeling_*", "inkt", "wijzerplaat*", "cijferlak", "wapen_*", "zwart_bord", "halte_bord", "room", "rug_mededeling_*", "rug_papier_hal", "rug_schildering_hal",
+    "papier", "chefbehang", "chefdruk", "restauratiepapier", "salonpapier", "zaalpapier", "zaalbies", "mbs_krijt", "mbs_inkt", "mbs_pak", "mbs_druk"]
 neemt_op = [0.02, 0.02, 0.03, 0.04, 0.05, 0.05, 0.05]
 strooit = 0.1
 bron = "Kalkpleister op een gemetselde muur: 'Lime cement plaster on masonry wall', zelfde tabel. Ook voor kleine borden en papier op zo'n muur"
 betrouwbaarheid = "B"
 
 [stof.tegel]
-materialen = ["tegel", "ruitjes", "tegellijst", "dorpeltegel", "glazuursteen", "marmer*", "wandtegel_*", "perron_tegel", "voet", "rug_tegel"]
+materialen = ["tegel", "ruitjes", "tegellijst", "dorpeltegel", "glazuursteen", "tramhuis_borstwering", "marmer*", "wandtegel_*", "perron_tegel", "voet", "rug_tegel",
+    "wandtegel", "keukentegel0", "keukentegel1", "keukentegel2", "keukentegel3", "keukenvoeg", "keukenkom", "keukenemail", "salon_email"]
 neemt_op = [0.01, 0.01, 0.01, 0.02, 0.02, 0.02, 0.02]
 strooit = 0.05
 bron = "Tegels met een glad oppervlak: 'Ceramic tiles with smooth surface', zelfde tabel"
 betrouwbaarheid = "B"
 
 [stof.natuursteen]
-materialen = ["natuursteen", "hardsteen", "snijwerk"]
+materialen = ["natuursteen", "hardsteen", "snijwerk",
+    "keukensteen", "salon_steen", "cel_granito"]
 neemt_op = [0.02, 0.02, 0.03, 0.04, 0.05, 0.05, 0.05]
 strooit = 0.2
 bron = "Kalksteen: 'limestone_wall' in de tabel van pyroomacoustics (MIT, https://pyroomacoustics.readthedocs.io/en/stable/pyroomacoustics.materials.database.html)"
 betrouwbaarheid = "B"
 
 [stof.glas]
-materialen = ["glas", "ruit", "uurglas", "portaalglas", "glas_loket", "kapglas", "matglas", "opaal"]
+materialen = ["glas", "ruit", "uurglas", "portaalglas", "glas_loket", "kapglas", "matglas", "opaal",
+    "damesspiegel", "salon_spiegel", "cel_glas", "cel_opaal", "cel_kobalt", "cel_letterglas"]
 neemt_op = [0.08, 0.04, 0.03, 0.03, 0.02, 0.02, 0.02]
 houdt_tegen_db = [20, 18, 22, 22, 27, 25, 26]
 strooit = 0.05
@@ -81,7 +90,8 @@ bron = "Massieve houten deur: 'wooden_door', pyroomacoustics. Tegenhouden: een h
 betrouwbaarheid = "B"
 
 [stof.hout]
-materialen = ["houtwerk", "houtwerk_licht", "kamerhout", "kozijn", "kozijn_licht", "raamhout", "luifelhout", "luifelrand", "lijst", "kap", "loketluik", "zolderhout", "eiken_bureau", "eiken_licht*", "eiken_donker", "wandverf", "wandnaad", "zuil", "kapper_rood", "tramhuis_hout", "windveer", "venster_wit", "dwarsligger"]
+materialen = ["houtwerk", "houtwerk_licht", "kamerhout", "kozijn", "kozijn_licht", "raamhout", "luifelhout", "luifelrand", "lijst", "kap", "loketluik", "zolderhout", "eiken_bureau", "eiken_licht*", "eiken_donker", "wandverf", "wandnaad", "zuil", "kapper_rood", "tramhuis_hout", "tramhuis_eiken", "tramhuis_zitlat", "tramhuis_booglat", "tramhuis_hoekveld", "tramhuis_binnenlat", "tramhuis_regel", "tramhuis_kant", "windveer", "venster_wit", "dwarsligger",
+    "kaal_hout", "mbs_schroot", "mbs_groen", "mbs_naad", "mbs_eiken", "mbs_veld", "mbs_bies", "mbs_voet", "mbs_houtlicht"]
 neemt_op = [0.18, 0.12, 0.10, 0.09, 0.08, 0.07, 0.07]
 houdt_tegen_db = [20, 22, 24, 26, 24, 26, 28]
 strooit = 0.15
@@ -89,7 +99,8 @@ bron = "Hout van 16 mm op regels: 'wood_16mm', pyroomacoustics. Tegenhouden: ges
 betrouwbaarheid = "C"
 
 [stof.houten_vloer]
-materialen = ["kamervloer", "planken*", "vloerhout"]
+materialen = ["kamervloer", "planken*", "vloerhout",
+    "mbs_vloer"]
 neemt_op = [0.09, 0.06, 0.05, 0.05, 0.05, 0.04, 0.04]
 strooit = 0.05
 bron = "Houten vloer op balken: 'audience_floor', pyroomacoustics"
@@ -104,21 +115,23 @@ bron = "Geprofileerde staalplaat: 'Steel decking', tabel van akustik.ua. Tegenho
 betrouwbaarheid = "B"
 
 [stof.metaal]
-materialen = ["zink", "lood", "lood_donker", "gootlei", "dakleer", "mbs_dak", "mbs_stijl", "putijzer", "tramhuis_dak"]
+materialen = ["zink", "lood", "lood_donker", "gootlei", "dakleer", "mbs_dak", "mbs_stijl", "putijzer", "tramhuis_dak",
+    "mbs_zink", "mbs_kachel", "mbs_lood", "mbs_email", "keukenijzer", "cel_lak", "cel_zoom", "cel_voetrand", "cel_email"]
 neemt_op = [0.10, 0.07, 0.05, 0.04, 0.03, 0.03, 0.03]
 strooit = 0.2
 bron = "Geschat: zink en lood op hout, tussen hout en glas in. Ligt alleen buiten, op daken en in goten"
 betrouwbaarheid = "C"
 
 [stof.dak]
-materialen = ["lei", "lei_*", "luifeldak", "rug_luifeldak", "dakpan", "tramhuis_dakpan"]
+materialen = ["lei", "lei_*", "luifeldak", "rug_luifeldak", "dakpan", "tramhuis_dakpan", "tramhuis_glazuur"]
 neemt_op = [0.02, 0.03, 0.03, 0.03, 0.04, 0.07, 0.07]
 strooit = 0.3
 bron = "Leien en pannen: gerekend als ruw beton, 'Rough concrete', tabel van akustik.ua"
 betrouwbaarheid = "C"
 
 [stof.straat]
-materialen = ["kassei", "trottoir", "trottoirband", "bandvoet", "perron", "perron_goot_*", "perron_helling", "perron_kei*", "perron_keper", "perron_rollaag", "perronvoeg", "putnaad", "overpad"]
+materialen = ["kassei", "trottoir", "trottoirband", "bandvoet", "perron", "perron_goot_*", "perron_helling", "perron_kei*", "perron_keper", "perron_rollaag", "perronvoeg", "putnaad", "overpad",
+    "cel_beton"]
 neemt_op = [0.02, 0.03, 0.03, 0.03, 0.04, 0.07, 0.07]
 strooit = 0.2
 bron = "Keien, klinkers en tegels: gerekend als ruw beton, 'Rough concrete', tabel van akustik.ua"
@@ -146,7 +159,8 @@ bron = "Wateroppervlak: 'Water surface, ie swimming pool', tabel van akustik.ua"
 betrouwbaarheid = "B"
 
 [stof.gordijn]
-materialen = ["vitrage", "doek", "doek_streep"]
+materialen = ["vitrage", "tramhuis_scherm", "doek", "doek_streep",
+    "chefkleed", "zaalkleed", "zaalstof", "salon_doek", "salon_leer", "mbs_linnen", "mbs_vitrage", "cel_vilt"]
 neemt_op = [0.05, 0.06, 0.39, 0.63, 0.70, 0.73, 0.73]
 houdt_tegen_db = [0.1, 0.1, 1.1, 2.2, 2.6, 2.8, 2.8]
 hangt_los = true               # gemeten met een muur erachter; de stof zelf kaatst bijna niets terug, dus het geluid gaat erdoorheen, of blijft erin hangen
@@ -157,13 +171,14 @@ betrouwbaarheid = "C"
 # Geluid gaat om alles heen wat veel kleiner is dan de golf: bij 500 Hz is die 68 cm lang. IJzeren spanten, hekken, lampen, draden en takken
 # doen daarom niet mee. Betrouwbaarheid C: bij hoge tonen strooien ze in het echt wel iets.
 [weglaten]
-materialen = ["gietijzer", "ijzer", "staal", "draad", "rail", "rail_roest", "beslag", "messing", "brons", "lamp", "lamp_*", "mast", "steunpaal", "paal_wit", "halte_paal", "waterkraan", "uurkoper", "stam", "loof", "heester", "naaldgroen", "noord_loof", "noord_naald"]
+materialen = ["gietijzer", "ijzer", "staal", "draad", "rail", "rail_roest", "beslag", "messing", "tramhuis_messing", "brons", "lamp", "lamp_*", "mast", "steunpaal", "paal_wit", "halte_paal", "waterkraan", "uurkoper", "stam", "loof", "heester", "naaldgroen", "noord_loof", "noord_naald",
+    "straatlamp_lak", "mbs_geelmetaal", "mbs_tin", "mbs_porselein", "keukenkoper", "salon_amber", "salon_groen", "cel_kit", "cel_nikkel", "cel_bakeliet", "cel_ijzer", "cel_messing", "cel_alarm", "cel_hoorn", "cel_dop", "cel_linnen", "cel_rubber", "cel_holte"]
 
 # Drie gebouwen naast het station zijn in het model van binnen nog leeg: geen vloer, geen wanden, geen spullen. Zo'n bakstenen schil galmt acht seconden
 # na, en dat hoor je ook door de deuren en ramen. Je kunt er ook naar binnen lopen. Hier krijgen ze bedachte spullen: wanden, balies, kasten, kisten. Komt
 # de echte inrichting in het model, haal dan het blok hier weg; galm.mjs stopt als er een vloer in een doos ligt.
 # dozen: [van, tot], elk [x, y, z] in de assen van de kijker, binnen de muren. m2_per_m3: hoeveel oppervlak de spullen hebben per m3 van zo'n doos.
-# De kamers van het hoofdgebouw hebben wel een vloer, wanden en een plafond (interieur.toml, [kamers]). Die klinken zoals je ze ziet: leeg.
+# In het hoofdgebouw telt de gemodelleerde inrichting van de kamers zelf mee.
 
 [inrichting.douanegebouw]
 dozen = [[[-91.2, 0.2, -28.2], [-58.4, 7.2, -16.1]], [[-95.1, 0.2, -28.2], [-91.8, 4.5, -16.2]], [[-91.3, 0.2, -15.8], [-85.4, 7.2, -9.3]], [[-78.1, 0.2, -15.5], [-65.2, 4.3, -12.6]]]
@@ -298,3 +313,32 @@ betrouwbaarheid = "A"
 golfplaat = [59.5, 64.8, 67.6, 71.7, 70.0, 57.1]
 bron = "Griffin en Ballagh 2012, figuur 7 (zie [geluid.regendak]), afgelezen en opgeteld tot octaven. Alle druppels waren daar even groot, bijna 6 mm; echte zijn kleiner en klinken iets hoger"
 betrouwbaarheid = "B"
+
+[stof.stalling_hout]
+materialen = ["stalling_hout", "stalling_regel", "stalling_kant", "stalling_eiken", "stalling_ivoor", "stalling_lijst"]
+neemt_op = [0.18, 0.12, 0.10, 0.09, 0.08, 0.07, 0.07]
+houdt_tegen_db = [20, 22, 24, 26, 24, 26, 28]
+strooit = 0.15
+bron = "Hout van 16 mm op regels: 'wood_16mm', pyroomacoustics. Tegenhouden: geschat naar de houten deur hierboven, zonder kieren rondom"
+betrouwbaarheid = "C"
+
+[stof.stalling_baksteen]
+materialen = ["stalling_handvorm", "stalling_kalk"]
+neemt_op = [0.02, 0.03, 0.03, 0.04, 0.05, 0.07, 0.07]
+strooit = 0.1
+bron = "Schoon metselwerk, vlak gevoegd: 'Smooth brickwork with flush pointing', tabel Absorption coefficients van akustik.ua (https://www.acoustic.ua/st/web_absorption_data_eng.pdf); 8000 Hz gelijk gehouden"
+betrouwbaarheid = "B"
+
+[stof.stalling_metaal]
+materialen = ["stalling_messing"]
+neemt_op = [0.10, 0.07, 0.05, 0.04, 0.03, 0.03, 0.03]
+strooit = 0.2
+bron = "Geschat: zink en lood op hout, tussen hout en glas in. Ligt alleen buiten, op daken en in goten"
+betrouwbaarheid = "C"
+
+[stof.stalling_dak]
+materialen = ["stalling_pan"]
+neemt_op = [0.02, 0.03, 0.03, 0.03, 0.04, 0.07, 0.07]
+strooit = 0.3
+bron = "Leien en pannen: gerekend als ruw beton, 'Rough concrete', tabel van akustik.ua"
+betrouwbaarheid = "C"

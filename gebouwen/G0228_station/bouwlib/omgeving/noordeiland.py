@@ -89,56 +89,6 @@ def _boom(B, x, y, z, h, r):
 
 # ------------------------------------------------------------- paviljoen
 
-def _wand(B, p, q, z, top, d, vensters):
-    """Houten wand van p naar q (links naar rechts, van buiten gezien) op een stenen plint."""
-    p, q = Vector((*p, 0)), Vector((*q, 0))
-    st = Stelsel(p, (q - p).cross(Vector((0, 0, 1))))
-    lengte = (q - p).length
-    B.sdoos(st, "baksteen", 0, lengte, z, d["plint_m"], -0.06, 0.05)
-    B.vlak("houtwerk", [st.p(0, z), st.p(lengte, z), st.p(lengte, top), st.p(0, top)])
-    if not vensters or B.detail == 0:
-        for u0, u1, _ in vensters:
-            B.vlak("venster_wit", [st.p(u, h, 0.02) for u, h in ((u0, d["venster_onder_m"]), (u1, d["venster_onder_m"]), (u1, d["venster_boven_m"]), (u0, d["venster_boven_m"]))])
-        return
-
-    def ruit(u0, u1, z0, z1):
-        B.vlak("venster_wit", [st.p(u0, z0, 0.015), st.p(u1, z0, 0.015), st.p(u1, z1, 0.015), st.p(u0, z1, 0.015)])
-        for a, b, c, e in ((u0 - 0.07, u1 + 0.07, z0 - 0.07, z0), (u0 - 0.07, u1 + 0.07, z1, z1 + 0.07), (u0 - 0.07, u0, z0, z1), (u1, u1 + 0.07, z0, z1)):
-            B.sdoos(st, "houtwerk", a, b, c, e, 0, 0.05)
-
-    z0, z1 = d["venster_onder_m"], d["venster_boven_m"]
-    for u0, u1, soort in vensters:
-        if soort == "hoog":
-            ruit(u0, u1, z0, z1)
-            continue
-        ruit(u0, u1, z0, d["etalage_boven_m"])
-        ruit(u0, u1, d["ruitjes_onder_m"], z1)
-        n = 6
-        for k in range(1, n):
-            u = u0 + (u1 - u0) * k / n
-            B.sdoos(st, "houtwerk", u - 0.045, u + 0.045, d["ruitjes_onder_m"], z1, 0, 0.045)
-    # Stijlen op de hoeken en tussen de vensters.
-    randen = [0.0, *(u for v in vensters for u in v[:2]), lengte]
-    for a, b in zip(randen[::2], randen[1::2]):
-        if b - a < 1.0:
-            m = (a + b) / 2
-            B.sdoos(st, "houtwerk", m - 0.06, m + 0.06, d["plint_m"], top, 0, 0.075)
-
-
-def _schilddak(B, x0, x1, y0, y1, goot, nok, schild, o):
-    """Schilddak met de nok langs Y, een witte goot en een vlakke onderkant."""
-    m = (x0 + x1) / 2
-    x0, x1, y0, y1 = x0 - o, x1 + o, y0 - o, y1 + o
-    a, b = (m, y0 + schild + o, nok), (m, y1 - schild - o, nok)
-    c = [(x0, y0, goot), (x1, y0, goot), (x1, y1, goot), (x0, y1, goot)]
-    for vlak in ([c[0], c[1], a], [c[1], c[2], b, a], [c[2], c[3], b], [c[3], c[0], a, b]):
-        B.vlak("dakpan", vlak)
-    B.vlak("houtwerk", [(p[0], p[1], goot - 0.14) for p in c[::-1]])
-    for p, q in zip(c, c[1:] + c[:1]):
-        B.vlak("paal_wit", [(*p[:2], goot - 0.14), (*q[:2], goot - 0.14), (*q[:2], goot + 0.02), (*p[:2], goot + 0.02)])
-    return a, b
-
-
 def _platdak(B, x0, x1, y0, y1, top, boei, dak, zijkant="paal_wit"):
     """Plat dak met een witte daklijst aan de pleinkant; zijkant is het materiaal van de drie andere kanten."""
     c = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
@@ -149,39 +99,8 @@ def _platdak(B, x0, x1, y0, y1, top, boei, dak, zijkant="paal_wit"):
 
 
 def _paviljoen(B, d, z):
-    x0, x1, y0, y1 = d["vleugel_m"]
-    goot = d["goot_m"]
-    _wand(B, (x0, y1), (x0, y0), z, goot, d, d["vensters_voor"])
-    _wand(B, (x0, y0), (x1, y0), z, goot, d, d["vensters_kop"])
-    _wand(B, (x1, y0), (x1, y1), z, goot, d, [])
-    _wand(B, (x1, y1), (x0, y1), z, goot, d, [])
-    for nok in _schilddak(B, x0, x1, y0, y1, goot, d["nok_m"], d["schild_m"], d["overstek_m"]):
-        B.paal("paal_wit", nok[0], nok[1], nok[2] - 0.12, nok[2] + 0.12, 0.26, 8, r1=0.09)
-        B.paal("paal_wit", nok[0], nok[1], nok[2] + 0.1, nok[2] + d["pijp_hoogte_m"], 0.09, 8)
-
-    ax0, ax1, ay0, ay1 = d["achterbouw_m"]
-    dak, (opzij, voor) = d["achterbouw_dak_m"], d["achterbouw_overstek_m"]
-    _wand(B, (ax0, ay0), (ax1, ay0), z, dak - 0.1, d, d["vensters_achterbouw"])
-    _wand(B, (ax1, ay0), (ax1, ay1), z, dak - 0.1, d, [])
-    _wand(B, (ax1, ay1), (ax0, ay1), z, dak - 0.1, d, [])
-    # Het platte dak loopt door tot het achterste dakvlak van de vleugel.
-    helling = (d["nok_m"] - goot) / ((x1 - x0) / 2 + d["overstek_m"])
-    _platdak(B, x1 + d["overstek_m"] - (dak - goot) / helling, ax1 + opzij, ay0 - voor, ay1, dak, d["achterbouw_boei_m"], "dakleer", "houtwerk")
-
-    # Portiek: twee penanten, een donkere nis en een plat dak met naambord. De tekst op het bord is niet te lezen.
-    px, sprong = x0, d["portiek_sprong_m"]
-    for a, b in d["portiek_y_m"]:
-        B.doos("baksteen", px - sprong, a, z, px + 0.02, b, goot)
-    a, b = d["portiek_y_m"][1][1], d["portiek_y_m"][0][0]
-    B.vlak("roet", [(px - 0.02, b, z), (px - 0.02, a, z), (px - 0.02, a, goot), (px - 0.02, b, goot)])
-    qx0, qx1, qy0, qy1, top = d["portiek_dak_m"]
-    bord = d["bord_hoogte_m"]
-    _platdak(B, qx0, qx1, qy0, qy1, top, bord, "dakleer")
-    B.vlak("houtwerk", [(x, y, goot) for x, y in ((qx0, qy1), (qx1, qy1), (qx1, qy0), (qx0, qy0))])
-    B.doos("houtwerk", qx0 + 0.1, qy0 + 0.1, goot, qx1 - 0.1, qy1 - 0.1, top - bord)
-    if B.detail:
-        for h in (0.33, 0.67):
-            B.doos("houtwerk", qx0 - 0.01, qy0 + 0.15, top - bord * h - 0.05, qx0 + 0.02, qy1 - 0.15, top - bord * h + 0.05)
+    from .rijwiel import bewaarplaats
+    bewaarplaats(B, d, z)
 
 
 def _hokje(B, d, z):
