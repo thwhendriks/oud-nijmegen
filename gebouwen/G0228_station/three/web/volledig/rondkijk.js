@@ -180,7 +180,7 @@ export function glasVoor(motor, oog, vp, perRad, peiling = motor.peiling, inBeel
 // Ver weg past die verschuiving in de diepteprojectie. Van dichtbij
 // krijgt ieder vlak weer zijn eigen snede. Een dwarsraam deelt nooit
 // dezelfde opname, ook niet als de twee ruiten elkaar raken.
-function pastBij(b, f, grens = Infinity) {
+export function pastBij(b, f, grens = Infinity) {
   if (f.sleutel && b.sleutel === f.sleutel) return true;
   return !b.kop && !f.kop && b.marge >= 0 && inprod(b.vlak, f.vlak) > 0.99999 &&
     Math.abs(b.vlak[3] - f.vlak[3]) <= Math.min(grens, b.marge);
@@ -211,7 +211,8 @@ export function kiesGlas(lijst, oog, aantal) {
   lijst.sort((a, b) => b.belang - a.belang);
   // Reserveer de kopgevel alleen vanuit de hal zelf. Vanaf het plein
   // of het middenperron staat er vaak een gebouw voor die ruiten.
-  const kop = oog[2] > KOPGEVEL.spoor - 8 && oog[2] < KOPGEVEL.hal + 1.5 && lijst.find((f) => f.kop);
+  // Is er maar één plek, dan valt er niets te reserveren.
+  const kop = aantal > 1 && oog[2] > KOPGEVEL.spoor - 8 && oog[2] < KOPGEVEL.hal + 1.5 && lijst.find((f) => f.kop);
   const wil = kop ? [kop] : [];
   for (const f of lijst) {
     if (f === kop) continue;
@@ -592,7 +593,7 @@ export class Rondkijk {
   // Laat de gewone camera, de blik vooruit en de zijramen één
   // keuze maken voordat een van de bestaande opnamen plaatsmaakt.
   verdeel(wil, blik, lijst) {
-    const B = this.beelden, straks = blik && this.straks.lijst[0];
+    const B = this.beelden, straks = blik && this.straks?.lijst[0];
     const past = (f, v) => pastBij(f, v, PORTAAL);
     // De belangrijkste gevel van de volgende blik kan al klaarstaan.
     // Verlies hem niet vlak voor aankomst aan een kort passerende ruit.
@@ -728,10 +729,12 @@ export class Rondkijk {
     // een hele gevel bij het uitzoomen uit het spiegelbeeld laat vallen.
     const ruimteOver = (this.kosten || Infinity) < 12 && !this.druk && this.pas < 0.12;
     const gewoon = this.N <= 512 || (stap > 0.012 && !ruimteOver) ? 3 : SPIEGELS;
-    const aantal = this.pas > 0.12 && nu < this.krapTot ? 2 : gewoon;
+    // Een vaste grens uit het menu (glasgrens.js) gaat voor de eigen keuze.
+    const aantal = m.glasgrens ?? (this.pas > 0.12 && nu < this.krapTot ? 2 : gewoon);
     const wil = kiesGlas(lijst, z.oog, aantal);
+    this.doel = aantal; this.lijst = lijst;
     const blik = m.model && volgendeBlik(z, vorig, dt, stap);
-    if (blik) this.bereidVoor(z, blik, perRad, vers ? peiling : null, aantal, lijst, wil);
+    if (blik && aantal > 1) this.bereidVoor(z, blik, perRad, vers ? peiling : null, aantal, lijst, wil);
     else this.straks = null;
     if (m.model && !z.meteen && stap < 0.012 && aantal >= 3 && (this.zij || wil[0]?.diepte >= 12)) {
       this.zijruiten(z, perRad, vers ? peiling : null, lijst, wil, blik, aantal);
@@ -744,6 +747,8 @@ export class Rondkijk {
     const wacht = wil.find((f) => !B.some((b) => b.sleutel === f.sleutel));
     for (let i = B.length - 1; i >= 0; i--) {
       const b = B[i], f = wil.find((v) => b.sleutel === v.sleutel);
+      // gaat: maakt plaats en telt alleen nog mee zolang het uitvloeit
+      b.gaat = !f && (!!wacht || !!b.buiten || B.length > aantal);
       if (f) continue;
       // Geef bij het terugdraaien de plaats van een verdwenen ruit
       // vrij zodra een andere gevel hem nodig heeft. Een opname die te
@@ -753,7 +758,7 @@ export class Rondkijk {
         B.splice(i, 1);
         continue;
       }
-      if (b.nu && ((!wacht && !b.buiten && B.length <= aantal) || (b.gemist > 0 && b.gemist < 0.12))) continue;
+      if (b.nu && (!b.gaat || (b.gemist > 0 && b.gemist < 0.12))) continue;
       if ((b.deel = Math.max(0, b.deel - dt / (blik && wacht ? uitloop : OVER))) === 0) B.splice(i, 1);
     }
     for (const f of wil) {
@@ -805,7 +810,7 @@ export class Rondkijk {
       // Laat de gewone tussenpoos ook gelden voor de kort passerende
       // zijruiten. Alleen het hoofdbeeld en de volgende gevel mogen voor.
       if (blik && !b.nu && !b.vooruit && m.nr < this.wanneer && zichtbaar !== wil[0] &&
-          zichtbaar.sleutel !== this.straks.lijst[0]?.sleutel) continue;
+          zichtbaar.sleutel !== this.straks?.lijst[0]?.sleutel) continue;
       const ver = b.nu ? afstand(b.oog, z.oog) : Infinity;
       const draai = b.nu ? Math.max(Math.abs(z.pitch - b.pitch), Math.abs(draaiing(z.yaw, b.yaw)), Math.abs(z.fov - b.fov) / 60, Math.abs((z.rol || 0) - b.rol)) : Infinity;
       const leeftijd = (nu - b.op) / 1000;

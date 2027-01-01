@@ -1,6 +1,7 @@
 // De pagina rond de motor: laden terwijl de film speelt, licht en weer, de regelaar voor snelheid en scherpte, en het paneel met metingen.
 import { zonInterval } from './spreiding.js';
 import { film, schrijf } from './film/speler.js';
+import { maakGlasmenu } from './glasmenu.js';
 import { Geluid } from './geluid.js';
 import { Loper, Vloer, b2t, standpunten } from './lopen.js';
 import { geluidTijdens, Meting } from './meten.js';
@@ -547,6 +548,7 @@ function toonMeting() {
   zet('m-mb', `${mb(s.opgehaald)}${!vooraf ? '' : vooraf.klaar ? ', alles is binnen' : `, ${vooraf.bij} van de ${punten.length} standpunten helemaal`}`);
 }
 
+let glas = null;                            // de keuze en de metingen van de glasreflecties (glasmenu.js)
 let maatNieuw = false;
 function maatAan() {
   const b = toneel.clientWidth, h = toneel.clientHeight, dpr = Math.min(devicePixelRatio || 1, 3), k = Math.min(dpr, Math.sqrt(KEUZE.punten / Math.max(1, b * h)));
@@ -590,7 +592,7 @@ function bediening() {
   $('levend').closest('label').hidden = $('m-weer').hidden = $('m-weer').previousElementSibling.hidden = !heeftWeer();
   if (heeftWeer()) maakWeerpaneel().catch((e) => console.error('weerpaneel:', e));
   $('levend').addEventListener('change', (e) => zetLevend(e.target.checked));
-  maakMeting();
+  maakMeting(); glas = maakGlasmenu({ motor, S, onrustig });
   $('geheugen').value = ZUINIG ? 'zuinig' : 'ruim';
   $('geheugen').addEventListener('change', (e) => { onthoud.zet('volledig-geheugen', e.target.value); onthoud.zet('volledig-spoor', null); const adres = geheugenAdres(); if (adres.href === location.href) location.reload(); else location.replace(adres.href); });
   $('stapelen').addEventListener('change', (e) => { S.stapelen = e.target.checked; onrustig(4); S.stil = 0; });
