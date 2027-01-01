@@ -141,9 +141,13 @@ assert.equal(rooms('torens', 'torenplan').length, 12)
 assert.deepEqual([...levelsFor('B1-06')], ['begane-grond'])
 assert.deepEqual([...levelsFor('C4-03')], ['begane-grond', 'ondergronds'])
 
+// De uitgever biedt dit hoofdstuk uitsluitend via HTTP aan. Alleen een link, geen ingesloten bestand.
+const boek =
+  /^http:\/\/limburgseondernemersgeschiedenis\.nl\/wp-content\/uploads\/2017\/08\/2_het_bedrijf_DEF1\.pdf#page=(2|3|12|14|15|18)$/
 function links(markup) {
   assert.doesNotMatch(markup, /undefined|<iframe|Kopieer (?:instructies )?voor agent|href=""/)
-  for (const [, url] of markup.matchAll(/(?:href|src)="([^"]*)"/g)) {
+  for (const [, attr, url] of markup.matchAll(/(href|src)="([^"]*)"/g)) {
+    if (attr === 'href' && boek.test(url)) continue
     if (url.startsWith('https://')) {
       const u = new URL(url)
       assert.ok(u.hostname && !u.username && !u.password)
@@ -151,8 +155,16 @@ function links(markup) {
     }
     assert.ok(url.startsWith('#'), url)
     const [page, part, detail, id] = url.slice(1).split('/').map(decodeURIComponent)
-    if (page === 'lees') assert.ok(has(D, part), url)
-    else if (page === 'niveau') {
+    if (page === 'lees') {
+      assert.ok(has(D, part), url)
+      if (detail) {
+        const ids = [...prose(D[part].body, part).matchAll(/<h[23] id="([^"]+)"/g)]
+        assert.ok(
+          ids.some(([, key]) => key === detail || key.startsWith(detail + '-')),
+          url,
+        )
+      }
+    } else if (page === 'niveau') {
       assert.ok(has(floors, part) && (!detail || has(floors[part].views, detail)), url)
       if (id) assert.ok(has(C, id) && levelsFor(id).includes(part), url)
     } else if (page === 'bronnen') assert.ok(!part || has(C, part) || has(S, part), url)
@@ -182,7 +194,9 @@ for (const d of entries) {
 }
 for (const [k, d] of Object.entries(D)) links(prose(d.body, k))
 for (const src of Object.values(S)) {
-  assert.match(src.url, /^https:\/\//)
+  assert.ok(src.url.startsWith('https://') || boek.test(src.url), src.code)
+  if (src.paper) assert.ok(D[src.paper].tab)
+  if (src.audio) assert.ok(src.audio.startsWith('https://upload.wikimedia.org/') && !src.img)
   if (src.img)
     assert.ok(
       [
@@ -191,10 +205,53 @@ for (const src of Object.values(S)) {
         'collectie.spoorwegmuseum.nl',
         'images.memorix.nl',
         'preserve2.archieven.nl',
+        'zoeken.nvbs.com',
+        'rtm-ouddorp.nl',
+        'www.maas-buurtspoorweg.nl',
       ].includes(new URL(src.img).hostname),
     )
   for (const id of src.cards) assert.ok(has(C, id))
 }
+// De registers en de verwijzingen naar scans moeten ook buiten de lokale wiki werken.
+const rail = Object.keys(D).filter((k) => D[k].tab)
+assert.equal(rail.length, 8)
+assert.equal(C.GTN.guide, 'stadstram')
+assert.equal(C.MBS.guide, 'streektram')
+assert.match(read('index.html'), /id="tabRail" href="#lees\/tram-en-trein"/)
+const chapters = rail.map((k) => prose(D[k].body, k)).join('\n')
+const tables = D['tram-en-trein'].downloads
+assert.deepEqual(
+  new Set([...chapters.matchAll(/data-csv="([^"]+)"/g)].map((m) => m[1])),
+  new Set(Object.keys(tables)),
+)
+for (const [file, count] of Object.entries({
+  'Bronnen.csv': 123,
+  'Ritten.csv': 40,
+  'MBS-diensten.csv': 57,
+  'Tekeningen.csv': 56,
+  'RTM-bladen.csv': 22,
+})) {
+  assert.equal(tables[file].trimEnd().split(/\r?\n/).length, count + 1, file)
+}
+assert.doesNotMatch(tables['Bronnen.csv'], /;bestand;/)
+assert.doesNotMatch(
+  chapters.replace(
+    /https:\/\/github\.com\/thwhendriks\/oud-nijmegen\/blob\/main\/gebouwen\/G0228_station\/boom\/E_omgeving\/E4_tram\/E4\.[14]_\w+\.md/g,
+    '',
+  ) + JSON.stringify(tables),
+  /Vervoer\/|\.md\b|\binventaris\/\w+\.pdf|[\w.-]+@[\w.-]+\.[a-z]+/i,
+)
+assert.equal(Object.values(S).filter((s) => s.paper).length, 123)
+assert.equal((chapters.match(/<audio /g) || []).length, 4)
+for (const [, url] of chapters.matchAll(/class="listen" href="([^"]+)#t=\d+"/g)) {
+  assert.ok(Object.values(S).some((s) => s.audio === url))
+}
+assert.match(chapters, /#t=388/)
+assert.match(chapters, /pdf via HTTP/)
+assert.match(chapters, /id="alle-registers-downloaden"/)
+assert.ok(sourcesMatching(norm('BMAT1128-703')).includes('BMAT1128-703'))
+assert.equal(Object.values(S).filter((s) => s.img.includes('zoeken.nvbs.com/')).length, 12)
+assert.match(prose(D.bouwtekeningen.body, 'bouwtekeningen'), /#page=34[^>]*>1\.05\.104-1/)
 assert.equal(sourcesMatching(norm('F86868')).length, 1)
 assert.ok(byTerm('F86868', allText).includes('NOORD'))
 assert.ok(byTerm('F86868', allText).includes('X-06'))

@@ -1,8 +1,16 @@
 # Stationswiki Nijmegen · 1935–1939
 
-[Open de plattegrond](https://thwhendriks.github.io/oud-nijmegen/stationswiki/) · [Foto’s en bronnen](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#bronnen) · [Onderzoek](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#onderzoek) · [3D-model](https://thwhendriks.github.io/oud-nijmegen/proef/)
+[Open de plattegrond](https://thwhendriks.github.io/oud-nijmegen/stationswiki/) · [Foto’s en bronnen](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#bronnen) · [Onderzoek](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#onderzoek) · [Tram en trein](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/tram-en-trein) · [3D-model](https://thwhendriks.github.io/oud-nijmegen/proef/)
 
 Kies een ruimte of gebouw op de kaart. Onder **Foto’s** kun je opnamen uit Nijmegen en voorbeelden van elders apart bekijken. Onder **Andere bronnen** vind je onder meer bouwtekeningen en kranten. De kleuren geven aan wat er bekend is over de 156 binnenruimtes uit 1935–1939. Lees de [toelichting bij de kaartlagen](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/leeswijzer) voor de betekenis van de kleuren en de grenzen van de reconstructie.
+
+## Tram en trein
+
+[Volg een reiziger op 20 januari 1937](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/tram-en-trein). Rond het middaguur komt [trein 384](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/trein-384) binnen. Op het plein liggen de doorgaande halte van de [stadstram](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/stadstram) en het eindpunt van de [streektram](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/streektram). De datum is gekozen om de bronnen te vergelijken. De foto's zijn op verschillende dagen gemaakt.
+
+- De [dienstregeling](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/dienstregeling) vermeldt de beperkingen per rit. Bij [beweging en geluid](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/geluid) kun je vier latere vergelijkingsopnamen afspelen.
+- De [bouwtekeningen](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/bouwtekeningen) onderscheiden fabrieksbladen, publicatieplaten, latere reconstructies en archiefbeschrijvingen. Bekijk ook de [modellen en archieven](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/modellen-en-archieven).
+- [Download de vijf registers](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/tram-en-trein/alle-registers-downloaden) als CSV. Ze bevatten 123 bronnen, 57 vermeldingen van de MBS, 40 NS-ritten, 56 NVBS-tekeningnummers en 22 Zeeuwse archiefbeschrijvingen.
 
 ## Kies een niveau
 
@@ -28,7 +36,7 @@ Met ⌘ K of Ctrl K doorzoek je onderdelen, broncodes en hoofdstukken. Met de pi
 
 ## Beelden en brongebruik
 
-De webeditie koppelt aan de vindplaatsen van de archieven. Waar mogelijk laadt de browser een voorbeeld rechtstreeks bij de beeldbank. Van 163 broncodes is zo'n voorvertoning beschikbaar. Een uitsnede kan op meer dan één kaart staan. Raadpleeg de originele bron voor de resolutie, maker, datering en gebruiksvoorwaarden. De [projectlicenties](../LICENSE.md) gelden voor het eigen werk. Voor de beelden van de collecties gelden de bijbehorende bronvermeldingen.
+De webeditie koppelt aan de vindplaatsen van de archieven. Waar mogelijk laadt de browser een voorbeeld rechtstreeks bij de beeldbank. De geluidsfragmenten komen rechtstreeks van Wikimedia Commons. Eén hoofdstuk over de MBS is bij de uitgever alleen via HTTP bereikbaar. De wiki verwijst naar die pdf met een aparte aanduiding. Een uitsnede kan op meer dan één kaart staan. Raadpleeg de originele bron voor de resolutie, maker, datering en gebruiksvoorwaarden. De [projectlicenties](../LICENSE.md) gelden voor het eigen werk. Voor de beelden van de collecties gelden de bijbehorende bronvermeldingen.
 
 ## Onderhoud
 
@@ -39,8 +47,8 @@ Open `index.html` in een browser. De wiki werkt zonder server of bouwstap. De ar
 | `index.html` | Paginastructuur, zoekvenster en beeldvergelijker |
 | `wiki.css` | Typografie, legenda, interactiestaten en schermformaten |
 | `kaart.js` | Schematische geometrie en zoekgebieden |
-| `register.js` | Onderdelen, bronverwijzingen, uitsneden en hoofdstukken |
-| `wiki.js` | Navigatie, filters, beeldweergave en zoeken |
+| `register.js` | Onderdelen, bronverwijzingen, uitsneden, hoofdstukken en CSV-registers |
+| `wiki.js` | Navigatie, filters, beeldweergave, geluid, downloads en zoeken |
 
 Draai vanuit de projecthoofdmap `node stationswiki/controle.mjs`. De controle test alle kaartweergaven, onderlinge verwijzingen, uitsneden en interne links zonder netwerk. Controleer daarnaast de beeldbanken in een browser. Houd kaartcodes en bestaande bladnummers stabiel om oude links bruikbaar te houden.
 
