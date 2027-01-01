@@ -66,6 +66,40 @@ Met **Toon meetwaarden** blijft er een regel in beeld, ook met het menu dicht.
 
 Een ander spiegelbeeld in de ruit blijkt niet uit de teller. Controleer details altijd in het eindbeeld, met `gereedschap/glasproef.mjs`.
 
+### Wanneer kan een ruit een opname lenen?
+
+Ruiten die evenwijdig en vlak achter elkaar liggen, zoals een portaal en de etalage ernaast, delen één opname. Gemeten op 1 januari 2027 met `glasproef.mjs verdeling`, in Chromium met WebGPU op de Mac, 1280 × 720, telefoonprofiel. Per paar: de ruit met een eigen opname, met de geleende opname en zonder opname. De fout is het verschil met de eigen opname, als deel van de fout zonder opname.
+
+| Geleend van een vlak dat... | Verwachte verschuiving | Fout |
+| --- | --- | --- |
+| ervoor ligt | tot 24 beeldpunten | 3 tot 18% |
+| ervoor ligt | 27 tot 45 beeldpunten | 10 tot 77%, wisselend per plek |
+| ervoor ligt | vanaf 48 beeldpunten | 73 tot 107%: niets meer waard |
+| erachter ligt | ongeveer 8 beeldpunten | 68% |
+| erachter ligt | vanaf 16 beeldpunten | 92 tot 350%: vaak slechter dan geen opname, want de gevel zelf staat in beeld |
+
+De verwachte verschuiving is `2 × diepte × sin(hoek) × beeldpunten per radiaal / (afstand tot het glas + 3 m)`, voor een voorwerp op 3 m voor de ruit.
+
+**In een schuine gevel werkt lenen in versie 7 niet.** De planner rekent erop, maar de shader wijst het af. De normaal van een hoekpunt is opgeslagen in twee keer acht bits en zit bij een schuine gevel tot 0,45° naast het vlak. Bij het tramhuisje is dat 0,31°, en `glasbeeld` kort de marge al vanaf 0,26°. Van de 64 cm blijft 38 cm over, en het portaal ligt 60 cm verder. Zo'n ruit toont alleen het omgevingsbeeld, terwijl de planner haar als bediend beschouwt. Daarom verdween de meetstaaf op 4 m, en de boom achter de bezoeker ook. Een vierde vlak verandert daar niets aan. Een controle met de exacte normaal ziet deze fout niet.
+
+Onder Glasreflecties staat **Verdeling van de vlakken**. *Zoals nu* is versie 7. *Nieuw (proef)* is [glasverdeling.js](web/volledig/glasverdeling.js). Lenen werkt daar ook in een schuine gevel (bit 6 in `stand.x`), met een eigen marge naar voren en naar achteren. De keuze van de vlakken weegt de verwachte fout van lenen af tegen wat een andere ruit verliest. Het aantal vlakken blijft gelijk, en delen gaat nooit verder dan in versie 7. `HERSTEL` in hetzelfde bestand is de keuze van versie 7 met alleen het herstelde lenen, om de twee uit elkaar te houden.
+
+Hoe ver zit het glas van het ideaal af, waarin elke ruit in beeld een eigen opname heeft? 100% is hetzelfde beeld zonder vlakopnamen (`glasproef.mjs winst`, stilstaand, hoogstens zes ruiten per plek, drie vlakken tenzij anders vermeld).
+
+| Plek | Zoals nu | Met een vierde vlak | Nieuwe verdeling |
+| --- | ---: | ---: | ---: |
+| Tramhuisje, 1,5 m | 49% | 50% | 33% |
+| Tramhuisje, 4 m | 67% | 66% | 15% |
+| Tramhuisje, 8 m | 35% | 35% | 26% |
+| Tramhuisje, 16 m | 12% | 12% | 11% |
+| Tramhuisje, opzij | 67% | 67% | 16% |
+| Perron | 44% | 44% | 44% |
+| Langs de perrongevel | 77% | 76% | 77% |
+| Plein | 75% | 75% | 81% |
+| Hal | 48% | 36% | 48% |
+
+De winst zit bij schuine gevels. Op het plein is de nieuwe verdeling in getallen iets slechter; in de beelden is dat niet te zien. Meer vlakken en beter verdelen zijn twee verschillende knoppen: het vierde vlak helpt alleen in de hal.
+
 ### Wat zes vlakken zou vragen
 
 Nagerekend in de code, niet gemeten. Het menu biedt ze daarom niet aan.
