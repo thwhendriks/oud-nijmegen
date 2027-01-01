@@ -1372,7 +1372,7 @@ fn uitGlasvlak(nr: i32, p: vec3f, r: vec3f, ruw: f32) -> vec4f {
   let s = b.glas[nr].stand; let lagen = i32(s.x);
   var nieuw = uitRuit(b.glas[nr].nu, lagen & 7, p, r, ruw);
   if (s.z < 1.0) {
-    let oud = uitRuit(b.glas[nr].oud, lagen >> 3u, p, r, ruw);
+    let oud = uitRuit(b.glas[nr].oud, (lagen >> 3u) & 7, p, r, ruw);
     // Bij draaien valt één opname eerder buiten beeld. Gebruik daar de
     // andere, zodat het algemene omgevingsbeeld er niet even doorheen komt.
     // Een nieuwe strook groeit mee met de gewone overgang. De oude
@@ -1395,8 +1395,18 @@ fn glasbeeld(p: vec3f, N: vec3f, r: vec3f, ruw: f32) -> vec4f {
     if (stand.y <= 0.0 || hoek <= 0.998) { continue; }
     // Alleen bijna evenwijdige ruiten kunnen een dieptebeeld delen.
     // Lees vanaf het werkelijke glaspunt, ook voor terugliggende ruiten.
-    let ruimte = stand.w * smoothstep(0.99998, 0.99999, hoek);
-    let verschil = abs(dot(p, f.xyz) - f.w);
+    // De normaal van een hoekpunt is afgerond op twee keer acht bits. Bij een
+    // schuine gevel zit hij tot 0,45 graden naast het vlak, en dan blijft er
+    // van de marge te weinig over. Met bit 6 telt dat toch als evenwijdig.
+    let ruim = (i32(stand.x) & 64) != 0;
+    let evenwijdig = select(smoothstep(0.99998, 0.99999, hoek), smoothstep(0.9999, 0.99996, hoek), ruim);
+    // Steekt deze ruit uit voor het opgenomen vlak, dan staat de gevel eronder
+    // mee in de opname. Daarvoor geldt een eigen, kleinere marge: hele
+    // centimeters zijn de gewone marge, de rest maal tien die ervoor (m).
+    let uit = dot(p, f.xyz) - f.w;
+    let marge = select(stand.w, select(floor(stand.w) * 0.01, fract(stand.w) * 10.0, uit > 0.0), ruim);
+    let ruimte = evenwijdig * marge;
+    let verschil = abs(uit);
     let past = 1.0 - smoothstep(0.023 + ruimte, 0.05 + 1.4 * ruimte, verschil);
     if (past <= 0.0) { continue; }
     // Bij het naderen gaat een gedeelde opname over in een eigen opname.

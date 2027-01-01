@@ -3,7 +3,7 @@
 //   node gereedschap/glasproef.mjs <site> <uit> <proef> [naam=waarde ...]
 //
 // site: een gebouwde map met data/ en lib/ (delen.mjs). De scripts en stijlen komen uit web/volledig naast dit bestand, of uit CODE=<map>.
-// proef: bediening, staaf, schuin, ruiten, verdeling, vergelijk of gelijk (zie PROEVEN onderaan). Beelden en resultaat.json komen in <uit>/<proef>.
+// proef: menu, bediening, staaf, schuin, ruiten, winst, verdeling, vergelijk of gelijk (zie PROEVEN onderaan). Beelden en resultaat.json komen in <uit>/<proef>.
 // Extra naam=waarde gaat als zoekwoord naar de pagina, bijvoorbeeld soort=regen of computer=1. Zonder computer=1 geldt het telefoonprofiel.
 //
 // De roze meetstaaf bestaat alleen hier: de proefserver zet er één regel voor in motor.js bij, en alleen de vlakopnamen tekenen hem.
@@ -108,6 +108,10 @@ function hulp() {
     opScherm(x, vlak) { const a = 2 * (x[0] * vlak[0] + x[1] * vlak[1] + x[2] * vlak[2] - vlak[3]), q = x.map((w, i) => w - a * vlak[i]), m = v.motor.vp, [u, h, w] = [0, 1, 3].map((k) => m[k] * q[0] + m[4 + k] * q[1] + m[8 + k] * q[2] + m[12 + k]); return w > 0 && Math.abs(u) < w && Math.abs(h) < w ? [0.5 + u / w / 2, 0.5 - h / w / 2] : null; },
     /** Laat alle vlakken opnieuw opnemen, ook bij een stilstaande camera: er is iets veranderd aan wat ze spiegelen. */
     opnieuw() { for (const b of v.motor.rond.beelden) b.licht += 9; v.S.gewicht = 0; v.S.stil = 3; v.onrustig(30); },
+    /** Begint met lege vlakken en wacht tot elke opname helemaal is opgebouwd: met meer vlakken duurt dat langer. */
+    async leeg() { const k = v.motor.rond; k.beelden.length = 0; k.zij = null; H.opnieuw(); await H.beelden(20); for (let i = 0; i < 150 && !k.beelden.every((b) => b.gaat || (b.nu && b.aantal >= 8)); i++) await H.raf(); await H.beelden(24); },
+    /** Scherpte en detail vast: de planner neemt minder vaak op als de regelaar het beeld verlaagt, en dat hangt af van wat de videokaart verder te doen heeft. */
+    scherpteVast() { v.S.vast = v.S.schaal = 1; v.R.grover = 1; },
     /** Zet het weer stil, zodat twee beelden na elkaar alleen door de proef verschillen. */
     weerStil(aan = true) { if (v.glas) v.glas.proef.vast = aan; else if (v.weer) v.weer.stap = ((f) => function (dt, ...w) { return f.call(this, aan ? 0 : dt, ...w); })(v.weer.stap); },
     /** Leest een stuk van het opgestapelde beeld: wat naar het scherm gaat, in lineair licht maal de belichting. midden in delen van het scherm. */
@@ -136,11 +140,18 @@ function hulp() {
 // ---------------------------------------------------------------- de proeven
 const AFSTANDEN = [1.5, 4, 8, 12, 16, 24, 32], STANDEN = ['null', '0', '1', '2', '3', '4'];
 /** [naam, verdeelregel, grens]: versie 7 zoals hij is, met een vierde vlak erbij, en met evenveel vlakken maar anders verdeeld. */
-const VARIANTEN = [['versie 7', null, null], ['vier vlakken', null, 4], ['op verschuiving', 'verschuiving', null]];
+const VARIANTEN = [['versie 7', null, null], ['vier vlakken', null, 4], ['delen hersteld', 'herstel', null], ['op verschuiving', 'verschuiving', null]].filter(([n]) => !opties.variant || opties.variant.split(',').some((q) => n.includes(q)));
 /** Plekken om de verdeling te beoordelen: [naam, { oog, yaw, pitch }]. De plekken voor het tramhuisje komen uit H.voor. */
 const PLEKKEN = [['perron', { oog: [-24.36, 2.23, -19], yaw: Math.PI, pitch: 0.1 }], ['langs de perrongevel', { oog: [-45, 2.3, -19], yaw: 4.2, pitch: 0.1 }], ['plein', { oog: [-14, 1.8, 21], yaw: 0, pitch: 0.05 }], ['tramhuisje opzij', { oog: [-15.5, 1.8, 25.4], yaw: 1, pitch: 0 }], ['hal', { oog: [5, 2.3, -6], yaw: 2.2, pitch: 0.12 }]];
-const begin = (tab) => tab.evaluate(async () => { H.weerStil(); H.zet({ oog: [-15.5, 1.8, 25.4], yaw: 1 }); await H.rustig(); await H.maakStaaf(); window.doel = H.ruit(); return window.doel; });
+const begin = (tab) => tab.evaluate(async () => { H.scherpteVast(); H.weerStil(); H.zet({ oog: [-15.5, 1.8, 25.4], yaw: 1 }); await H.rustig(); await H.maakStaaf(); window.doel = H.ruit(); return window.doel; });
 const PROEVEN = {
+  /** Alleen kijken: het menu op de plek van Scherpte, en de regel bij het lopen. Werkt ook met een oudere versie (CODE), voor een beeld van voor en na. */
+  async menu({ tab, foto, r }) {
+    await tab.evaluate(async () => { H.zet(H.voor(H.ruit(), 6)); await H.rustig(); document.querySelector('#toneel').classList.remove('kaal'); });
+    await foto('dicht'); await tab.tap('#meer > summary'); if (await tab.locator('#glasmeet').count()) await tab.check('#glasmeet');
+    await tab.evaluate(() => { const m = document.querySelector('.meer'); m.scrollTop = document.querySelector('#scherpte').closest('label').offsetTop - m.offsetTop - 90; }); await tab.waitForTimeout(900); await foto('open');
+    await tab.tap('#meer > summary'); await tab.evaluate(async () => { const d = H.ruit(); for (let i = 0; i < 150; i++) { H.volg(H.voor(d, 6 - i * 0.012, i * 0.008)); await H.raf(); } }); await foto('lopen'); r.goed = true;
+  },
   /** Elke stand via de keuzelijst, zonder herladen. Blijven camera, tijd en weer staan? Klopt de teller, en stopt het opnemen bij nul? */
   async bediening({ tab, foto, r }) {
     await tab.evaluate(async () => { window.zelfdePagina = true; const d = H.ruit(); H.zet(H.voor(d, 8)); await H.rustig(); });
@@ -165,7 +176,7 @@ const PROEVEN = {
   /** De roze staaf op alle zeven afstanden voor de etalage van het tramhuisje, geteld in het eindbeeld. */
   async staaf({ tab, foto, r }) {
     r.doel = await begin(tab); r.rijen = [];
-    for (const [naam, regel, grens] of [...VARIANTEN, ['zonder staaf', null, null]]) for (const a of AFSTANDEN) {
+    for (const [naam, regel, grens] of [...VARIANTEN, ...(opties.variant ? [] : [['zonder staaf', null, null]])]) for (const a of AFSTANDEN) {
       const m = await tab.evaluate(async ({ regel, grens, a, aan }) => { H.regel(regel); H.grens(grens); window.staaf = aan ? doel.x : null; H.zet(H.voor(doel, a)); const af = await H.rustig(40); return { roze: await H.roos(), vlakken: H.vlakken(), af }; }, { regel, grens, a, aan: naam !== 'zonder staaf' });
       r.rijen.push({ naam, a, ...m }); await foto(`${naam.replaceAll(' ', '-')}-${a}`, { clip: { x: 440, y: 210, width: 400, height: 300 } });
       console.log(naam, a, m.roze, m.vlakken.join(' '));
@@ -192,56 +203,93 @@ const PROEVEN = {
   /** Elke ruit in beeld krijgt zijn eigen staaf op 3 m: welke ruit verliest zijn spiegelbeeld bij welke verdeling? */
   async ruiten({ tab, foto, r }) {
     await begin(tab); r.rijen = [];
-    const plekken = [...(opties.plek ? [] : AFSTANDEN.map((a) => [`tramhuisje ${a} m`, a])), ...PLEKKEN].filter(([n]) => !opties.plek || n.includes(opties.plek));
+    const plekken = [...[1.5, 4, 8, 16].map((a) => [`tramhuisje ${a} m`, a]), ...PLEKKEN].filter(([n]) => !opties.plek || opties.plek.split(',').some((q) => n.includes(q)));
     for (const [waar, plek] of plekken) {
       const ruiten = await tab.evaluate(async (plek) => {
         H.regel(null); H.grens(null); window.staaf = null; H.zet(typeof plek === 'number' ? H.voor(doel, plek) : plek); await H.rustig(40);
         const per = new Map(); for (const f of H.v.motor.rond.lijst) if (f.punt && f.pixels > 400) per.set(f.sleutel, { sleutel: f.sleutel, punt: f.punt, vlak: f.vlak, pixels: f.pixels });
-        return [...per.values()].sort((a, b) => b.pixels - a.pixels).slice(0, 6);
+        return [...per.values()].sort((a, b) => b.pixels - a.pixels).slice(0, 5);
       }, plek);
       for (const ruit of ruiten) {
         const m = await tab.evaluate(async (ruit) => {
           window.staaf = H.plekVoor(ruit.punt, ruit.vlak); const uit = {};
-          for (const [naam, regel] of [['eigen', { kies: (l) => l.filter((f) => f.sleutel === ruit.sleutel).map((f) => Object.assign(f, { marge: 0.03 })), marge: (b, doel) => doel, samen: 0.03 }], ['oud', null], ['nieuw', H.v.glas.regels.verschuiving]]) {
+          for (const [naam, regel] of [['eigen', { ruim: true, kies: (l) => l.filter((f) => f.sleutel === ruit.sleutel).map((f) => Object.assign(f, { marge: 0.03, uit: 0.03 })), volg: (b, f) => { b.marge = f.marge; b.uit = f.uit; }, samen: 0.03 }], ['oud', null], ['hersteld', H.v.glas.regels.herstel], ['nieuw', H.v.glas.regels.verschuiving]]) {
             H.v.motor.glasregel = regel; H.grens(naam === 'eigen' ? 1 : null); H.opnieuw(); await H.beelden(46);
             uit[naam] = await H.roos(H.opScherm(window.staaf, ruit.vlak) || [0.5, 0.5]); uit[`${naam}Vlakken`] = H.vlakken();
           }
           return uit;
         }, ruit);
-        r.rijen.push({ waar, ...ruit, ...m }); console.log(waar, ruit.sleutel, Math.round(ruit.pixels), `eigen ${m.eigen}, oud ${m.oud}, nieuw ${m.nieuw}`);
+        r.rijen.push({ waar, ...ruit, ...m }); console.log(waar, ruit.sleutel, Math.round(ruit.pixels), `eigen ${m.eigen}, oud ${m.oud}, hersteld ${m.hersteld}, nieuw ${m.nieuw}`);
       }
     }
     const telt = r.rijen.filter((x) => x.eigen > 7), ziet = (k) => telt.filter((x) => x[k] > 7);
-    r.samen = { ruiten: telt.length, oud: ziet('oud').length, nieuw: ziet('nieuw').length, pixelsOud: Math.round(ziet('oud').reduce((s, x) => s + x.pixels, 0)), pixelsNieuw: Math.round(ziet('nieuw').reduce((s, x) => s + x.pixels, 0)), pixels: Math.round(telt.reduce((s, x) => s + x.pixels, 0)) };
+    r.samen = { ruiten: telt.length, oud: ziet('oud').length, hersteld: ziet('hersteld').length, nieuw: ziet('nieuw').length, pixelsOud: Math.round(ziet('oud').reduce((s, x) => s + x.pixels, 0)), pixelsNieuw: Math.round(ziet('nieuw').reduce((s, x) => s + x.pixels, 0)), pixels: Math.round(telt.reduce((s, x) => s + x.pixels, 0)) };
     console.log(JSON.stringify(r.samen)); r.goed = r.samen.pixelsNieuw >= r.samen.pixelsOud;
   },
-  /** Hoeveel verandert een ruit die een opname leent, tegen de verschuiving die de kijker vooraf schat? Hieruit komen de drempels in glasverdeling.js. */
-  async verdeling({ tab, r }) {
-    await begin(tab); r.paren = [];
-    const plekken = [...[2.5, 4, 6, 9, 14].map((a) => [`tramhuisje ${a} m`, a]), ...PLEKKEN];
-    r.bakken = await tab.evaluate(async (plekken) => {
-      const { stralen, verschuiving } = await import('./glasverdeling.js'), bak = Array.from({ length: 40 }, () => [0, 0, 0]), paren = [], m = H.v.motor, [B, Hh] = m.uit, oog = (c) => (c / (1 + c)) ** (1 / 2.2), licht = (u, i) => 0.2126 * oog(Math.max(0, u[i])) + 0.7152 * oog(Math.max(0, u[i + 1])) + 0.0722 * oog(Math.max(0, u[i + 2]));
-      const keer4 = (await import('./wiskunde.js')).omgekeerd;
-      for (const [waar, plek] of plekken) {
-        m.glasregel = null; H.grens(null); window.staaf = window.roze = null; H.zet(typeof plek === 'number' ? H.voor(doel, plek) : plek); await H.rustig(40);
-        const lijst = m.rond.lijst.filter((f) => f.pixels > 1500 && !f.kop).map((f) => ({ sleutel: f.sleutel, vlak: f.vlak, pixels: f.pixels })).sort((a, b) => b.pixels - a.pixels).slice(0, 8);
-        const rij = lijst.flatMap((f) => lijst.filter((b) => b !== f && b.vlak[0] * f.vlak[0] + b.vlak[1] * f.vlak[1] + b.vlak[2] * f.vlak[2] > 0.99999 && Math.abs(b.vlak[3] - f.vlak[3]) > 0.05 && Math.abs(b.vlak[3] - f.vlak[3]) < 3).slice(0, 1).map((b) => [f, b])).slice(0, 2);
-        for (const [f, b] of rij) {
-          const beeld = async (sleutel, marge) => { m.glasregel = { kies: (l) => l.filter((x) => x.sleutel === sleutel).map((x) => Object.assign(x, { marge })), marge: (_, doel) => doel, samen: 0.03 }; H.grens(sleutel ? 1 : 0); H.opnieuw(); await H.beelden(50); return H.lees(B, Hh); };
-          const eigen = await beeld(f.sleutel, 0.03), leen = await beeld(b.sleutel, Math.abs(b.vlak[3] - f.vlak[3]) + 0.02), niets = await beeld(null, 0.03);
-          window.roze = f.vlak; const roos = await beeld(f.sleutel, 0.03); window.roze = null;
-          const terug = keer4(m.vp), diep = Math.abs(b.vlak[3] - f.vlak[3]), o = H.v.loper.oog, ver = Math.abs(f.vlak[0] * o[0] + f.vlak[1] * o[1] + f.vlak[2] * o[2] - f.vlak[3]); let s1 = 0, s2 = 0, n = 0, px = 0;
+  /** Hoe ver zit elke verdeling van het ideaal af? Het ideaal: elke ruit in beeld met een eigen opname, één voor één gemaakt. Telt het verschil in helderheid op alle
+   *  beeldpunten met glas, en zet het af tegen hetzelfde beeld zonder vlakopnamen (100%). */
+  async winst({ tab, foto, r }) {
+    await begin(tab); r.plekken = [];
+    const plekken = [...[1.5, 4, 8, 12, 16].map((a) => [`tramhuisje ${a} m`, a]), ...PLEKKEN].filter(([n]) => !opties.plek || opties.plek.split(',').some((q) => n.includes(q)));
+    for (const [waar, plek] of plekken) {
+      const ruiten = await tab.evaluate(async (plek) => {
+        const m = H.v.motor; m.glasregel = null; H.grens(null); window.staaf = window.roze = null; window.ideaal = null; H.zet(typeof plek === 'number' ? H.voor(doel, plek) : plek); await H.rustig(40);
+        window.kleinbeeld = async () => { const [B, Hh] = m.uit, u = await H.lees(B, Hh), n = (B >> 1) * (Hh >> 1), y = new Float32Array(n), roos = new Float32Array(n), oog = (c) => (Math.max(0, c) / (1 + Math.max(0, c))) ** (1 / 2.2); for (let q = 0; q < n; q++) { const i = ((q / (B >> 1) | 0) * 2 * B + (q % (B >> 1)) * 2) * 3; y[q] = 0.2126 * oog(u[i]) + 0.7152 * oog(u[i + 1]) + 0.0722 * oog(u[i + 2]); roos[q] = Math.min(u[i], u[i + 2]) - u[i + 1]; } return { y, roos }; };
+        const per = new Map(); for (const f of m.rond.lijst) if (f.pixels > 300 && !f.kop) per.set(f.sleutel, { sleutel: f.sleutel, vlak: f.vlak, pixels: f.pixels });
+        return [...per.values()].sort((a, b) => b.pixels - a.pixels).slice(0, 6);
+      }, plek);
+      for (const ruit of ruiten) await tab.evaluate(async (ruit) => {
+        const m = H.v.motor; m.glasregel = { ruim: true, kies: (l) => l.filter((x) => x.sleutel === ruit.sleutel).map((x) => Object.assign(x, { marge: 0.03, uit: 0.03 })), volg: (b, f) => { b.marge = f.marge; b.uit = f.uit; }, samen: 0.03 }; H.grens(1);
+        await H.leeg(); const eigen = await kleinbeeld(); window.roze = ruit.vlak; H.opnieuw(); await H.beelden(40); const roos = await kleinbeeld(); window.roze = null;
+        window.ideaal ||= { y: new Float32Array(eigen.y.length), telt: new Uint8Array(eigen.y.length) }; for (let i = 0; i < eigen.y.length; i++) if (roos.roos[i] - eigen.roos[i] > 0.05) { ideaal.y[i] = eigen.y[i]; ideaal.telt[i] = 1; }
+      }, ruit);
+      const rij = {};
+      for (const [naam, regel, grens] of [['geen', null, 0], ...VARIANTEN]) {
+        rij[naam] = await tab.evaluate(async ({ regel, grens }) => { H.regel(regel); H.grens(grens); await H.leeg(); const b = await kleinbeeld(); let s = 0, n = 0; for (let i = 0; i < b.y.length; i++) if (ideaal?.telt[i]) { s += Math.abs(b.y[i] - ideaal.y[i]); n++; } return { s, n, vlakken: H.vlakken() }; }, { regel, grens });
+        if (opties.beeld) await foto(`${waar.replaceAll(' ', '-')}-${naam.replaceAll(' ', '-')}`);
+      }
+      const uit = Object.fromEntries(Object.entries(rij).map(([k, x]) => [k, { som: +x.s.toFixed(1), deel: rij.geen.s ? +(x.s / rij.geen.s).toFixed(3) : null, vlakken: x.vlakken }]));
+      r.plekken.push({ waar, ruiten: ruiten.map((f) => [f.sleutel, Math.round(f.pixels)]), glas: rij.geen.n, ...uit }); console.log(waar, `(${ruiten.length} ruiten)`, Object.entries(uit).map(([k, x]) => `${k} ${Math.round(100 * x.deel)}%`).join(' · '));
+    }
+    const som = (k) => r.plekken.reduce((s, p) => s + p[k].som, 0); r.samen = Object.fromEntries(['geen', ...VARIANTEN.map(([n]) => n)].map((k) => [k, +(som(k) / som('geen')).toFixed(3)])); console.log('samen', JSON.stringify(r.samen)); r.goed = !r.samen['op verschuiving'] || r.samen['op verschuiving'] <= (r.samen['versie 7'] ?? 1);
+  },
+  /** Hoeveel verandert een ruit die een opname leent, tegen de verschuiving die de kijker vooraf schat? Apart voor een vlak ervoor en erachter, en met en zonder ruime
+   *  normaal (bit 6 in shaders.js). Hieruit komen de getallen in glasverdeling.js. Van elk paar komt er een beeld per variant. */
+  async verdeling({ tab, foto, r }) {
+    await begin(tab); r.paren = []; const plekken = [...[2.5, 4, 7, 12, 16, 24].map((a) => [`tramhuisje ${a} m`, a]), ...PLEKKEN].filter(([n]) => !opties.plek || opties.plek.split(',').some((q) => n.includes(q)));
+    for (const [waar, plek] of plekken) {
+      const paren = await tab.evaluate(async (plek) => {
+        const m = H.v.motor; m.glasregel = null; H.grens(null); window.staaf = window.roze = null; H.zet(typeof plek === 'number' ? H.voor(doel, plek) : plek); await H.rustig(40);
+        const lijst = m.rond.lijst.filter((f) => f.pixels > 1500 && !f.kop).map((f) => ({ sleutel: f.sleutel, vlak: f.vlak, pixels: f.pixels })).sort((a, b) => b.pixels - a.pixels).slice(0, 8), evenwijdig = (a, b) => a.vlak[0] * b.vlak[0] + a.vlak[1] * b.vlak[1] + a.vlak[2] * b.vlak[2] > 0.99999;
+        return lijst.flatMap((f) => lijst.filter((b) => b !== f && evenwijdig(b, f) && Math.abs(b.vlak[3] - f.vlak[3]) > 0.05 && Math.abs(b.vlak[3] - f.vlak[3]) < 3).slice(0, 1).map((b) => [f, b])).slice(0, 2);
+      }, plek);
+      for (const [i, [f, b]] of paren.entries()) {
+        const diep = b.vlak[3] - f.vlak[3], naam = `${waar.replaceAll(' ', '-').replace(',', '.')}-${i}`; let vak = null;
+        for (const [soort, sleutel, ruim] of [['roos', f.sleutel, true], ['eigen', f.sleutel, true], ['leent', b.sleutel, false], ['leent-ruim', b.sleutel, true], ['niets', null, true]]) {
+          const rand = await tab.evaluate(async ({ soort, sleutel, ruim, diep, vlak }) => {
+            const m = H.v.motor, marge = soort.startsWith('leent') ? Math.abs(diep) + 0.02 : 0.03; window.beelden ||= {}; window.roze = soort === 'roos' ? vlak : null;
+            m.glasregel = { ruim, kies: (l) => l.filter((x) => x.sleutel === sleutel).map((x) => Object.assign(x, { marge, uit: marge })), volg: (b, f) => { b.marge = f.marge; b.uit = f.uit; }, samen: 0.03 }; H.grens(sleutel ? 1 : 0); H.opnieuw(); await H.beelden(46);
+            const [B, Hh] = m.uit; beelden[soort] = await H.lees(B, Hh); if (soort !== 'eigen') return null;
+            const q = [B, Hh, 0, 0]; for (let y = 0; y < Hh; y += 2) for (let x = 0; x < B; x += 2) { const i = (y * B + x) * 3; if (Math.min(beelden.roos[i] - beelden.eigen[i], beelden.roos[i + 2] - beelden.eigen[i + 2]) > 0.05) { q[0] = Math.min(q[0], x); q[1] = Math.min(q[1], y); q[2] = Math.max(q[2], x); q[3] = Math.max(q[3], y); } } return q;
+          }, { soort, sleutel, ruim, diep, vlak: f.vlak });
+          if (rand) { const [x0, y0, x1, y1] = rand; vak = { x: Math.max(0, x0 - 20), y: Math.max(0, y0 - 20), width: Math.min(r.maat[0], x1 + 20) - Math.max(0, x0 - 20), height: Math.min(r.maat[1], y1 + 20) - Math.max(0, y0 - 20) }; }
+          if (vak?.width > 20 && vak.height > 20) await foto(`${naam}-${soort}`, { clip: vak });
+        }
+        const m = await tab.evaluate(async ({ f, diep }) => {
+          const { verschuiving } = await import('./glasverdeling.js'), { omgekeerd } = await import('./wiskunde.js'), m = H.v.motor, [B, Hh] = m.uit, oog = (c) => (Math.max(0, c) / (1 + Math.max(0, c))) ** (1 / 2.2), licht = (u, i) => 0.2126 * oog(u[i]) + 0.7152 * oog(u[i + 1]) + 0.0722 * oog(u[i + 2]);
+          const terug = omgekeerd(m.vp), o = H.v.loper.oog, ver = Math.abs(f.vlak[0] * o[0] + f.vlak[1] * o[1] + f.vlak[2] * o[2] - f.vlak[3]), { roos, eigen, niets } = beelden, per = { leent: [0, 0], 'leent-ruim': [0, 0] }, bak = Array.from({ length: 30 }, () => [0, 0, 0]); let e2 = 0, n = 0, px = 0;
           for (let y = 0; y < Hh; y += 2) for (let x = 0; x < B; x += 2) {
             const i = (y * B + x) * 3; if (Math.min(roos[i] - eigen[i], roos[i + 2] - eigen[i + 2]) < 0.05) continue;
-            const u = (2 * (x + 0.5)) / B - 1, v = 1 - (2 * (y + 0.5)) / Hh, d = [0, 1, 2].map((k) => terug[k] * u + terug[4 + k] * v + terug[12 + k]), cos = Math.min(1, Math.abs(f.vlak[0] * d[0] + f.vlak[1] * d[1] + f.vlak[2] * d[2]) / Math.hypot(...d)), q = verschuiving({ ver: ver / Math.max(0.02, cos), sin: Math.sqrt(1 - cos * cos) }, diep, m.perRad);
-            const e1 = Math.abs(licht(leen, i) - licht(eigen, i)), e2 = Math.abs(licht(niets, i) - licht(eigen, i)), g = bak[Math.min(39, Math.floor(q / 2))]; g[0] += e1; g[1] += e2; g[2]++; s1 += e1; s2 += e2; n++; px += q;
+            const u = (2 * (x + 0.5)) / B - 1, v = 1 - (2 * (y + 0.5)) / Hh, d = [0, 1, 2].map((k) => terug[k] * u + terug[4 + k] * v + terug[12 + k]), cos = Math.min(1, Math.abs(f.vlak[0] * d[0] + f.vlak[1] * d[1] + f.vlak[2] * d[2]) / Math.hypot(...d)), q = verschuiving({ ver: ver / Math.max(0.02, cos), sin: Math.sqrt(1 - cos * cos) }, Math.abs(diep), m.perRad), echt = licht(eigen, i), b = Math.abs(licht(niets, i) - echt), g = bak[Math.min(29, Math.floor(q / 3))];
+            for (const s of ['leent', 'leent-ruim']) per[s][0] += Math.abs(licht(beelden[s], i) - echt); g[0] += Math.abs(licht(beelden['leent-ruim'], i) - echt); g[1] += b; g[2]++; e2 += b; n++; px += q;
           }
-          paren.push({ waar, ruit: f.sleutel, leent: b.sleutel, diep: +diep.toFixed(2), n, px: n ? +(px / n).toFixed(1) : 0, fout: s2 ? +(s1 / s2).toFixed(2) : 0, e1: n ? +(s1 / n).toFixed(4) : 0, e2: n ? +(s2 / n).toFixed(4) : 0 });
-        }
+          return { n, px: n ? +(px / n).toFixed(1) : 0, niets: n ? +(e2 / n).toFixed(4) : 0, zoalsNu: e2 ? +(per.leent[0] / e2).toFixed(2) : 0, ruim: e2 ? +(per['leent-ruim'][0] / e2).toFixed(2) : 0, bak };
+        }, { f, diep });
+        r.paren.push({ naam, waar, ruit: f.sleutel, leent: b.sleutel, kant: diep > 0 ? 'ervoor' : 'erachter', diep: +Math.abs(diep).toFixed(2), ...m }); const { bak: _, ...kort } = r.paren.at(-1); console.log(JSON.stringify(kort));
       }
-      window.paren = paren; return bak.map(([a, b, n], i) => ({ px: i * 2, n, fout: b ? +(a / b).toFixed(3) : null }));
-    }, plekken);
-    r.paren = await tab.evaluate(() => window.paren); for (const p of r.paren) console.log(JSON.stringify(p)); console.log(r.bakken.filter((b) => b.n > 50).map((b) => `${b.px}: ${b.fout} (${b.n})`).join('  ')); r.goed = r.paren.length > 3;
+    }
+    for (const kant of ['ervoor', 'erachter']) { const som = Array.from({ length: 30 }, (_, i) => r.paren.filter((p) => p.kant === kant && p.niets > 0.01).reduce((s, p) => s.map((x, k) => x + p.bak[i][k]), [0, 0, 0])); console.log(kant, som.map(([a, b, n], i) => (n > 60 && b ? `${i * 3}: ${(a / b).toFixed(2)}` : '')).filter(Boolean).join('  ')); }
+    r.goed = r.paren.length > 0;
   },
   /** De hele weg door het scherm: meetwaarden aan, A en B kiezen, vergelijken, per rit, kopiëren en sluiten. plek=<naam uit PLEKKEN> of een afstand voor het tramhuisje. */
   async vergelijk({ tab, ctx, foto, r }) {
@@ -265,19 +313,23 @@ const PROEVEN = {
   async gelijk({ tab, r, open }) {
     const loop = async (tab, naam) => {
       const rij = await tab.evaluate(async () => {
-        H.weerStil();
-        const m = H.v.motor, r = m.rond, uit = [], hash = (a) => { let h = 2166136261; for (const x of new Uint32Array(a.buffer, a.byteOffset, a.length)) h = Math.imul(h ^ x, 16777619); return h >>> 0; };
+        H.scherpteVast(); H.weerStil(); const r = H.v.motor.rond, uit = [];
         const weg = [[[-15.5, 1.8, 25.4], 1], [[-16.6, 1.8, 27.2], 0.9], [[-14.5, 1.8, 28], 1.25], [[-13.4, 1.8, 24.6], 0.35], [[-13.2, 1.8, 20], 0.05], [[-9, 1.8, 17.5], -0.4]], plek = (i) => { const t = (i / 260) * (weg.length - 1), k = Math.min(weg.length - 2, Math.floor(t)), f = t - k, g = (a, b) => a + (b - a) * f; return { oog: weg[k][0].map((x, q) => g(x, weg[k + 1][0][q])), yaw: g(weg[k][1], weg[k + 1][1]) }; };
         for (let i = 0; i <= 260; i += 10) { H.volg(plek(i)); await H.beelden(12); await H.rustig(0, 4000); }          // eerst alles laden, en daarna komt er niets meer bij
-        H.v.stroom.vraag = H.v.texturen.stap = () => {}; H.klokVast(); H.zet(plek(0)); for (let i = 0; i < 60; i++) await H.raf();
-        for (let i = 0; i <= 320; i++) { H.volg(plek(Math.min(260, i))); await H.raf(); uit.push([hash(r.gegevens), r.beelden.map((b) => b.sleutel).join(' '), r.nr]); }
+        H.v.stroom.vraag = H.v.texturen.stap = () => {}; H.klokVast();
+        // twee keer naar het begin: de eerste keer komen de schaduwkaarten bij, de tweede keer begint de planner leeg
+        for (const n of [150, 60]) { H.zet(plek(0)); for (let i = 0; i < n; i++) await H.raf(); }
+        for (let i = 0; i <= 320; i++) { H.volg(plek(Math.min(260, i))); await H.raf(); uit.push({ g: Array.from(r.gegevens), b: r.beelden.map((b) => b.sleutel).join(' '), nr: r.nr }); }
         return uit;
       });
-      await tab.screenshot({ path: join(uit, `${naam}.png`) }); return { rij, paginas: await tab.evaluate(() => H.v.model.aanwezig.reduce((h, x, i) => (x ? Math.imul(h ^ i, 16777619) >>> 0 : h), 1)), pixels: await tab.evaluate(async () => { const [B, Hh] = H.v.motor.uit, u = await H.lees(B, Hh); let h = 2166136261; for (const x of new Uint32Array(u.buffer)) h = Math.imul(h ^ x, 16777619); return h >>> 0; }) };
+      await tab.screenshot({ path: join(uit, `${naam}.png`) });
+      return { rij, paginas: await tab.evaluate(() => H.v.model.aanwezig.reduce((h, x, i) => (x ? Math.imul(h ^ i, 16777619) >>> 0 : h), 1)), beeld: await tab.evaluate(async () => { const [B, Hh] = H.v.motor.uit, u = await H.lees(B, Hh); return Array.from({ length: u.length / 12 }, (_, i) => +u[i * 12 + 1].toFixed(5)); }) };
     };
-    const nieuw = await loop(tab, 'nieuw'); await tab.close(); const oud = await loop(await open(resolve(process.env.OUD)), 'oud'), eerste = nieuw.rij.findIndex((x, i) => String(x) !== String(oud.rij[i]));
-    Object.assign(r, { beelden: nieuw.rij.length, eersteVerschil: eerste, opnamen: [oud.rij.at(-1)[2] - oud.rij[0][2], nieuw.rij.at(-1)[2] - nieuw.rij[0][2]], keuzes: new Set(oud.rij.map((x) => x[1])).size, eindbeeld: [oud.pixels, nieuw.pixels], paginas: [oud.paginas, nieuw.paginas], bij: eerste < 0 ? null : [oud.rij[eerste], nieuw.rij[eerste]] });
-    console.log(JSON.stringify(r)); r.goed = eerste < 0 && (opties.levend !== 'uit' || oud.pixels === nieuw.pixels);
+    const nieuw = await loop(tab, 'nieuw'); await tab.close(); const oud = await loop(await open(resolve(process.env.OUD)), 'oud');
+    let grootst = 0, anders = 0, eerste = null; for (const [i, x] of nieuw.rij.entries()) { const y = oud.rij[i], d = Math.max(...x.g.map((v, k) => Math.abs(v - y.g[k]))); grootst = Math.max(grootst, d); if (d > 0 || x.b !== y.b) { anders++; eerste ??= { beeld: i, oud: y.b, nieuw: x.b, plek: x.g.findIndex((v, k) => v !== y.g[k]), verschil: d }; } }
+    const dx = nieuw.beeld.map((v, i) => Math.abs(v - oud.beeld[i]));
+    Object.assign(r, { beelden: nieuw.rij.length, anders, grootsteVerschil: grootst, eerste, opnamen: [oud, nieuw].map((x) => x.rij.at(-1).nr - x.rij[0].nr), keuzes: new Set(oud.rij.map((x) => x.b)).size, eindbeeld: { punten: dx.length, anders: dx.filter((x) => x > 0).length, grootste: dx.reduce((m, x) => Math.max(m, x), 0) }, paginas: [oud.paginas, nieuw.paginas] });
+    console.log(JSON.stringify(r)); r.goed = !anders && (opties.levend !== 'uit' || !r.eindbeeld.anders);
   },
 };
 
@@ -293,6 +345,8 @@ try {
   const ctx = await browser.newContext({ viewport: { width, height }, screen: { width, height }, deviceScaleFactor: +schaal, hasTouch: true });
   const open = async (map) => {
     nu = map; const tab = await ctx.newPage();
+    // de stationsklok loopt op de tijd van nu: voor twee gelijke beelden staat die stil
+    if (proef === 'gelijk') await tab.addInitScript(() => { const Echt = Date, vast = 1e12; globalThis.Date = class extends Echt { constructor(...a) { if (a.length) super(...a); else super(vast); } static now() { return vast; } }; });
     tab.on('pageerror', (e) => r.fouten.push(e.message.slice(0, 400)));
     tab.on('console', (m) => { if (m.type() === 'error' || /validation error|device lost/i.test(m.text())) r.fouten.push(m.text().slice(0, 400)); });
     tab.on('response', (x) => { if (x.status() >= 400 && !x.url().includes('favicon')) r.fouten.push(`${x.status()} ${x.url()}`); });

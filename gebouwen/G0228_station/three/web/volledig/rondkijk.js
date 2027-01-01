@@ -183,7 +183,7 @@ export function glasVoor(motor, oog, vp, perRad, peiling = motor.peiling, inBeel
 export function pastBij(b, f, grens = Infinity) {
   if (f.sleutel && b.sleutel === f.sleutel) return true;
   return !b.kop && !f.kop && b.marge >= 0 && inprod(b.vlak, f.vlak) > 0.99999 &&
-    Math.abs(b.vlak[3] - f.vlak[3]) <= Math.min(grens, b.marge);
+    Math.abs(b.vlak[3] - f.vlak[3]) <= Math.min(grens, f.vlak[3] > b.vlak[3] ? b.uit ?? b.marge : b.marge);        // uit: voor een ruit die uitsteekt (glasverdeling.js)
 }
 
 /** Hoe zwaar weegt elk vlak? Zet belang en marge, sorteert op belang, en geeft het vlak terug dat hoe dan ook een plek krijgt. */
@@ -802,7 +802,7 @@ export class Rondkijk {
       if (!zichtbaar) continue;
       b.vooruit = zichtbaar.vooruit;
       b.kant = zichtbaar.kant;
-      b.marge = m.glasregel ? m.glasregel.marge(b, zichtbaar.marge, B, dt) : zichtbaar.marge;
+      if (m.glasregel) m.glasregel.volg(b, zichtbaar, B, dt); else b.marge = zichtbaar.marge;
       b.rand = zichtbaar.rand;
       b.diepte = zichtbaar.diepte;
       if (b.nu) b.deel = Math.min(1, b.deel + dt / OVER);
@@ -884,9 +884,10 @@ export class Rondkijk {
     for (const b of B) if (b.nu) {
       const [sterk, over] = mengOpnamen(b, z.oog, aandeel(b, nu, m.nr), this.pas);
       const gewicht = volgSterkte(b, sterk, dt);
-      // Drie bits per laag, samen in het bestaande veld stand.x.
-      const lagen = b.laag | ((b.vorigeLaag ?? b.laag) << 3);
-      this.gegevens.set([...b.vlak, lagen, gewicht, over, b.marge, ...b.nu, ...b.oud], b.i * 40);
+      // Drie bits per laag, samen in het bestaande veld stand.x. Bit 6: zie glasbeeld in shaders.js.
+      const lagen = b.laag | ((b.vorigeLaag ?? b.laag) << 3) | (m.glasregel?.ruim ? 64 : 0);
+      const marge = m.glasregel?.ruim ? Math.round(b.marge * 100) + Math.min(0.99, Math.max(0, b.uit ?? b.marge) / 10) : b.marge;
+      this.gegevens.set([...b.vlak, lagen, gewicht, over, marge, ...b.nu, ...b.oud], b.i * 40);
     }
   }
 

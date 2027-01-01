@@ -2,7 +2,7 @@
 // "Vergelijk hier". Deze module maakt en bedient alleen wat je ziet. Kiezen en tellen staan in glasgrens.js, meten en rekenen in
 // glasproef.js, en het maken van de spiegelbeelden in rondkijk.js.
 import { STANDEN, telGlas, vlakken, waarom, zetGrens } from './glasgrens.js';
-import { VERSCHUIVING } from './glasverdeling.js';
+import { HERSTEL, VERSCHUIVING } from './glasverdeling.js';
 import { DUUR, GRENZEN, Spoor, Venster, Vergelijking, kopie, metTeken, pastHier, percentiel, rondje, zin } from './glasproef.js';
 
 const stijl = `
@@ -25,7 +25,7 @@ const stijl = `
 `;
 const maak = (naam, eigen = {}, ...kind) => { const e = Object.assign(document.createElement(naam), eigen); e.append(...kind); return e; };
 const keuzelijst = (id, rij, eigen = {}) => maak('select', { id, autocomplete: 'off', ...eigen }, ...rij.map(([waarde, naam]) => maak('option', { value: String(waarde), textContent: naam })));
-const REGELS = { verschuiving: VERSCHUIVING };           // andere verdelingen van de vlakken, als proef
+const REGELS = { verschuiving: VERSCHUIVING, herstel: HERSTEL };           // andere verdelingen van de vlakken, als proef. Zonder korte naam staan ze niet in het menu
 const getal = (x, d = 0) => x.toLocaleString('nl-NL', { minimumFractionDigits: d, maximumFractionDigits: d });
 /** Welk weer staat er stil tijdens een vergelijking? In woorden, voor de gekopieerde uitslag. */
 function weerNu(w) {
@@ -45,7 +45,7 @@ export function maakGlasmenu({ toneel, meting, vloer, onrustig, hemel, kijker })
   const kies = keuzelijst('glasgrens', STANDEN), stand = maak('dd', { id: 'm-glas' }), toonRegel = maak('input', { type: 'checkbox', id: 'glasmeet', autocomplete: 'off' });
   const vast = STANDEN.filter(([n]) => n !== null).map(([n]) => [n, String(n)]), [A, B] = [['glasa', 3], ['glasb', 4]].map(([id, n]) => { const s = keuzelijst(id, vast); s.value = String(n); s.setAttribute('aria-label', `Stand ${id.at(-1).toUpperCase()}: hoogstens zoveel vlakken`); return s; });
   const weg = keuzelijst('glasroute', [['hier', 'rondje op deze plek'], ['spoor', 'wat je net liep']]), vergelijk = maak('button', { type: 'button', className: 'knop', id: 'glasbegin', textContent: 'Vergelijk hier' }), wenk = maak('span', { id: 'glaswenk' });
-  const verdeling = keuzelijst('glasverdeling', [['', 'zoals nu'], ...Object.entries(REGELS).map(([n, x]) => [n, x.kort])]);
+  const verdeling = keuzelijst('glasverdeling', [['', 'zoals nu'], ...Object.entries(REGELS).filter(([, x]) => x.kort).map(([n, x]) => [n, x.kort])]);
   kies.setAttribute('aria-describedby', 'glasuitleg'); verdeling.setAttribute('aria-describedby', 'glasuitleg2');
   $('scherpte').closest('label').after(
     maak('label', {}, 'Glasreflecties', kies),
