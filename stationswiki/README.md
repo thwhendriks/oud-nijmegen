@@ -8,9 +8,10 @@ Kies een ruimte of gebouw op de kaart. Onder **Foto’s** kun je opnamen uit Nij
 
 [Volg een reiziger op 20 januari 1937](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/tram-en-trein). Rond het middaguur komt [trein 384](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/trein-384) binnen. Op het plein liggen de doorgaande halte van de [stadstram](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/stadstram) en het eindpunt van de [streektram](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/streektram). De datum is gekozen om de bronnen te vergelijken. De foto's zijn op verschillende dagen gemaakt.
 
+- [Vergelijk twee tramfoto’s](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/tramfotos). Kies bijvoorbeeld een kop en een zijaanzicht. Klik op een foto voor de grote scan. Bewaar het adres om dezelfde combinatie terug te zien. Bij de beelden staan datering, herkomst en herkenningspunten.
 - De [dienstregeling](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/dienstregeling) vermeldt de beperkingen per rit. Bij [beweging en geluid](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/geluid) kun je vier latere vergelijkingsopnamen afspelen.
 - De [bouwtekeningen](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/bouwtekeningen) onderscheiden fabrieksbladen, publicatieplaten, latere reconstructies en archiefbeschrijvingen. Bekijk ook de [modellen en archieven](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/modellen-en-archieven).
-- [Download de vijf registers](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/tram-en-trein/alle-registers-downloaden) als CSV. Ze bevatten 123 bronnen, 57 vermeldingen van de MBS, 40 NS-ritten, 56 NVBS-tekeningnummers en 22 Zeeuwse archiefbeschrijvingen.
+- [Download de vijf registers](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/tram-en-trein/alle-registers-downloaden) als CSV. Ze bevatten 171 bronnen, 57 vermeldingen van de MBS, 40 NS-ritten, 56 NVBS-tekeningnummers en 22 Zeeuwse archiefbeschrijvingen.
 
 ## Kies een niveau
 

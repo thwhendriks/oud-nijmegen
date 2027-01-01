@@ -365,7 +365,7 @@ function inline(s, base) {
   }
   return out + esc(s.slice(i))
 }
-function prose(txt, base) {
+function prose(txt, base, anchor = '') {
   let out = '',
     ul = false,
     tab = false,
@@ -387,10 +387,22 @@ function prose(txt, base) {
       continue
     }
     s = s.trim()
+    const pair = D[base]?.tab && s.match(/^<!-- fotopaar ([\w-]+) ([\w-]+) -->$/)
+    if (pair) {
+      stop()
+      out += photoPair(D[base].album, pair.slice(1), anchor)
+      continue
+    }
     const mediaRow = D[base]?.tab && s.match(/^<!-- media ([\w -]+) -->$/)
     if (mediaRow) {
       stop()
-      out += '<div class="railMedia">' + mediaRow[1].split(/\s+/).map(railFigure).join('') + '</div>'
+      out +=
+        '<div class="railMedia">' +
+        mediaRow[1]
+          .split(/\s+/)
+          .map((k) => railFigure(k))
+          .join('') +
+        '</div>'
       continue
     }
     if (s.startsWith('|') && s.endsWith('|')) {
@@ -1205,16 +1217,18 @@ const med = (u, whole = false, lazy = false) => {
   const s = S[u.ref],
     v = whole || !u.crop?.length ? [0, 0, ...s.size] : u.crop
   if (!s.img) return ''
-  if ((lazy || publicSite) && !u.crop?.length)
+  if ((lazy || publicSite) && !u.crop?.length) {
+    const src = s.fullImage && (!lazy || u.compare) ? s.fullImage : s.img
     return (
       '<img loading="' +
       (lazy ? 'lazy' : 'eager') +
       '" decoding="async" alt="' +
       esc(s.title) +
       '" src="' +
-      esc(s.img) +
+      esc(src) +
       '">'
     )
+  }
   return (
     '<svg viewBox="0 0 ' +
     v[2] +
@@ -1274,14 +1288,65 @@ const shot = (u, key, lazy = false) =>
   '">' +
   med(u, false, lazy) +
   '<span>Vergroot ↗</span></button>'
-function railFigure(ref) {
+// Deze bestaande pleinopnamen hebben in het register alleen een archiefcode als titel.
+const railTitle = (k) =>
+  ({
+    F33104: 'Het schuine spoor bij het tramhuisje',
+    GN5835: 'Haltebord aan het spoor naar St. Anna',
+    GN5834: 'Beide halte-eilanden van bovenaf',
+    F93343: '23 · handgrepen en beide beugels',
+  })[k] || S[k].title
+function photoPair(album, initial, anchor) {
+  const photos = album.filter((k) => S[k].img && S[k].kind === 'Foto')
+  const requested = anchor.match(/^paar-([A-Z0-9]+)-([A-Z0-9]+)$/)?.slice(1)
+  const pair = requested?.every((k) => photos.includes(k)) ? requested : initial
+  return (
+    '<div class="railMedia photoPair">' +
+    pair
+      .map((selected, i) => {
+        const options = photos
+          .map(
+            (k) =>
+              '<option value="' +
+              esc(k) +
+              '"' +
+              (selected === k ? ' selected' : '') +
+              '>' +
+              esc(S[k].code + ' · ' + railTitle(k) + ' · ' + S[k].date) +
+              '</option>',
+          )
+          .join('')
+        return (
+          '<div><label>Foto ' +
+          (i + 1) +
+          '<select data-tram-photo>' +
+          options +
+          '</select></label>' +
+          '<div aria-live="polite">' +
+          railFigure(selected, true) +
+          '</div></div>'
+        )
+      })
+      .join('') +
+    '</div>'
+  )
+}
+$('reader').addEventListener('change', (e) => {
+  const field = e.target.closest('select[data-tram-photo]')
+  if (!field || !S[field.value]?.img) return
+  field.closest('label').nextElementSibling.innerHTML = railFigure(field.value, true)
+  const pair = [...field.closest('.photoPair').querySelectorAll('select')].map((el) => el.value)
+  const chapter = location.hash.split('/').slice(0, 2).join('/')
+  history.replaceState(history.state, '', chapter + '/paar-' + pair.join('-'))
+})
+function railFigure(ref, compare = false) {
   const s = S[ref],
     wide = s.size[0] > s.size[1] * 4
   const info = s.paper
     ? s.info
     : C.MBS.uses.concat(C.GTN.uses).find((u) => u.ref === ref)?.text || s.info
   const body = s.img
-    ? shot({ ref }, '@' + ref, true)
+    ? shot({ ref, compare }, '@' + ref, true)
     : !s.audio
       ? ''
       : '<audio controls preload="none" aria-label="' +
@@ -1298,10 +1363,10 @@ function railFigure(ref) {
     esc([s.code, s.origin, s.date].filter(Boolean).join(' · ')) +
     '</div>' +
     '<b>' +
-    esc(s.title) +
-    '</b><p>' +
-    esc(info) +
-    '</p><small>' +
+    esc(railTitle(ref)) +
+    '</b>' +
+    (info ? '<p>' + esc(info) + '</p>' : '') +
+    '<small>' +
     esc([s.archive, s.more].filter(Boolean).join(' · ')) +
     '</small>' +
     '<div class="links">' +
@@ -1330,7 +1395,7 @@ function refLinks(s) {
   return [
     s.audio ? ext(s.audio, 'Open opname') : '',
     s.paper ? docLink(s.paper, 'Lees het onderzoek') : '',
-    s.img ? ext(s.img, 'Voorbeeld openen') : '',
+    s.img ? ext(s.fullImage || s.img, s.fullImage ? 'Grote scan openen' : 'Voorbeeld openen') : '',
     ...(s.variants || []).map((x) => ext(x.img, x.size.join(' × ') + ' px')),
     s.large ? ext(s.large, 'Groter bij Spoorwegmuseum') : '',
     s.rights ? ext(s.rights, s.credit) : '',
@@ -1937,7 +2002,7 @@ function reader(k, anchor = '') {
     '</h1>' +
     railTabs +
     (d.body
-      ? '<div class="reading">' + prose(d.body.replace(/^# [^\n]+\n/, ''), k) + '</div>'
+      ? '<div class="reading">' + prose(d.body.replace(/^# [^\n]+\n/, ''), k, anchor) + '</div>'
       : table
         ? '<p>' + ext(k, 'Gegevensbestand') + '</p>'
         : '<iframe title="' + esc(d.title) + '" src="' + esc(u) + '"></iframe>')
