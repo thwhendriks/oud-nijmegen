@@ -1,0 +1,24 @@
+// osascript -l JavaScript webkit.jxa <url> <seconden> <breed> <hoog> <wens>
+//
+// Opent een pagina in WebKit, de browsermotor van Safari, die bij macOS hoort. Zonder iets te installeren en zonder Safari zelf aan te raken.
+// wens: een bestand met daarin { pad, vak: [x, y, breed, hoog] }. Staat het er, dan komt er een beeld van de pagina op dat pad, en gaat de wens weg.
+ObjC.import('Cocoa'); ObjC.import('WebKit');
+function run([url, seconden, breed, hoog, wens]) {
+  const app = $.NSApplication.sharedApplication; app.setActivationPolicy(1); app.finishLaunching;
+  const vak = $.NSMakeRect(0, 0, +breed, +hoog), venster = $.NSWindow.alloc.initWithContentRectStyleMaskBackingDefer(vak, 0, 2, false), web = $.WKWebView.alloc.initWithFrameConfiguration(vak, $.WKWebViewConfiguration.alloc.init);
+  // Een venster dat helemaal bedekt is tekent niet. Daarom staat er een bijna doorzichtig randje van 3 punten rechts op het scherm. Het pakt geen muis en geen toetsen.
+  venster.setContentView(web); venster.setIgnoresMouseEvents(true); venster.setHasShadow(false); venster.setAlphaValue(0.02); venster.setLevel(3);
+  venster.setFrameOrigin($.NSMakePoint($.NSScreen.mainScreen.frame.size.width - 3, 40)); venster.orderFrontRegardless;
+  web.loadRequest($.NSURLRequest.requestWithURL($.NSURL.URLWithString(url)));
+  const tot = Date.now() + seconden * 1000, bestanden = $.NSFileManager.defaultManager; let bezig = false;
+  while (Date.now() < tot) {
+    const e = app.nextEventMatchingMaskUntilDateInModeDequeue(0xffffffff, $.NSDate.dateWithTimeIntervalSinceNow(0.05), $.NSDefaultRunLoopMode, true); if (!e.isNil()) app.sendEvent(e);
+    if (bezig || !bestanden.fileExistsAtPath(wens)) continue;
+    bezig = true;
+    const { pad, vak: v } = JSON.parse(ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(wens, 4, null))), hoe = $.WKSnapshotConfiguration.alloc.init; if (v) hoe.setRect($.NSMakeRect(...v));
+    web.takeSnapshotWithConfigurationCompletionHandler(hoe, (beeld) => {
+      if (beeld && !beeld.isNil()) $.NSBitmapImageRep.imageRepWithData(beeld.TIFFRepresentation).representationUsingTypeProperties(/\.jpe?g$/.test(pad) ? 3 : 4, $()).writeToFileAtomically(pad, true);
+      bestanden.removeItemAtPathError(wens, null); bezig = false;
+    });
+  }
+}

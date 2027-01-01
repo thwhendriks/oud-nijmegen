@@ -57,7 +57,7 @@ Met **Toon meetwaarden** blijft er een regel in beeld, ook met het menu dicht.
 | Beelden/s en P95 | Tussenpozen tussen getekende beelden, in een venster van vijf seconden. Het begint opnieuw na een wissel, en tussen lopen en stilstaan. Bij stilstand tekent de kijker met opzet minder |
 | Scherpte | De interne maat van het beeld |
 
-**Vergelijk hier** speelt dezelfde beweging vier keer af: A, B, B, A, met 3 s aanloop en 10 s meten. De camera volgt de tijd en niet het aantal beelden. Scherpte, detail, weer en klok staan stil, en het vooruit laden wacht. Een rit waarin de scherpte wisselt, nog iets laadt of de pagina uit beeld is, telt niet en gaat over, hoogstens drie keer. Het percentiel komt uit alle tussenpozen van beide ritten samen. Lees de uitslag in deze volgorde, zoals `oordeel` in glasproef.js:
+**Vergelijk hier** speelt dezelfde beweging vier keer af: A, B, B, A, met 3 s aanloop en 10 s meten. De camera volgt de tijd en niet het aantal beelden. Vooraf loopt de kijker de route één keer na, zodat alles binnen is. Daarna staan scherpte, weer en klok stil en wordt er niets meer bijgeladen: in alle vier de ritten is het detail precies gelijk. Een rit waarin de scherpte wisselt, toch nog iets laadt of de pagina uit beeld is, telt niet en gaat over, hoogstens drie keer. Het percentiel komt uit alle tussenpozen van beide ritten samen. Lees de uitslag in deze volgorde, zoals `oordeel` in glasproef.js:
 
 1. Deed er geen extra vlak mee, dan zegt de uitslag niets over de kosten. De kaart wijst een drukkere kijkrichting aan.
 2. Houden beide standen het tempo van het scherm bij, dan is onbekend hoeveel ruimte de videokaart nog heeft.
@@ -82,7 +82,7 @@ De verwachte verschuiving is `2 × diepte × sin(hoek) × beeldpunten per radiaa
 
 **In een schuine gevel werkt lenen in versie 7 niet.** De planner rekent erop, maar de shader wijst het af. De normaal van een hoekpunt is opgeslagen in twee keer acht bits en zit bij een schuine gevel tot 0,45° naast het vlak. Bij het tramhuisje is dat 0,31°, en `glasbeeld` kort de marge al vanaf 0,26°. Van de 64 cm blijft 38 cm over, en het portaal ligt 60 cm verder. Zo'n ruit toont alleen het omgevingsbeeld, terwijl de planner haar als bediend beschouwt. Daarom verdween de meetstaaf op 4 m, en de boom achter de bezoeker ook. Een vierde vlak verandert daar niets aan. Een controle met de exacte normaal ziet deze fout niet.
 
-Onder Glasreflecties staat **Verdeling van de vlakken**. *Zoals nu* is versie 7. *Nieuw (proef)* is [glasverdeling.js](web/volledig/glasverdeling.js). Lenen werkt daar ook in een schuine gevel (bit 6 in `stand.x`), met een eigen marge naar voren en naar achteren. De keuze van de vlakken weegt de verwachte fout van lenen af tegen wat een andere ruit verliest. Het aantal vlakken blijft gelijk, en delen gaat nooit verder dan in versie 7. `HERSTEL` in hetzelfde bestand is de keuze van versie 7 met alleen het herstelde lenen, om de twee uit elkaar te houden.
+Onder Glasreflecties staat **Verdeling van de vlakken**. *Zoals nu* is versie 7. *Nieuw (proef)* is [glasverdeling.js](web/volledig/glasverdeling.js). Na een wissel maakt de kijker alle opnamen opnieuw, net als na een sprong: anders kan een opname van de vorige verdeling blijven staan en zie je geen verschil. Lenen werkt daar ook in een schuine gevel (bit 6 in `stand.x`), met een eigen marge naar voren en naar achteren. De keuze van de vlakken weegt de verwachte fout van lenen af tegen wat een andere ruit verliest. Het aantal vlakken blijft gelijk, en delen gaat nooit verder dan in versie 7. `HERSTEL` in hetzelfde bestand is de keuze van versie 7 met alleen het herstelde lenen, om de twee uit elkaar te houden.
 
 Hoe ver zit het glas van het ideaal af, waarin elke ruit in beeld een eigen opname heeft? 100% is hetzelfde beeld zonder vlakopnamen (`glasproef.mjs winst`, stilstaand, hoogstens zes ruiten per plek, drie vlakken tenzij anders vermeld).
 
@@ -124,6 +124,9 @@ Voer vanuit `three/` de lichte controles uit.
 
 ```sh
 node gereedschap/toets_glas.mjs
+node gereedschap/toets_glasgrens.mjs
+node gereedschap/toets_glasproef.mjs
+node gereedschap/toets_glasverdeling.mjs
 node gereedschap/toets_plaatselijk.mjs
 node gereedschap/toets_reflecties.mjs
 node gereedschap/toets_reflecties.mjs /pad/naar/volledig/data/inhoud.json

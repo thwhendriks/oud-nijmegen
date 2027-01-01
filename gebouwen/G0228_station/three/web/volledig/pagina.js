@@ -511,7 +511,7 @@ function lus(nu) {
   if (kaart >= 0 && !motor.schaduwWacht) schaduwLaatst = nu;
   S.gewicht++;
   // sta je stil en is alles binnen, dan is het beeld na een tijdje af: niet meer tekenen spaart de batterij
-  if (bedekt || nu - nodigLaatst > (stroom.tekort && stroom.onderweg < stroom.tegelijk ? 45 : 160)) {
+  if (!glas?.dicht && (bedekt || nu - nodigLaatst > (stroom.tekort && stroom.onderweg < stroom.tegelijk ? 45 : 160))) {
     nodigLaatst = nu;
     // Onderweg telt vooral waar je aankomt: dan staat het daar al als je er bent.
     const v = loper.vlucht, eind = v?.pad.at(-1), straks = v && { ...motor.beeldVan({ oog: eind, yaw: v.yaw, pitch: v.pitch, fov: v.fov }), grover: grover(eind), telt: v.lopen ? 1 : 0.4 };

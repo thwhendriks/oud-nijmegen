@@ -146,7 +146,8 @@ export function kopie(uitslagen, wie) {
 /** k: wat de pagina geeft. motor, loper en S zijn die van de kijker; zet(n) zet de grens, spring(stand) gaat zonder vlucht ergens staan, laadt() zegt of er nog
  *  iets binnenkomt, wacht(aan) zet het tekenen stil, onrustig(n) laat hem doortekenen. */
 export class Vergelijking {
-  constructor(k) { this.k = k; this.bezig = this.vast = this.stop = false; this.rit = this.houding = null; }
+  // vast: het weer en de klok staan stil. dicht: er wordt ook niets bijgeladen, zodat alle vier de ritten precies hetzelfde detail hebben
+  constructor(k) { this.k = k; this.bezig = this.vast = this.dicht = this.stop = false; this.rit = this.houding = null; }
   /** Vóór elk beeld: zet de camera op zijn plek op de tijdlijn. Geeft true zolang het weer en de klok stil moeten staan. */
   rijd(nu) {
     const r = this.rit, { loper } = this.k;
@@ -225,7 +226,7 @@ export class Vergelijking {
       S.vast = S.schaal;                                                    // de scherpte van nu, voor alle vier de ritten
       for (let s = 0; s <= DUUR; s += 0.65) { meld({ tekst: 'Voorbereiden: de route wordt één keer nagelopen, zodat alles binnen is', deel: (0.1 * s) / DUUR }); this.houding = route.stand(s); loper.wakker = true; await this.totBinnen(5000); }
       raster = await this.schermtempo();
-      this.houding = route.stand(0); loper.wakker = true; await this.pauze(900); await this.totBinnen(5000);
+      this.houding = route.stand(0); loper.wakker = true; await this.pauze(900); await this.totBinnen(5000); this.dicht = true;
       for (const [beurt, stand] of VOLGORDE.entries()) {
         const grens = stand === 'A' ? a : b; let r;
         for (let poging = 1; poging <= POGINGEN && !r?.geldig; poging++) {
@@ -235,7 +236,7 @@ export class Vergelijking {
         }
         if (!r.geldig) break;
       }
-      await this.pauze(200).catch(() => {});                                // de laatste tijden van de videokaart zijn nog onderweg. Wie nu stopt heeft zijn vier ritten al
+      this.dicht = false; await this.pauze(200).catch(() => {});                                // de laatste tijden van de videokaart zijn nog onderweg. Wie nu stopt heeft zijn vier ritten al
       const u = uitslag(this.ritten, { a, b, raster });
       if (u.soort === 'ongebruikt') {
         meld({ tekst: 'Zoekt een kant waar meer glas te zien is', deel: 1 });
@@ -243,7 +244,7 @@ export class Vergelijking {
       }
       return u;
     } catch (e) { if (this.stop) return null; throw e; } finally {
-      this.rit = this.houding = null; this.bezig = this.vast = false; S.vast = voor.vast; k.zet(voor.grens); k.spring(voor.stand); slot?.release?.().catch(() => {});
+      this.rit = this.houding = null; this.bezig = this.vast = this.dicht = false; S.vast = voor.vast; k.zet(voor.grens); k.spring(voor.stand); slot?.release?.().catch(() => {});
     }
   }
   breek() { this.stop = true; this.breekAf?.(); }

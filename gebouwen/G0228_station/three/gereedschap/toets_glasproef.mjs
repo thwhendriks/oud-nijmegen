@@ -104,11 +104,13 @@ async function proef({ kost = () => 9, beschikbaar = 4, stoor = () => {}, a = 3,
   Object.assign(globalThis, { setTimeout: echt.setTimeout }); performance.now = echt.now;
   assert.ok(kijker.klaar, 'de proef kwam niet tot een einde'); if (kijker.klaar.e) throw kijker.klaar.e;
   // alles staat weer zoals het stond, ook na stoppen
-  assert.deepEqual([loper.pos, loper.yaw, loper.pitch, loper.fov, loper.rol, loper.schuif], [[1, 2, 3], 0.4, 0.1, 50, 0.02, [0.1, 0]]); assert.equal(S.vast, 0); assert.equal(motor.glasgrens, null); assert.ok(!v.bezig && !v.vast && !v.rit && !v.houding);
+  assert.deepEqual([loper.pos, loper.yaw, loper.pitch, loper.fov, loper.rol, loper.schuif], [[1, 2, 3], 0.4, 0.1, 50, 0.02, [0.1, 0]]); assert.equal(S.vast, 0); assert.equal(motor.glasgrens, null); assert.ok(!v.bezig && !v.vast && !v.dicht && !v.rit && !v.houding);
   return { u: kijker.klaar.u, meldingen, v, kijker };
 }
 {
-  const { u, meldingen } = await proef();
+  const dicht = { rit: new Set(), ervoor: new Set() }; let gereden = false;
+  const { u, meldingen } = await proef({ stoor: (r, k, v) => { if (r) { gereden = true; dicht.rit.add(v.dicht); } else if (!gereden) dicht.ervoor.add(v.dicht); } });
+  assert.deepEqual([...dicht.rit], [true], 'tijdens de ritten wordt er niets bijgeladen'); assert.ok(dicht.ervoor.has(false), 'bij het nalopen van de route juist wel');
   assert.equal(u.soort, 'schermlimiet'); assert.deepEqual(u.ritten.map((r) => r.stand + r.grens), ['A3', 'B4', 'B4', 'A3']); bijna(u.raster, 1000 / 60, 1e-6);
   for (const r of u.ritten) { assert.ok(r.geldig); bijna(vat([r]).duur, 10, 0.06); assert.ok(r.ms.length >= 597 && r.ms.length <= 600, `${r.ms.length} beelden in tien seconden`); assert.ok(Math.abs(r.gpu.length - r.ms.length) <= 1); }
   assert.ok(meldingen.some((m) => /^Voorbereiden/.test(m)) && meldingen.some((m) => /^Rit 3 van 4: stand B, hoogstens 4 vlakken\. Aanloop/.test(m)) && meldingen.some((m) => /Meet nog 5 s/.test(m)));
@@ -116,7 +118,7 @@ async function proef({ kost = () => 9, beschikbaar = 4, stoor = () => {}, a = 3,
   for (const w of ['geen naam ingevuld', 'Gelijk aan de schermlimiet', 'P95-beeldtijd: A 16,7 ms | B 16,7 ms', 'Rit 4, A (hoogstens 3 vlakken)', 'op de grens', 'Resolutie: A 1024 × 576', '2 min nadat', 'opnamen/s', 'profiel telefoon']) assert.ok(t.includes(w), w);
 }
 { const { u } = await proef({ kost: (g) => (g === 4 ? 21 : 9) }); assert.equal(u.soort, 'verschil'); bijna(u.verschil, 1000 / 60, 0.01); bijna(u.A.fps, 60, 0.3); bijna(u.B.fps, 30, 0.3); assert.ok(u.B.boven[0] > 0.99 && u.B.boven[1] === 0); bijna(u.B.gpu.mediaan, 21); }
-{ const { u } = await proef({ beschikbaar: 3, kost: () => 21 }); assert.equal(u.soort, 'ongebruikt'); assert.equal(u.extra, 0); assert.equal(u.drukst.aantal, 3); }
+{ let zoekt = null; const { u } = await proef({ beschikbaar: 3, kost: () => 21, stoor: (r, k, v) => { if (!r && v.houding && v.ritten.length === 4) zoekt = v.dicht; } }); assert.equal(zoekt, false, 'bij het zoeken naar een drukkere kant mag er weer geladen worden'); assert.equal(u.soort, 'ongebruikt'); assert.equal(u.extra, 0); assert.equal(u.drukst.aantal, 3); }
 // geen extra vlak in deze beweging, maar schuin achter de bezoeker staat wel een volle gevel
 { const { u } = await proef({ a: 2, b: 3, beschikbaar: (s, yaw) => (Math.cos(yaw - 0.4 - 0.75 * Math.PI) > 0.9 ? 3 : 2) }); assert.equal(u.soort, 'ongebruikt'); assert.equal(u.drukst.aantal, 3); bijna(Math.cos(u.drukst.yaw - 0.4), Math.cos(0.75 * Math.PI), 1e-6); }
 { const { u } = await proef({ beschikbaar: (s) => (s > 8 ? 4 : 2) }); bijna(u.extra, 0.5, 0.02); bijna(u.A.actief, 2.5, 0.03); bijna(u.B.actief, 3, 0.03); }

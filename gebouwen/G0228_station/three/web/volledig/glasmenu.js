@@ -174,7 +174,7 @@ export function maakGlasmenu({ toneel, meting, vloer, onrustig, hemel, kijker })
   // ---------------------------------------------------------------- de haakjes in de lus van pagina.js
   let laatst = 0, stilWas = false;
   return {
-    get keuze() { return keuze; }, get vast() { return proef.vast; }, get uitslagen() { return uitslagen; }, proef, venster, begin, regels: REGELS,
+    get keuze() { return keuze; }, get vast() { return proef.vast; }, get dicht() { return proef.dicht; }, get uitslagen() { return uitslagen; }, proef, venster, begin, regels: REGELS,
     /** Vóór elk beeld. Geeft true zolang het weer en de klok stil moeten staan. */
     rijd: (nu) => proef.rijd(nu),
     /** Na elk getekend beeld. */
