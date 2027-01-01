@@ -44,6 +44,42 @@ Na 145 ms stabiele keuze en bij voldoende ruimte in het rekenbudget maakt de kij
 
 **Tijd en weer.** De bewaarde lichtstand bevat zonrichting, directe en indirecte RGB-waarden, mist en natheid. Een veranderende kleur of draaiende zon kan daarmee ook bij gelijke helderheid tot een nieuwe opname leiden. Een grote verandering wist de geschiedenis van het water. Het verversen kost meerdere beelden, vooral bij de kubuskaarten.
 
+## Het aantal vlakken zelf kiezen, en meten wat dat doet
+
+Open de regel met beelden per seconde. Onder Scherpte staat **Glasreflecties**: Automatisch, of een vaste grens van 0 tot en met 4. De keuze geldt meteen, zonder herladen, en elke sessie begint weer op Automatisch. De grens staat in `motor.glasgrens`. De planner leest hem bij het volgende beeld en laat vlakken die te veel zijn in 0,26 s uitvloeien. Bij 0 komen er geen vlakopnamen meer. De omgevingskaarten, het doorzicht, het water, de vloer en het zoeken in het vorige scherm gaan gewoon door.
+
+Met **Toon meetwaarden** blijft er een regel in beeld, ook met het menu dicht.
+
+| In de regel | Hoe het geteld wordt ([glasgrens.js](web/volledig/glasgrens.js), [glasproef.js](web/volledig/glasproef.js)) |
+| --- | --- |
+| Glasvlakken, bijvoorbeeld 3 / 4 +1 | Verschillende opnamen met gewicht, voor glas dat in beeld is, en de grens van de planner. +1 is een vlak dat nog uitvloeit. Een opname voor een ruit net naast het beeld telt niet als actief en staat in de zin eronder |
+| Vernieuwd/s | Beelden waarin echt een vlak is opgenomen. Ruiten die delen en de vorige laag tellen niet dubbel |
+| Beelden/s en P95 | Tussenpozen tussen getekende beelden, in een venster van vijf seconden. Het begint opnieuw na een wissel, en tussen lopen en stilstaan. Bij stilstand tekent de kijker met opzet minder |
+| Scherpte | De interne maat van het beeld |
+
+**Vergelijk hier** speelt dezelfde beweging vier keer af: A, B, B, A, met 3 s aanloop en 10 s meten. De camera volgt de tijd en niet het aantal beelden. Scherpte, detail, weer en klok staan stil, en het vooruit laden wacht. Een rit waarin de scherpte wisselt, nog iets laadt of de pagina uit beeld is, telt niet en gaat over, hoogstens drie keer. Het percentiel komt uit alle tussenpozen van beide ritten samen. Lees de uitslag in deze volgorde, zoals `oordeel` in glasproef.js:
+
+1. Deed er geen extra vlak mee, dan zegt de uitslag niets over de kosten. De kaart wijst een drukkere kijkrichting aan.
+2. Houden beide standen het tempo van het scherm bij, dan is onbekend hoeveel ruimte de videokaart nog heeft.
+3. Wijzen de paren A-B en B-A niet dezelfde kant op, dan is er geen eenduidig verschil.
+4. Pas daarna is B min A een verschil in beeldtijd.
+
+Een ander spiegelbeeld in de ruit blijkt niet uit de teller. Controleer details altijd in het eindbeeld, met `gereedschap/glasproef.mjs`.
+
+### Wat zes vlakken zou vragen
+
+Nagerekend in de code, niet gemeten. Het menu biedt ze daarom niet aan.
+
+| Onderdeel | Nu, met 4 | Met 6 |
+| --- | --- | --- |
+| Shader en buffers | `SPIEGELS = 4`, 504 getallen in `Beeld` | 584 getallen. De lus in `glasbeeld` gaat van 4 naar 6 vlakken, met per vlak tot 8 keer lezen tijdens een overgang |
+| Lagen | 6: vier vlakken en twee die uitvloeien | 8. Dat past net: `stand.x` bewaart elke laag in drie bits |
+| Geheugen, telefoonprofiel (ook een iPad van 11 inch) | 15,9 MiB | 21,2 MiB |
+| Geheugen, computerprofiel (ook een iPad van 12,9 inch) | 35,8 MiB | 47,7 MiB |
+| Verversen | hoogstens één vlak per beeld, om de 2 tot 4 beelden | elk vlak komt pas na 12 tot 24 beelden weer aan de beurt. Bij wandelen is het oog dan 0,6 tot 1,3 m verder. Een opname vervaagt vanaf ongeveer 1 m en is bij 2,2 m weg, vlak bij het glas al eerder |
+
+Het geheugen is dus niet het grootste bezwaar. Zes vlakken helpen vooral wie stilstaat. Voor lopen moet eerst de planner vaker dan eens per beeld kunnen opnemen, en dat kost wel rekentijd.
+
 ## Rekentijd en controles
 
 Streef op deze Mac naar 60 beelden per seconde tijdens het lopen met de bestaande kijkinstellingen. Houd als eerste grens voor het gemeten GPU-venster op de gezamenlijke route een 95e percentiel van 16,7 ms aan. Noteer daarnaast de traagste afzonderlijke route, aantallen boven 25 ms en het verschil met dezelfde route op de basisversie. Het venster is een asynchrone indicatie van GPU-werk inclusief de gemeten extra opnamen en schaduw. CPU, modelkeuze, delen van de luchtberekening en presentatie vallen er geheel of gedeeltelijk buiten. Zonder GPU-tijdvragen blijven schaal en vaste limieten beschikbaar.

@@ -31,6 +31,9 @@ in the browser. Documentation is in Dutch.*
     stil staan ([issue 266](https://github.com/thwhendriks/oud-nijmegen/issues/266)).
   - Onder "Meer" kies je hoeveel motion blur je ziet als je beweegt, van 0 (uit) tot 10
     ([issue 246](https://github.com/thwhendriks/oud-nijmegen/issues/246)). Hij begint op 3.
+  - Daaronder kies je hoeveel ruiten tegelijk een eigen, scherp spiegelbeeld krijgen: vanzelf, of een vast aantal van 0 tot en met 4.
+    "Toon meetwaarden" laat zien wat dat doet, en "Vergelijk hier" speelt dezelfde beweging met twee standen af en zet de beeldtijd naast
+    elkaar ([uitleg](gebouwen/G0228_station/three/REFLECTIES.md)).
   - Benieuwd hoe goed het op jouw telefoon of computer draait? [Toestel meten](https://thwhendriks.github.io/oud-nijmegen/proef/#meten)
     zoekt het uit, ook te vinden onder "Meer". Het duurt ongeveer dertien minuten en na drie minuten is er al een eerste uitslag. Er wordt niets
     verstuurd: je kopieert de uitslag zelf ([issue 264](https://github.com/thwhendriks/oud-nijmegen/issues/264)).
