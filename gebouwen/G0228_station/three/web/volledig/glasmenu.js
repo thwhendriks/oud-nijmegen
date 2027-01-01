@@ -9,6 +9,7 @@ const stijl = `
   .keuzes .glasuitleg { margin: -4px 0 4px; font-size: .8rem; line-height: 1.35; color: var(--grijs); }
   .keuzes .glasab { display: flex; align-items: center; gap: 8px; } .keuzes .glasab label { gap: 6px; min-height: 0; }
   .keuzes select { max-width: 62vw; }
+  :is(.glasregel, .glaskaart) :is(p, th, td) { font-kerning: none; }        /* Gill Sans trekt een A anders tegen het woord ervoor aan: "opwarmen.Automatisch" */
   /* de regel in beeld: vijf getallen met hun naam eronder. Slepen om te kijken gaat er gewoon doorheen */
   .glasregel { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 0 8px; padding: 7px 12px 8px; background: rgba(214, 213, 208, .95); border: 1px solid var(--lijn); line-height: 1.2; }
   .glasregel[hidden] { display: none; } .onder > .glasregel { pointer-events: none; }
