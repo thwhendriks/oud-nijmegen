@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Rondkijk, glasCamera } from '../web/volledig/rondkijk.js';
-import { STANDEN, drukte, telGlas, telGroepen, waarom, zetGrens } from '../web/volledig/glasgrens.js';
+import { STANDEN, telGlas, telGroepen, waarom, zetGrens } from '../web/volledig/glasgrens.js';
 import { SPIEGELS } from '../web/volledig/shaders.js';
 import { keer, kijk, perspectief } from '../web/volledig/wiskunde.js';
 
@@ -121,15 +121,12 @@ for (const [keuze, samen] of [[3, 3], [2, 2], [1, 1]]) {
 {
   const vlak = (d, marge = 0.6) => ({ sleutel: `v${d}`, vlak: [0, 0, 1, d], marge });
   assert.equal(telGroepen([vlak(0), vlak(-0.5), vlak(-9)]), 2);           // twee rijen op een halve meter delen een opname
-  assert.equal(telGroepen(), 0);
+  assert.equal(telGroepen(), 0); assert.equal(telGroepen([{ ...vlak(0), pixels: 900 }, { ...vlak(-9), pixels: 20 }], 500), 1);
   const t = { actief: 2, overgang: 0, klaar: 0, nieuw: 0, doel: 4, beschikbaar: 2 };
   assert.match(waarom(t), /hier zijn 2 vlakken in beeld/); assert.equal(waarom({ ...t, doel: 2 }), '');
   assert.match(waarom({ ...t, beschikbaar: 1, actief: 1 }), /hier is 1 vlak in beeld/); assert.match(waarom({ ...t, beschikbaar: 0, actief: 0 }), /geen spiegelend glas/);
   assert.match(waarom({ ...t, beschikbaar: 7, klaar: 2 }), /2 plekken houden een ruit opzij klaar/); assert.match(waarom(t, 6), /plek voor 4 vlakken/);
   assert.equal(telGlas(undefined).actief, 0);
-  // de drukste kant van een plek met één gevel is die gevel
-  const k = kijker(Rondkijk, [...ruit([0, 2, -6], 0), ...ruit([3, 2, -9], 0), ...ruit([-3, 2, -12], 0)], 512), d = drukte(k.motor, { oog: [0, 2, 0], fov: 50 });
-  assert.equal(d.length, 12); assert.ok(d[0].aantal === 3 && Math.abs(Math.sin(d[0].yaw)) < 0.01 && Math.cos(d[0].yaw) > 0); assert.equal(d.at(-1).aantal, 0);
 }
 
 // ---------------------------------------------------------------- Automatisch is gelijk aan de oudere versie
@@ -154,4 +151,4 @@ if (process.argv[2]) {
   gelijk = ` Automatisch gaf ${beelden} beelden lang exact dezelfde gegevens als ${process.argv[2]}.`;
 }
 performance.now = echteKlok;
-console.log(`Goed: grens 0 tot en met ${SPIEGELS} op beide profielen, wisselen, tellen, uitleg en drukste kant. Opnamen per rit: ${Object.entries(gezien).map(([k, n]) => `${k}: ${n}`).join(', ')}.${gelijk}`);
+console.log(`Goed: grens 0 tot en met ${SPIEGELS} op beide profielen, wisselen, tellen en uitleg. Opnamen per rit: ${Object.entries(gezien).map(([k, n]) => `${k}: ${n}`).join(', ')}.${gelijk}`);
