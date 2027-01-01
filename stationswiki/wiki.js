@@ -288,7 +288,14 @@ function floorNotice() {
 
 const keyLink = (k, title) => '<a href="#' + k + '">' + esc(title || k + ' · ' + C[k].title) + '</a>'
 const ext = (u, t) =>
-  u ? '<a target="_blank" rel="noopener" href="' + esc(u) + '">' + esc(t) + ' ↗</a>' : ''
+  u
+    ? '<a target="_blank" rel="noopener" href="' +
+      esc(u) +
+      '">' +
+      esc(t) +
+      (u.startsWith('http://') ? ' (pdf via HTTP)' : '') +
+      ' ↗</a>'
+    : ''
 const docurl = (u, fragment = '') =>
   '#lees/' + encodeURIComponent(u) + (fragment ? '/' + encodeURIComponent(fragment) : '')
 const docLink = (u, t) => '<a href="' + esc(docurl(u)) + '">' + esc(t || D[u].title) + '</a>'
@@ -298,9 +305,48 @@ function urlTo(raw, base) {
   if (publicSite && !/^https?:\/\//i.test(raw)) return ['', false]
   return [raw, true]
 }
+// De webeditie bewaart de openbare tabellen in het register, zonder losse mediabestanden.
+const downloads = D['tram-en-trein'].downloads
+function csvLink(name, title) {
+  if (!has(downloads, name)) throw new Error('Onbekende tabel ' + name)
+  return (
+    '<button type="button" class="csvLink" data-csv="' +
+    esc(name) +
+    '">' +
+    esc(title) +
+    ' ↓ CSV</button>'
+  )
+}
+$('reader').addEventListener('click', (e) => {
+  const button = e.target.closest('button[data-csv]')
+  if (!button) return
+  const name = button.dataset.csv
+  if (!has(downloads, name)) return
+  const file = new Blob(['\ufeff', downloads[name]], { type: 'text/csv;charset=utf-8' })
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(file)
+  link.download = name
+  document.body.append(link)
+  link.click()
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000)
+})
+
 function link(raw, t, base) {
+  if (raw.startsWith('#csv/')) return csvLink(raw.slice(5), t)
   const [url, out] = urlTo(raw, base)
   if (!url) return esc(t)
+  if (D[base]?.tab && /^https:\/\/upload\.wikimedia\.org\/[^#]+\.mp3#t=\d+$/.test(raw)) {
+    return (
+      '<a class="listen" href="' +
+      esc(url) +
+      '" title="Luister vanaf ' +
+      esc(t) +
+      '">▶ ' +
+      esc(t) +
+      '</a>'
+    )
+  }
   return out ? ext(url, t) : '<a href="' + esc(url) + '">' + esc(t) + '</a>'
 }
 function inline(s, base) {
@@ -341,6 +387,12 @@ function prose(txt, base) {
       continue
     }
     s = s.trim()
+    const mediaRow = D[base]?.tab && s.match(/^<!-- media ([\w -]+) -->$/)
+    if (mediaRow) {
+      stop()
+      out += '<div class="railMedia">' + mediaRow[1].split(/\s+/).map(railFigure).join('') + '</div>'
+      continue
+    }
     if (s.startsWith('|') && s.endsWith('|')) {
       if (ul) stop()
       if (/^[| :\-]+$/.test(s)) continue
@@ -1222,9 +1274,62 @@ const shot = (u, key, lazy = false) =>
   '">' +
   med(u, false, lazy) +
   '<span>Vergroot ↗</span></button>'
+function railFigure(ref) {
+  const s = S[ref],
+    wide = s.size[0] > s.size[1] * 4
+  const info = s.paper
+    ? s.info
+    : C.MBS.uses.concat(C.GTN.uses).find((u) => u.ref === ref)?.text || s.info
+  const body = s.img
+    ? shot({ ref }, '@' + ref, true)
+    : !s.audio
+      ? ''
+      : '<audio controls preload="none" aria-label="' +
+        esc(s.title) +
+        '" src="' +
+        esc(s.audio) +
+        '"></audio>'
+  return (
+    '<figure' +
+    (wide ? ' class="plan"' : '') +
+    '>' +
+    body +
+    '<figcaption><div class="kind">' +
+    esc([s.code, s.origin, s.date].filter(Boolean).join(' · ')) +
+    '</div>' +
+    '<b>' +
+    esc(s.title) +
+    '</b><p>' +
+    esc(info) +
+    '</p><small>' +
+    esc([s.archive, s.more].filter(Boolean).join(' · ')) +
+    '</small>' +
+    '<div class="links">' +
+    ext(s.url, 'Open de bron') +
+    (s.audio ? ext(s.audio, 'Open opname') : '') +
+    '</div></figcaption></figure>'
+  )
+}
+// De luisterpunten bedienen de bijbehorende speler. De originele opname blijft intact.
+$('reader').addEventListener('click', (e) => {
+  const a = e.target.closest('a.listen')
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+  const players = [...$('reader').querySelectorAll('audio')]
+  const player = players.find((p) => p.src === a.href.split('#')[0])
+  if (!player) return
+  e.preventDefault()
+  for (const p of players) if (p !== player) p.pause()
+  player.currentTime = Number(a.hash.slice(3))
+  player.play().catch((err) => {
+    if (err.name !== 'AbortError') msg('Open de opname via de link bij de speler.')
+  })
+  player.focus()
+})
 function refLinks(s) {
   const m = s.url?.split('#')
   return [
+    s.audio ? ext(s.audio, 'Open opname') : '',
+    s.paper ? docLink(s.paper, 'Lees het onderzoek') : '',
     s.img ? ext(s.img, 'Voorbeeld openen') : '',
     ...(s.variants || []).map((x) => ext(x.img, x.size.join(' × ') + ' px')),
     s.large ? ext(s.large, 'Groter bij Spoorwegmuseum') : '',
@@ -1687,7 +1792,11 @@ function catalog(pg = 0) {
     origin = $('origin').value,
     local = $('local').value
   const matches = (
-    part ? canonical.filter((k) => S[k].cards.includes(part)) : sourcesMatching(q)
+    part
+      ? canonical.filter(
+          (k) => S[k].cards.includes(part) || (S[k].paper && S[k].paper === C[part].guide),
+        )
+      : sourcesMatching(q)
   ).filter((k) => {
     const s = S[k]
     return (
@@ -1740,6 +1849,7 @@ function clearCatalog(val = '') {
 }
 $('srst').onclick = () => clearCatalog()
 const docKinds = ['Brononderzoek', 'Kamerhoofdstukken', 'Werkwijze']
+docKinds.unshift('Tram en trein')
 const docLabel = (k) =>
   ({
     Kamerhoofdstukken: 'Per gebouwdeel',
@@ -1792,19 +1902,40 @@ function reader(k, anchor = '') {
     u = k + (anchor ? '#' + anchor : '')
   if (!has(D, k)) return ($('reader').innerHTML = '<a href="#onderzoek">Terug naar alle onderzoeken</a>')
   const table = k.endsWith('.csv')
+  const railTabs = d.tab
+    ? '<nav class="tabs" aria-label="Tram en trein">' +
+      papers
+        .filter((p) => D[p].tab)
+        .map(
+          (p) =>
+            '<a href="' +
+            esc(docurl(p)) +
+            '"' +
+            (p === k ? ' aria-current="page"' : '') +
+            '>' +
+            esc(D[p].tab) +
+            '</a>',
+        )
+        .join('') +
+      '</nav>'
+    : ''
+  if (d.album) collection = d.album.map((ref) => ({ ref }))
   const guide = $('mapHelp').getAttribute('href') === docurl(k)
   const mapTarget = guide
     ? levelPath(floor, view.value, !browsing && shown.has(chosen) ? chosen : '')
     : $('tabMap').getAttribute('href')
   $('reader').innerHTML =
     '<div class="links"><a href="#onderzoek">← Onderzoek</a>' +
-    (guide || browsing
-      ? '<a href="' + esc(mapTarget) + '">Terug naar de kaart</a>'
-      : keyLink(chosen, 'Terug naar ' + C[chosen].title)) +
+    (d.tab
+      ? keyLink('GTN', 'Tramhuisje') + keyLink('MBS', 'Wachtlokaal')
+      : guide || browsing
+        ? '<a href="' + esc(mapTarget) + '">Terug naar de kaart</a>'
+        : keyLink(chosen, 'Terug naar ' + C[chosen].title)) +
     (publicSite ? '' : ext(u, 'Afzonderlijk openen')) +
     '</div><h1>' +
     esc(d.title) +
     '</h1>' +
+    railTabs +
     (d.body
       ? '<div class="reading">' + prose(d.body.replace(/^# [^\n]+\n/, ''), k) + '</div>'
       : table
@@ -1982,6 +2113,12 @@ function route() {
   ]) {
     if (type === p) $(x).setAttribute('aria-current', 'page')
     else $(x).removeAttribute('aria-current')
+  }
+  if ($('tabRail')) {
+    if (type === 'reader' && D[part]?.tab) {
+      $('tabDocs').removeAttribute('aria-current')
+      $('tabRail').setAttribute('aria-current', 'page')
+    } else $('tabRail').removeAttribute('aria-current')
   }
   if (type !== 'atlas') {
     window.scrollTo(0, 0)
