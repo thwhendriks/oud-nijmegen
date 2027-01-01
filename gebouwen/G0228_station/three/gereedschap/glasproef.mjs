@@ -3,7 +3,7 @@
 //   node gereedschap/glasproef.mjs <site> <uit> <proef> [naam=waarde ...]
 //
 // site: een gebouwde map met data/ en lib/ (delen.mjs). De scripts en stijlen komen uit web/volledig naast dit bestand, of uit CODE=<map>.
-// proef: bediening, staaf, schuin, gelijk of vergelijk (zie PROEVEN onderaan). Beelden en resultaat.json komen in <uit>/<proef>.
+// proef: bediening, staaf, schuin, ruiten, verdeling, vergelijk of gelijk (zie PROEVEN onderaan). Beelden en resultaat.json komen in <uit>/<proef>.
 // Extra naam=waarde gaat als zoekwoord naar de pagina, bijvoorbeeld soort=regen of computer=1. Zonder computer=1 geldt het telefoonprofiel.
 //
 // De roze meetstaaf bestaat alleen hier: de proefserver zet er één regel voor in motor.js bij, en alleen de vlakopnamen tekenen hem.
@@ -29,10 +29,11 @@ function zoekBrowser() {
 
 // ---------------------------------------------------------------- de server: de gegevens van de site met de code van nu
 const SOORT = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
+let nu = code;                              // de proef gelijk wisselt hem
 const STAAFPLEK = '    if (glas && ruiten.length)';
 const server = createServer((vraag, antwoord) => {
   const pad = decodeURIComponent(new URL(vraag.url, 'http://x').pathname).slice(1) || 'index.html';
-  const eigen = /^[\w-]+\.(js|css)$/.test(pad) && existsSync(join(code, pad)), f = eigen ? join(code, pad) : join(bron, pad);
+  const eigen = /^[\w-]+\.(js|css)$/.test(pad) && existsSync(join(nu, pad)), f = eigen ? join(nu, pad) : join(bron, pad);
   if (pad.includes('..') || !statSync(f, { throwIfNoEntry: false })?.isFile()) { antwoord.writeHead(404).end(); return; }
   antwoord.setHeader('content-type', SOORT[extname(f)] || 'application/octet-stream');
   if (pad === 'index.html' || /^film\/.*\.js$/.test(pad) || pad === 'motor.js') {
@@ -51,6 +52,13 @@ function hulp() {
     async beelden(n) { for (let i = 0; i < n; i++) await raf(); },
     zet({ oog, yaw, pitch = 0, fov = 55 }) { v.loper.zet({ oog, yaw, pitch, fov }); v.S.direct = 6; v.S.stil = 0; v.S.gewicht = 0; v.S.gewogen = false; v.motor.lijstNieuw = true; v.onrustig(65); },
     volg({ oog, yaw, pitch = 0 }) { Object.assign(v.loper, { pos: [...oog], yaw, pitch, wakker: true }); },
+    /** Vanaf nu een klok die per beeld precies 1/60 s verder gaat, en pas een volgend beeld als de videokaart klaar is. */
+    klokVast() {
+      let t = 1e6; const m = v.motor, k = m.rond, echt = requestAnimationFrame.bind(window), rij = []; let bezig = false; performance.now = () => t;
+      m.vragen = null; Object.assign(m.meting, { gpu: 0, venster: 0 }); m.nr = 102400; m.peiling = null; Object.assign(k, { kosten: 0, belasting: 0, druk: false, pas: 0, vaart: 0, wanneer: 0, krapTot: 0, dwarsTot: 0, zij: null });
+      const tik = async () => { await v.motor.device.queue.onSubmittedWorkDone(); await new Promise((ok) => setTimeout(ok, 0)); await new Promise((ok) => setTimeout(ok, 0)); t += 1000 / 60; bezig = false; for (const f of rij.splice(0)) f(t); };
+      window.requestAnimationFrame = (f) => { rij.push(f); if (!bezig) { bezig = true; echt(tik); } return 0; };
+    },
     laadt: () => v.stroom.onderweg > 0 || v.stroom.binnen.length > 0 || v.texturen.onderweg > 0 || v.planten.nog > 0,
     async rustig(n = 45, hoogstens = 20000) { const t = performance.now(); while ((v.S.direct || v.weer?.meteen || v.S.stil < n || H.laadt()) && performance.now() - t < hoogstens) await raf(); await H.beelden(3); return !H.laadt(); },
     tel() { const r = v.motor.rond; return { nr: r.nr, beelden: r.beelden.filter((b) => b.nu).map((b) => [b.sleutel, +r.gegevens[b.i * 40 + 5].toFixed(3), !!b.gaat]) }; },
@@ -72,41 +80,66 @@ function hulp() {
       const q = p.map((w, i) => w + langs * t[i]), oog = q.map((w, i) => w + afstand * (n[i] - (t[i] * in_(x.map((a, j) => a - q[j]), t)) / ver(x)));
       return { oog, yaw: Math.atan2(oog[0] - q[0], oog[2] - q[2]), pitch: 0 };
     },
-    async maakStaaf(x, maat = [0.14, 0.42, 0.14]) {
-      const m = v.motor, d = m.device, code = `
-        @group(0) @binding(0) var<uniform> vp: mat4x4f;
+    /** Maakt de staaf. Daarna kiest window.staaf = [x, y, z] zijn plek, en null haalt hem weg. window.roze = vlak maakt de hele opname van dat vlak roze. */
+    async maakStaaf(maat = [0.14, 0.42, 0.14]) {
+      const m = v.motor, d = m.device, G = GPUBufferUsage, plek = d.createBuffer({ size: 32, usage: G.UNIFORM | G.COPY_DST }), code = `
+        struct Plek { p: vec4f, maat: vec4f };
+        @group(0) @binding(0) var<uniform> vp: mat4x4f; @group(0) @binding(1) var<uniform> s: Plek;
         @vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+          if (s.p.w > 1.5) { return vec4f(f32((i << 1u) & 2u) * 2.0 - 1.0, f32(i & 2u) * 2.0 - 1.0, 0.5, 1.0); }
           let j = array<u32, 36>(0,1,2,1,2,3,4,5,6,5,6,7,0,1,4,1,4,5,2,3,6,3,6,7,0,2,4,2,4,6,1,3,5,3,5,7)[i];
-          let h = vec3f(f32(j & 1u), f32((j >> 1u) & 1u), f32((j >> 2u) & 1u)) - 0.5;
-          return vp * vec4f(vec3f(${x.join(',')}) + h * vec3f(${maat.join(',')}), 1.0); }
+          return vp * vec4f(s.p.xyz + (vec3f(f32(j & 1u), f32((j >> 1u) & 1u), f32((j >> 2u) & 1u)) - 0.5) * s.maat.xyz, 1.0); }
         @fragment fn fs() -> @location(0) vec4f { return vec4f(4.0, 0.0, 4.0, 1.0); }`;
-      const module = d.createShaderModule({ code });
-      const pipe = await d.createRenderPipelineAsync({ layout: 'auto', vertex: { module, entryPoint: 'vs' }, fragment: { module, entryPoint: 'fs', targets: [{ format: m.beeldFormaat }] }, depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'greater' } });
-      const groep = d.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: m.rondBuf } }] });
-      window.staafAan = true;
+      const module = d.createShaderModule({ code }), maak = (depthCompare) => d.createRenderPipelineAsync({ layout: laag, vertex: { module, entryPoint: 'vs' }, fragment: { module, entryPoint: 'fs', targets: [{ format: m.beeldFormaat }] }, depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare } });
+      const groepLaag = d.createBindGroupLayout({ entries: [0, 1].map((binding) => ({ binding, visibility: GPUShaderStage.VERTEX, buffer: { type: 'uniform' } })) }), laag = d.createPipelineLayout({ bindGroupLayouts: [groepLaag] });
+      const [echt, vol] = await Promise.all([maak('greater'), maak('always')]), groep = d.createBindGroup({ layout: groepLaag, entries: [{ binding: 0, resource: { buffer: m.rondBuf } }, { binding: 1, resource: { buffer: plek } }] });
       // rondData[269] is 3 in een opname, en alleen een vlakopname heeft een snijvlak: niet in de kubussen van de ruimten
-      window.tekenStaaf = (p) => { if (!window.staafAan || m.rondData[269] !== 3 || Math.hypot(...m.rondData.subarray(272, 275)) < 0.5) return; p.setPipeline(pipe); p.setBindGroup(0, groep); p.draw(36); };
+      window.tekenStaaf = (p) => {
+        const n = m.rondData.subarray(272, 275); if (m.rondData[269] !== 3 || Math.hypot(...n) < 0.5) return;
+        const roos = window.roze && n[0] * window.roze[0] + n[1] * window.roze[1] + n[2] * window.roze[2] > 0.9999 && Math.abs(m.rondData[275] - 0.045 - window.roze[3]) < 0.021;
+        if (!roos && !window.staaf) return;
+        d.queue.writeBuffer(plek, 0, Float32Array.of(...(window.staaf || [0, 0, 0]), roos ? 2 : 1, ...maat, 0));
+        p.setPipeline(roos ? vol : echt); p.setBindGroup(0, groep); p.draw(roos ? 3 : 36);
+      };
     },
-    /** Roze beeldpunten in het eindbeeld, geteld in een vierkant rond het midden. Leest het opgestapelde beeld, dus wat naar het scherm gaat. */
-    async roze(half = 16, midden = [0.5, 0.5]) {
-      const m = v.motor, d = m.device, [B, Hh] = m.uit, n = 2 * half, x0 = Math.round(B * midden[0]) - half, y0 = Math.round(Hh * midden[1]) - half, G = GPUBufferUsage;
-      const b = d.createBuffer({ size: n * n * 16, usage: G.STORAGE | G.COPY_SRC }), l = d.createBuffer({ size: n * n * 16, usage: G.MAP_READ | G.COPY_DST });
-      H.roosP ||= await d.createComputePipelineAsync({ layout: 'auto', compute: { module: d.createShaderModule({ code: `@group(0) @binding(0) var t: texture_2d<f32>; @group(0) @binding(1) var<storage, read_write> u: array<vec4f>; override n: u32 = 32; override x0: i32 = 0; override y0: i32 = 0;
-        @compute @workgroup_size(8, 8) fn cs(@builtin(global_invocation_id) i: vec3u) { if (i.x < n && i.y < n) { u[i.y * n + i.x] = textureLoad(t, vec2i(i.xy) + vec2i(x0, y0), 0); } }` }), entryPoint: 'cs', constants: { n, x0, y0 } } });
-      const e = d.createCommandEncoder(), c = e.beginComputePass();
-      c.setPipeline(H.roosP); c.setBindGroup(0, d.createBindGroup({ layout: H.roosP.getBindGroupLayout(0), entries: [{ binding: 0, resource: m.stapel[m.tel].createView() }, { binding: 1, resource: { buffer: b } }] })); c.dispatchWorkgroups(Math.ceil(n / 8), Math.ceil(n / 8)); c.end();
-      e.copyBufferToBuffer(b, 0, l, 0, n * n * 16); d.queue.submit([e.finish()]); await l.mapAsync(GPUMapMode.READ);
-      const u = new Float32Array(l.getMappedRange()), bel = 2 ** v.S.stops; let tel = 0;
-      // roze is magenta: rood en blauw allebei duidelijk boven groen, in het licht zoals het op het scherm komt
-      for (let i = 0; i < n * n; i++) if (Math.min(u[i * 4], u[i * 4 + 2]) * bel - u[i * 4 + 1] * bel > 0.05) tel++;
-      l.unmap(); l.destroy(); b.destroy();
-      return tel;
+    /** Waar hoort een staaf te staan om vanaf hier midden op deze plek van de ruit te spiegelen? */
+    plekVoor(p, vlak, ver = 3) { const o = v.loper.oog, d = p.map((w, i) => w - o[i]), l = Math.hypot(...d), r = d.map((w) => w / l), q = 2 * r.reduce((s, w, i) => s + w * vlak[i], 0); return p.map((w, i) => w + ver * (r[i] - q * vlak[i])); },
+    /** En andersom: waar op het scherm (0..1) is het spiegelbeeld van x in dit vlak te zien? null: achter je of buiten beeld. */
+    opScherm(x, vlak) { const a = 2 * (x[0] * vlak[0] + x[1] * vlak[1] + x[2] * vlak[2] - vlak[3]), q = x.map((w, i) => w - a * vlak[i]), m = v.motor.vp, [u, h, w] = [0, 1, 3].map((k) => m[k] * q[0] + m[4 + k] * q[1] + m[8 + k] * q[2] + m[12 + k]); return w > 0 && Math.abs(u) < w && Math.abs(h) < w ? [0.5 + u / w / 2, 0.5 - h / w / 2] : null; },
+    /** Laat alle vlakken opnieuw opnemen, ook bij een stilstaande camera: er is iets veranderd aan wat ze spiegelen. */
+    opnieuw() { for (const b of v.motor.rond.beelden) b.licht += 9; v.S.gewicht = 0; v.S.stil = 3; v.onrustig(30); },
+    /** Zet het weer stil, zodat twee beelden na elkaar alleen door de proef verschillen. */
+    weerStil(aan = true) { if (v.glas) v.glas.proef.vast = aan; else if (v.weer) v.weer.stap = ((f) => function (dt, ...w) { return f.call(this, aan ? 0 : dt, ...w); })(v.weer.stap); },
+    /** Leest een stuk van het opgestapelde beeld: wat naar het scherm gaat, in lineair licht maal de belichting. midden in delen van het scherm. */
+    async lees(breed, hoog, midden = [0.5, 0.5]) {
+      const m = v.motor, d = m.device, [B, Hh] = m.uit, G = GPUBufferUsage, x0 = Math.max(0, Math.min(B - breed, Math.round(B * midden[0] - breed / 2))), y0 = Math.max(0, Math.min(Hh - hoog, Math.round(Hh * midden[1] - hoog / 2)));
+      H.leesP ||= await d.createComputePipelineAsync({ layout: 'auto', compute: { module: d.createShaderModule({ code: `@group(0) @binding(0) var t: texture_2d<f32>; @group(0) @binding(1) var<storage, read_write> u: array<vec2u>; @group(0) @binding(2) var<uniform> k: vec4i;
+        @compute @workgroup_size(8, 8) fn cs(@builtin(global_invocation_id) i: vec3u) { let g = vec2i(i.xy); if (g.x < k.z && g.y < k.w) { let c = textureLoad(t, g + k.xy, 0); u[i.y * u32(k.z) + i.x] = vec2u(pack2x16float(c.rg), pack2x16float(c.ba)); } }` }), entryPoint: 'cs' } });
+      const n = breed * hoog * 8, b = d.createBuffer({ size: n, usage: G.STORAGE | G.COPY_SRC }), l = d.createBuffer({ size: n, usage: G.MAP_READ | G.COPY_DST }), k = d.createBuffer({ size: 16, usage: G.UNIFORM | G.COPY_DST });
+      d.queue.writeBuffer(k, 0, Int32Array.of(x0, y0, breed, hoog));
+      const e = d.createCommandEncoder(), c = e.beginComputePass(), bel = 2 ** v.S.stops;
+      c.setPipeline(H.leesP); c.setBindGroup(0, d.createBindGroup({ layout: H.leesP.getBindGroupLayout(0), entries: [{ binding: 0, resource: m.stapel[m.tel].createView() }, { binding: 1, resource: { buffer: b } }, { binding: 2, resource: { buffer: k } }] })); c.dispatchWorkgroups(Math.ceil(breed / 8), Math.ceil(hoog / 8)); c.end();
+      e.copyBufferToBuffer(b, 0, l, 0, n); d.queue.submit([e.finish()]); await l.mapAsync(GPUMapMode.READ);
+      const h = new Uint16Array(l.getMappedRange()), uit = new Float32Array(breed * hoog * 3);
+      for (let i = 0; i < breed * hoog; i++) for (let q = 0; q < 3; q++) { const w = h[i * 4 + q], x = (w >> 10) & 31; uit[i * 3 + q] = (w >> 15 ? -1 : 1) * (x ? 2 ** (x - 15) * (1 + (w & 1023) / 1024) : 2 ** -14 * ((w & 1023) / 1024)) * bel; }
+      l.unmap(); l.destroy(); b.destroy(); k.destroy();
+      return uit;
     },
+    /** Roze beeldpunten in een vierkant van 32 × 32 rond deze plek in het eindbeeld: rood en blauw allebei duidelijk boven groen. */
+    async roos(midden = [0.5, 0.5], zijde = 32) { const u = await H.lees(zijde, zijde, midden); let n = 0; for (let i = 0; i < u.length; i += 3) if (Math.min(u[i], u[i + 2]) - u[i + 1] > 0.05) n++; return n; },
+    regel(welke) { v.motor.glasregel = welke ? v.glas.regels[welke] : null; },
+    grens(n) { v.motor.glasgrens = n; },
+    vlakken: () => v.motor.rond.beelden.filter((b) => b.nu && !b.gaat).map((b) => b.sleutel),
   };
 }
 
 // ---------------------------------------------------------------- de proeven
 const AFSTANDEN = [1.5, 4, 8, 12, 16, 24, 32], STANDEN = ['null', '0', '1', '2', '3', '4'];
+/** [naam, verdeelregel, grens]: versie 7 zoals hij is, met een vierde vlak erbij, en met evenveel vlakken maar anders verdeeld. */
+const VARIANTEN = [['versie 7', null, null], ['vier vlakken', null, 4], ['op verschuiving', 'verschuiving', null]];
+/** Plekken om de verdeling te beoordelen: [naam, { oog, yaw, pitch }]. De plekken voor het tramhuisje komen uit H.voor. */
+const PLEKKEN = [['perron', { oog: [-24.36, 2.23, -19], yaw: Math.PI, pitch: 0.1 }], ['langs de perrongevel', { oog: [-45, 2.3, -19], yaw: 4.2, pitch: 0.1 }], ['plein', { oog: [-14, 1.8, 21], yaw: 0, pitch: 0.05 }], ['tramhuisje opzij', { oog: [-15.5, 1.8, 25.4], yaw: 1, pitch: 0 }], ['hal', { oog: [5, 2.3, -6], yaw: 2.2, pitch: 0.12 }]];
+const begin = (tab) => tab.evaluate(async () => { H.weerStil(); H.zet({ oog: [-15.5, 1.8, 25.4], yaw: 1 }); await H.rustig(); await H.maakStaaf(); window.doel = H.ruit(); return window.doel; });
 const PROEVEN = {
   /** Elke stand via de keuzelijst, zonder herladen. Blijven camera, tijd en weer staan? Klopt de teller, en stopt het opnemen bij nul? */
   async bediening({ tab, foto, r }) {
@@ -129,6 +162,123 @@ const PROEVEN = {
     }
     r.goed = r.standen.every((s) => s.gekozen === s.stand && s.zelfde && s.meest <= s.doel && (s.stand === 'null' || s.doel === +s.stand) && (s.stand !== '0' || (!s.opnamen && !s.meest)));
   },
+  /** De roze staaf op alle zeven afstanden voor de etalage van het tramhuisje, geteld in het eindbeeld. */
+  async staaf({ tab, foto, r }) {
+    r.doel = await begin(tab); r.rijen = [];
+    for (const [naam, regel, grens] of [...VARIANTEN, ['zonder staaf', null, null]]) for (const a of AFSTANDEN) {
+      const m = await tab.evaluate(async ({ regel, grens, a, aan }) => { H.regel(regel); H.grens(grens); window.staaf = aan ? doel.x : null; H.zet(H.voor(doel, a)); const af = await H.rustig(40); return { roze: await H.roos(), vlakken: H.vlakken(), af }; }, { regel, grens, a, aan: naam !== 'zonder staaf' });
+      r.rijen.push({ naam, a, ...m }); await foto(`${naam.replaceAll(' ', '-')}-${a}`, { clip: { x: 440, y: 210, width: 400, height: 300 } });
+      console.log(naam, a, m.roze, m.vlakken.join(' '));
+    }
+    const ziet = (naam) => r.rijen.filter((x) => x.naam === naam).map((x) => x.roze > 0);
+    r.goed = ziet('zonder staaf').every((x) => !x) && ziet('op verschuiving').every(Boolean);
+  },
+  /** Schuin langs de etalage lopen, van 6 naar 2,2 m en terug. In elk beeld: is de staaf te zien waar hij hoort? */
+  async schuin({ tab, r }) {
+    await begin(tab); r.rijen = [];
+    for (const [naam, regel, grens] of VARIANTEN) for (const richting of ['naar de ruit', 'van de ruit af']) {
+      const m = await tab.evaluate(async ({ regel, grens, terug }) => {
+        const { p, vlak, x } = doel, t = [-vlak[2], 0, vlak[0]], plek = (f) => { const g = terug ? 1 - f : f, e = 6 - 3.8 * g, l = -2.5 + 2.28 * g, oog = p.map((w, i) => w + e * vlak[i] + l * t[i]); return { oog, yaw: Math.atan2(oog[0] - p[0], oog[2] - p[2]) }; };
+        H.regel(regel); H.grens(grens); window.staaf = x; H.zet(plek(0)); await H.rustig(40);
+        const n = 180, lees = []; let wissels = 0, was = '';
+        for (let i = 0; i < n; i++) { H.volg(plek(i / (n - 1))); await H.raf(); const s = H.opScherm(x, vlak), nu = H.vlakken().sort().join(' '); if (was && nu !== was) wissels++; was = nu; if (s && i > 2) lees.push(H.roos(s)); }
+        const roze = await Promise.all(lees); let gat = 0, langst = 0; for (const q of roze) { gat = q < 8 ? gat + 1 : 0; langst = Math.max(langst, gat); }
+        return { beelden: roze.length, weg: roze.filter((q) => q < 8).length, langst, wissels, roze };
+      }, { regel, grens, terug: richting !== 'naar de ruit' });
+      r.rijen.push({ naam, richting, ...m }); console.log(naam, richting, `${m.weg} van ${m.beelden} beelden zonder staaf, langste gat ${m.langst}, ${m.wissels} wissels`);
+    }
+    r.goed = r.rijen.filter((x) => x.naam === 'op verschuiving').every((x) => x.langst <= 2);
+  },
+  /** Elke ruit in beeld krijgt zijn eigen staaf op 3 m: welke ruit verliest zijn spiegelbeeld bij welke verdeling? */
+  async ruiten({ tab, foto, r }) {
+    await begin(tab); r.rijen = [];
+    const plekken = [...(opties.plek ? [] : AFSTANDEN.map((a) => [`tramhuisje ${a} m`, a])), ...PLEKKEN].filter(([n]) => !opties.plek || n.includes(opties.plek));
+    for (const [waar, plek] of plekken) {
+      const ruiten = await tab.evaluate(async (plek) => {
+        H.regel(null); H.grens(null); window.staaf = null; H.zet(typeof plek === 'number' ? H.voor(doel, plek) : plek); await H.rustig(40);
+        const per = new Map(); for (const f of H.v.motor.rond.lijst) if (f.punt && f.pixels > 400) per.set(f.sleutel, { sleutel: f.sleutel, punt: f.punt, vlak: f.vlak, pixels: f.pixels });
+        return [...per.values()].sort((a, b) => b.pixels - a.pixels).slice(0, 6);
+      }, plek);
+      for (const ruit of ruiten) {
+        const m = await tab.evaluate(async (ruit) => {
+          window.staaf = H.plekVoor(ruit.punt, ruit.vlak); const uit = {};
+          for (const [naam, regel] of [['eigen', { kies: (l) => l.filter((f) => f.sleutel === ruit.sleutel).map((f) => Object.assign(f, { marge: 0.03 })), marge: (b, doel) => doel, samen: 0.03 }], ['oud', null], ['nieuw', H.v.glas.regels.verschuiving]]) {
+            H.v.motor.glasregel = regel; H.grens(naam === 'eigen' ? 1 : null); H.opnieuw(); await H.beelden(46);
+            uit[naam] = await H.roos(H.opScherm(window.staaf, ruit.vlak) || [0.5, 0.5]); uit[`${naam}Vlakken`] = H.vlakken();
+          }
+          return uit;
+        }, ruit);
+        r.rijen.push({ waar, ...ruit, ...m }); console.log(waar, ruit.sleutel, Math.round(ruit.pixels), `eigen ${m.eigen}, oud ${m.oud}, nieuw ${m.nieuw}`);
+      }
+    }
+    const telt = r.rijen.filter((x) => x.eigen > 7), ziet = (k) => telt.filter((x) => x[k] > 7);
+    r.samen = { ruiten: telt.length, oud: ziet('oud').length, nieuw: ziet('nieuw').length, pixelsOud: Math.round(ziet('oud').reduce((s, x) => s + x.pixels, 0)), pixelsNieuw: Math.round(ziet('nieuw').reduce((s, x) => s + x.pixels, 0)), pixels: Math.round(telt.reduce((s, x) => s + x.pixels, 0)) };
+    console.log(JSON.stringify(r.samen)); r.goed = r.samen.pixelsNieuw >= r.samen.pixelsOud;
+  },
+  /** Hoeveel verandert een ruit die een opname leent, tegen de verschuiving die de kijker vooraf schat? Hieruit komen de drempels in glasverdeling.js. */
+  async verdeling({ tab, r }) {
+    await begin(tab); r.paren = [];
+    const plekken = [...[2.5, 4, 6, 9, 14].map((a) => [`tramhuisje ${a} m`, a]), ...PLEKKEN];
+    r.bakken = await tab.evaluate(async (plekken) => {
+      const { stralen, verschuiving } = await import('./glasverdeling.js'), bak = Array.from({ length: 40 }, () => [0, 0, 0]), paren = [], m = H.v.motor, [B, Hh] = m.uit, oog = (c) => (c / (1 + c)) ** (1 / 2.2), licht = (u, i) => 0.2126 * oog(Math.max(0, u[i])) + 0.7152 * oog(Math.max(0, u[i + 1])) + 0.0722 * oog(Math.max(0, u[i + 2]));
+      const keer4 = (await import('./wiskunde.js')).omgekeerd;
+      for (const [waar, plek] of plekken) {
+        m.glasregel = null; H.grens(null); window.staaf = window.roze = null; H.zet(typeof plek === 'number' ? H.voor(doel, plek) : plek); await H.rustig(40);
+        const lijst = m.rond.lijst.filter((f) => f.pixels > 1500 && !f.kop).map((f) => ({ sleutel: f.sleutel, vlak: f.vlak, pixels: f.pixels })).sort((a, b) => b.pixels - a.pixels).slice(0, 8);
+        const rij = lijst.flatMap((f) => lijst.filter((b) => b !== f && b.vlak[0] * f.vlak[0] + b.vlak[1] * f.vlak[1] + b.vlak[2] * f.vlak[2] > 0.99999 && Math.abs(b.vlak[3] - f.vlak[3]) > 0.05 && Math.abs(b.vlak[3] - f.vlak[3]) < 3).slice(0, 1).map((b) => [f, b])).slice(0, 2);
+        for (const [f, b] of rij) {
+          const beeld = async (sleutel, marge) => { m.glasregel = { kies: (l) => l.filter((x) => x.sleutel === sleutel).map((x) => Object.assign(x, { marge })), marge: (_, doel) => doel, samen: 0.03 }; H.grens(sleutel ? 1 : 0); H.opnieuw(); await H.beelden(50); return H.lees(B, Hh); };
+          const eigen = await beeld(f.sleutel, 0.03), leen = await beeld(b.sleutel, Math.abs(b.vlak[3] - f.vlak[3]) + 0.02), niets = await beeld(null, 0.03);
+          window.roze = f.vlak; const roos = await beeld(f.sleutel, 0.03); window.roze = null;
+          const terug = keer4(m.vp), diep = Math.abs(b.vlak[3] - f.vlak[3]), o = H.v.loper.oog, ver = Math.abs(f.vlak[0] * o[0] + f.vlak[1] * o[1] + f.vlak[2] * o[2] - f.vlak[3]); let s1 = 0, s2 = 0, n = 0, px = 0;
+          for (let y = 0; y < Hh; y += 2) for (let x = 0; x < B; x += 2) {
+            const i = (y * B + x) * 3; if (Math.min(roos[i] - eigen[i], roos[i + 2] - eigen[i + 2]) < 0.05) continue;
+            const u = (2 * (x + 0.5)) / B - 1, v = 1 - (2 * (y + 0.5)) / Hh, d = [0, 1, 2].map((k) => terug[k] * u + terug[4 + k] * v + terug[12 + k]), cos = Math.min(1, Math.abs(f.vlak[0] * d[0] + f.vlak[1] * d[1] + f.vlak[2] * d[2]) / Math.hypot(...d)), q = verschuiving({ ver: ver / Math.max(0.02, cos), sin: Math.sqrt(1 - cos * cos) }, diep, m.perRad);
+            const e1 = Math.abs(licht(leen, i) - licht(eigen, i)), e2 = Math.abs(licht(niets, i) - licht(eigen, i)), g = bak[Math.min(39, Math.floor(q / 2))]; g[0] += e1; g[1] += e2; g[2]++; s1 += e1; s2 += e2; n++; px += q;
+          }
+          paren.push({ waar, ruit: f.sleutel, leent: b.sleutel, diep: +diep.toFixed(2), n, px: n ? +(px / n).toFixed(1) : 0, fout: s2 ? +(s1 / s2).toFixed(2) : 0, e1: n ? +(s1 / n).toFixed(4) : 0, e2: n ? +(s2 / n).toFixed(4) : 0 });
+        }
+      }
+      window.paren = paren; return bak.map(([a, b, n], i) => ({ px: i * 2, n, fout: b ? +(a / b).toFixed(3) : null }));
+    }, plekken);
+    r.paren = await tab.evaluate(() => window.paren); for (const p of r.paren) console.log(JSON.stringify(p)); console.log(r.bakken.filter((b) => b.n > 50).map((b) => `${b.px}: ${b.fout} (${b.n})`).join('  ')); r.goed = r.paren.length > 3;
+  },
+  /** De hele weg door het scherm: meetwaarden aan, A en B kiezen, vergelijken, per rit, kopiëren en sluiten. plek=<naam uit PLEKKEN> of een afstand voor het tramhuisje. */
+  async vergelijk({ tab, ctx, foto, r }) {
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+    const plek = PLEKKEN.find(([n]) => n === opties.plek)?.[1] ?? (Number(opties.plek) || 3);
+    await tab.evaluate(async (plek) => { H.zet(typeof plek === 'number' ? H.voor(H.ruit(), plek) : plek); await H.rustig(40); document.querySelector('#toneel').classList.remove('kaal'); }, plek);
+    await tab.tap('#meer > summary'); await tab.check('#glasmeet');
+    await tab.selectOption('#glasa', opties.a || '3'); await tab.selectOption('#glasb', opties.b || '4'); await tab.waitForTimeout(700); await foto('1-menu');
+    const voor = await tab.evaluate(() => JSON.stringify([H.v.loper.pos, H.v.loper.yaw, H.v.loper.pitch, H.v.S.vast, H.v.motor.glasgrens ?? null, +H.v.weer.tijd]));
+    await tab.tap('#glasbegin'); await tab.waitForFunction(() => /^Rit 2/.test(document.querySelector('#glaskaart p').textContent), null, { timeout: 60000 }); await foto('2-rit');
+    await tab.waitForFunction(() => !H.v.glas.proef.bezig, null, { timeout: 240000 }); await tab.waitForTimeout(400); await foto('3-uitslag');
+    await tab.tap('#glaskaart details summary'); await foto('4-per-rit'); await tab.tap('#glaskaart .knoppen button:has-text("Kopieer")'); await tab.waitForTimeout(200);
+    Object.assign(r, await tab.evaluate((voor) => { const u = H.v.glas.uitslagen.at(-1); return { soort: u.soort, zin: document.querySelector('#glaskaart p').textContent, extra: u.extra, raster: u.raster, A: u.A, B: u.B, paren: u.paren, ritten: u.ritten.map((x) => ({ stand: x.stand, geldig: x.geldig, redenen: x.redenen, actief: x.actief.map(Math.round), opnamen: x.opnamen, beelden: x.ms.length })), hersteld: voor === JSON.stringify([H.v.loper.pos, H.v.loper.yaw, H.v.loper.pitch, H.v.S.vast, H.v.motor.glasgrens ?? null, +H.v.weer.tijd]) }; }, voor));
+    r.tekst = await tab.evaluate(() => navigator.clipboard.readText()).catch(() => null);
+    await tab.tap('#glaskaart .knoppen button:has-text("Sluiten")'); await tab.tap('#meer > summary'); await tab.waitForTimeout(600); await foto('5-regel');
+    console.log(r.zin, '\n', r.tekst); r.goed = r.hersteld && !!r.soort && r.soort !== 'ongeldig' && /P95-beeldtijd/.test(r.tekst || '');
+  },
+  /** Doet Automatisch hetzelfde als een oudere versie? OUD=<map met web/volledig>. Beide lopen dezelfde weg met een klok die per beeld precies 1/60 s verder gaat, zonder
+   *  tijden van de videokaart en pas verder als die klaar is. Dan moet alles gelijk zijn: wat de planner doorgeeft, beeld voor beeld, en het eindbeeld. Met levend weer
+   *  staan de wolken per keer anders: dan telt alleen de planner. Voor het eindbeeld: levend=uit. */
+  async gelijk({ tab, r, open }) {
+    const loop = async (tab, naam) => {
+      const rij = await tab.evaluate(async () => {
+        H.weerStil();
+        const m = H.v.motor, r = m.rond, uit = [], hash = (a) => { let h = 2166136261; for (const x of new Uint32Array(a.buffer, a.byteOffset, a.length)) h = Math.imul(h ^ x, 16777619); return h >>> 0; };
+        const weg = [[[-15.5, 1.8, 25.4], 1], [[-16.6, 1.8, 27.2], 0.9], [[-14.5, 1.8, 28], 1.25], [[-13.4, 1.8, 24.6], 0.35], [[-13.2, 1.8, 20], 0.05], [[-9, 1.8, 17.5], -0.4]], plek = (i) => { const t = (i / 260) * (weg.length - 1), k = Math.min(weg.length - 2, Math.floor(t)), f = t - k, g = (a, b) => a + (b - a) * f; return { oog: weg[k][0].map((x, q) => g(x, weg[k + 1][0][q])), yaw: g(weg[k][1], weg[k + 1][1]) }; };
+        for (let i = 0; i <= 260; i += 10) { H.volg(plek(i)); await H.beelden(12); await H.rustig(0, 4000); }          // eerst alles laden, en daarna komt er niets meer bij
+        H.v.stroom.vraag = H.v.texturen.stap = () => {}; H.klokVast(); H.zet(plek(0)); for (let i = 0; i < 60; i++) await H.raf();
+        for (let i = 0; i <= 320; i++) { H.volg(plek(Math.min(260, i))); await H.raf(); uit.push([hash(r.gegevens), r.beelden.map((b) => b.sleutel).join(' '), r.nr]); }
+        return uit;
+      });
+      await tab.screenshot({ path: join(uit, `${naam}.png`) }); return { rij, paginas: await tab.evaluate(() => H.v.model.aanwezig.reduce((h, x, i) => (x ? Math.imul(h ^ i, 16777619) >>> 0 : h), 1)), pixels: await tab.evaluate(async () => { const [B, Hh] = H.v.motor.uit, u = await H.lees(B, Hh); let h = 2166136261; for (const x of new Uint32Array(u.buffer)) h = Math.imul(h ^ x, 16777619); return h >>> 0; }) };
+    };
+    const nieuw = await loop(tab, 'nieuw'); await tab.close(); const oud = await loop(await open(resolve(process.env.OUD)), 'oud'), eerste = nieuw.rij.findIndex((x, i) => String(x) !== String(oud.rij[i]));
+    Object.assign(r, { beelden: nieuw.rij.length, eersteVerschil: eerste, opnamen: [oud.rij.at(-1)[2] - oud.rij[0][2], nieuw.rij.at(-1)[2] - nieuw.rij[0][2]], keuzes: new Set(oud.rij.map((x) => x[1])).size, eindbeeld: [oud.pixels, nieuw.pixels], paginas: [oud.paginas, nieuw.paginas], bij: eerste < 0 ? null : [oud.rij[eerste], nieuw.rij[eerste]] });
+    console.log(JSON.stringify(r)); r.goed = eerste < 0 && (opties.levend !== 'uit' || oud.pixels === nieuw.pixels);
+  },
 };
 
 // ---------------------------------------------------------------- draaien
@@ -140,18 +290,22 @@ let browser;
 try {
   browser = await chromium.launch({ executablePath: zoekBrowser(), args: ['--use-angle=metal', '--enable-unsafe-webgpu', '--mute-audio', '--ignore-gpu-blocklist'] });
   const { maat = '1280x720', schaal = '1', ...zoekwoorden } = opties, [width, height] = maat.split('x').map(Number);
-  const ctx = await browser.newContext({ viewport: { width, height }, screen: { width, height }, deviceScaleFactor: +schaal, hasTouch: true }), tab = await ctx.newPage();
-  tab.on('pageerror', (e) => r.fouten.push(e.message.slice(0, 400)));
-  tab.on('console', (m) => { if (m.type() === 'error' || /validation error|device lost/i.test(m.text())) r.fouten.push(m.text().slice(0, 400)); });
-  tab.on('response', (x) => { if (x.status() >= 400 && !x.url().includes('favicon')) r.fouten.push(`${x.status()} ${x.url()}`); });
-  const zoek = new URLSearchParams({ film: 'uit', blur: '0', vooruit: 'uit', kaal: '1', tijd: '1937-06-21T15:00Z', soort: 'licht', ...(zoekwoorden.computer ? {} : { telefoon: '1' }), ...zoekwoorden });
-  await tab.goto(`http://127.0.0.1:${server.address().port}/?${zoek}`, { waitUntil: 'domcontentloaded' });
-  await tab.waitForFunction(() => (window.__station?.klaar && __station.weer && __station.motor.planten) || document.querySelector('#toneel.mis') || window.__station?.motor?.fouten?.length, null, { timeout: 90000 });
-  await tab.evaluate(hulp);
+  const ctx = await browser.newContext({ viewport: { width, height }, screen: { width, height }, deviceScaleFactor: +schaal, hasTouch: true });
+  const open = async (map) => {
+    nu = map; const tab = await ctx.newPage();
+    tab.on('pageerror', (e) => r.fouten.push(e.message.slice(0, 400)));
+    tab.on('console', (m) => { if (m.type() === 'error' || /validation error|device lost/i.test(m.text())) r.fouten.push(m.text().slice(0, 400)); });
+    tab.on('response', (x) => { if (x.status() >= 400 && !x.url().includes('favicon')) r.fouten.push(`${x.status()} ${x.url()}`); });
+    const zoek = new URLSearchParams({ film: 'uit', blur: '0', vooruit: 'uit', kaal: '1', tijd: '1937-06-21T15:00Z', soort: 'licht', ...(zoekwoorden.computer ? {} : { telefoon: '1' }), ...zoekwoorden });
+    await tab.goto(`http://127.0.0.1:${server.address().port}/?${zoek}`, { waitUntil: 'domcontentloaded' });
+    await tab.waitForFunction((weer) => (window.__station?.klaar && (!weer || __station.weer) && __station.motor.planten) || document.querySelector('#toneel.mis') || window.__station?.motor?.fouten?.length, zoekwoorden.levend !== 'uit', { timeout: 90000 });
+    await tab.evaluate(hulp); return tab;
+  };
+  const tab = await open(code);
   Object.assign(r, await tab.evaluate(() => ({ kaart: H.v.motor.kaart, profiel: H.v.KEUZE.naam, maat: H.v.motor.uit, spiegel: H.v.motor.rond.N })));
   console.log(`${proef}: ${r.profiel}, ${r.maat.join(' × ')}, model ${r.model}, klaar na ${((Date.now() - t0) / 1000).toFixed(1)} s`);
-  await PROEVEN[proef]({ tab, ctx, r, foto: (naam, o = {}) => tab.screenshot({ path: join(uit, `${naam}.jpg`), quality: 90, ...o }) });
-  r.fouten.push(...await tab.evaluate(() => H.v.motor.fouten.slice(0, 5)));
+  await PROEVEN[proef]({ tab, ctx, r, open, foto: (naam, o = {}) => tab.screenshot({ path: join(uit, `${naam}.jpg`), quality: 90, ...o }) });
+  if (!tab.isClosed()) r.fouten.push(...await tab.evaluate(() => H.v.motor.fouten.slice(0, 5)));
 } catch (e) { r.fouten.push(e.message); } finally {
   await browser?.close(); server.close(); server.closeAllConnections();
   r.goed = !!r.goed && !r.fouten.length; r.seconden = (Date.now() - t0) / 1000;

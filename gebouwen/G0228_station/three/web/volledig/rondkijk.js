@@ -186,7 +186,8 @@ export function pastBij(b, f, grens = Infinity) {
     Math.abs(b.vlak[3] - f.vlak[3]) <= Math.min(grens, b.marge);
 }
 
-export function kiesGlas(lijst, oog, aantal) {
+/** Hoe zwaar weegt elk vlak? Zet belang en marge, sorteert op belang, en geeft het vlak terug dat hoe dan ook een plek krijgt. */
+export function weegGlas(lijst, oog, aantal) {
   // Geef de ruiten waar je recht naar kijkt voorrang boven een grote
   // gevel verderop aan de rand. De voorkeur loopt geleidelijk terug.
   const grootste = lijst.reduce((a, f) => Math.max(a, f.pixels), 0);
@@ -212,7 +213,11 @@ export function kiesGlas(lijst, oog, aantal) {
   // Reserveer de kopgevel alleen vanuit de hal zelf. Vanaf het plein
   // of het middenperron staat er vaak een gebouw voor die ruiten.
   // Is er maar één plek, dan valt er niets te reserveren.
-  const kop = aantal > 1 && oog[2] > KOPGEVEL.spoor - 8 && oog[2] < KOPGEVEL.hal + 1.5 && lijst.find((f) => f.kop);
+  return aantal > 1 && oog[2] > KOPGEVEL.spoor - 8 && oog[2] < KOPGEVEL.hal + 1.5 && lijst.find((f) => f.kop);
+}
+
+export function kiesGlas(lijst, oog, aantal) {
+  const kop = weegGlas(lijst, oog, aantal);
   const wil = kop ? [kop] : [];
   for (const f of lijst) {
     if (f === kop) continue;
@@ -503,6 +508,9 @@ export class Rondkijk {
     this.beelden = [];
     m.nieuweGroepen();
   }
+  /** De keuze van de vlakken. Een andere verdeelregel meldt zich met motor.glasregel (glasverdeling.js). */
+  kies(lijst, oog, aantal, vp, perRad) { const r = this.motor.glasregel; return r ? r.kies(lijst, oog, aantal, vp, perRad, this.beelden) : kiesGlas(lijst, oog, aantal); }
+
   // Bij een hoekgebouw kunnen twee aangrenzende ruiten in een paar
   // beelden langs de rand komen. Zoek al bij stilstand aan beide kanten.
   zijruiten(z, perRad, peiling, lijst, wil, blik, aantal = SPIEGELS) {
@@ -524,7 +532,7 @@ export class Rondkijk {
         const yaw = z.yaw + kant * 1.10;
         const p = keer(projectie, kijk(z.oog, yaw, pitch, z.rol));
         const dicht = glasVoor(m, z.oog, p, perRad, peiling, null, 'dicht');
-        for (const f of kiesGlas(dicht, z.oog, SPIEGELS * 2)) {
+        for (const f of this.kies(dicht, z.oog, SPIEGELS * 2, p, perRad)) {
           if (f.kop || f.diepte > ZIJBEREIK || f.pixels < perRad * perRad * 0.002) continue;
           // Een vrijwel van opzij geziene ruit achter een hoekstijl
           // verdringt anders het eerste venster dat echt te zien is.
@@ -594,7 +602,7 @@ export class Rondkijk {
   // keuze maken voordat een van de bestaande opnamen plaatsmaakt.
   verdeel(wil, blik, lijst) {
     const B = this.beelden, straks = blik && this.straks?.lijst[0];
-    const past = (f, v) => pastBij(f, v, PORTAAL);
+    const samen = this.motor?.glasregel?.samen ?? PORTAAL, past = (f, v) => pastBij(f, v, samen);
     // De belangrijkste gevel van de volgende blik kan al klaarstaan.
     // Verlies hem niet vlak voor aankomst aan een kort passerende ruit.
     if (straks && wil.length && !wil.some(w => past(w, straks))) {
@@ -629,7 +637,7 @@ export class Rondkijk {
     if (!was || m.nr - was.nr >= 3 || x * was.x + y * was.y <= 0 || was.aantal !== aantal) {
       const p = keer(perspectief(z.fov, m.uit[0] / m.uit[1], 0.08, z.schuif), kijk(z.oog, blik.yaw, blik.pitch, z.rol));
       const kandidaten = glasVoor(m, z.oog, p, perRad, peiling, null, true);
-      this.straks = { nr: m.nr, x, y, blik, aantal, lijst: kiesGlas(kandidaten, z.oog, aantal) };
+      this.straks = { nr: m.nr, x, y, blik, aantal, lijst: this.kies(kandidaten, z.oog, aantal, p, perRad) };
     }
     const straks = this.straks;
     // Vergelijk de echte vlakken. Twee evenwijdige rijen kunnen een
@@ -731,7 +739,7 @@ export class Rondkijk {
     const gewoon = this.N <= 512 || (stap > 0.012 && !ruimteOver) ? 3 : SPIEGELS;
     // Een vaste grens uit het menu (glasgrens.js) gaat voor de eigen keuze.
     const aantal = m.glasgrens ?? (this.pas > 0.12 && nu < this.krapTot ? 2 : gewoon);
-    const wil = kiesGlas(lijst, z.oog, aantal);
+    const wil = this.kies(lijst, z.oog, aantal, vp, perRad);
     this.doel = aantal; this.lijst = lijst;
     const blik = m.model && volgendeBlik(z, vorig, dt, stap);
     if (blik && aantal > 1) this.bereidVoor(z, blik, perRad, vers ? peiling : null, aantal, lijst, wil);
@@ -794,7 +802,7 @@ export class Rondkijk {
       if (!zichtbaar) continue;
       b.vooruit = zichtbaar.vooruit;
       b.kant = zichtbaar.kant;
-      b.marge = zichtbaar.marge;
+      b.marge = m.glasregel ? m.glasregel.marge(b, zichtbaar.marge, B, dt) : zichtbaar.marge;
       b.rand = zichtbaar.rand;
       b.diepte = zichtbaar.diepte;
       if (b.nu) b.deel = Math.min(1, b.deel + dt / OVER);

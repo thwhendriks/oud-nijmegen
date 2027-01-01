@@ -2,6 +2,7 @@
 // "Vergelijk hier". Deze module maakt en bedient alleen wat je ziet. Kiezen en tellen staan in glasgrens.js, meten en rekenen in
 // glasproef.js, en het maken van de spiegelbeelden in rondkijk.js.
 import { STANDEN, telGlas, vlakken, waarom, zetGrens } from './glasgrens.js';
+import { VERSCHUIVING } from './glasverdeling.js';
 import { DUUR, GRENZEN, Spoor, Venster, Vergelijking, kopie, metTeken, pastHier, percentiel, rondje, zin } from './glasproef.js';
 
 const stijl = `
@@ -24,6 +25,7 @@ const stijl = `
 `;
 const maak = (naam, eigen = {}, ...kind) => { const e = Object.assign(document.createElement(naam), eigen); e.append(...kind); return e; };
 const keuzelijst = (id, rij, eigen = {}) => maak('select', { id, autocomplete: 'off', ...eigen }, ...rij.map(([waarde, naam]) => maak('option', { value: String(waarde), textContent: naam })));
+const REGELS = { verschuiving: VERSCHUIVING };           // andere verdelingen van de vlakken, als proef
 const getal = (x, d = 0) => x.toLocaleString('nl-NL', { minimumFractionDigits: d, maximumFractionDigits: d });
 /** Welk weer staat er stil tijdens een vergelijking? In woorden, voor de gekopieerde uitslag. */
 function weerNu(w) {
@@ -43,10 +45,13 @@ export function maakGlasmenu({ toneel, meting, vloer, onrustig, hemel, kijker })
   const kies = keuzelijst('glasgrens', STANDEN), stand = maak('dd', { id: 'm-glas' }), toonRegel = maak('input', { type: 'checkbox', id: 'glasmeet', autocomplete: 'off' });
   const vast = STANDEN.filter(([n]) => n !== null).map(([n]) => [n, String(n)]), [A, B] = [['glasa', 3], ['glasb', 4]].map(([id, n]) => { const s = keuzelijst(id, vast); s.value = String(n); s.setAttribute('aria-label', `Stand ${id.at(-1).toUpperCase()}: hoogstens zoveel vlakken`); return s; });
   const weg = keuzelijst('glasroute', [['hier', 'rondje op deze plek'], ['spoor', 'wat je net liep']]), vergelijk = maak('button', { type: 'button', className: 'knop', id: 'glasbegin', textContent: 'Vergelijk hier' }), wenk = maak('span', { id: 'glaswenk' });
-  kies.setAttribute('aria-describedby', 'glasuitleg');
+  const verdeling = keuzelijst('glasverdeling', [['', 'zoals nu'], ...Object.entries(REGELS).map(([n, x]) => [n, x.kort])]);
+  kies.setAttribute('aria-describedby', 'glasuitleg'); verdeling.setAttribute('aria-describedby', 'glasuitleg2');
   $('scherpte').closest('label').after(
     maak('label', {}, 'Glasreflecties', kies),
     maak('p', { className: 'glasuitleg', id: 'glasuitleg', textContent: 'Zoveel glasvlakken krijgen tegelijk een eigen spiegelbeeld. Eén vlak kan meerdere ramen bedienen.' }),
+    maak('label', {}, 'Verdeling van de vlakken', verdeling),
+    maak('p', { className: 'glasuitleg', id: 'glasuitleg2', textContent: 'Nieuw geeft een ruit eerder een eigen spiegelbeeld als er in een gedeeld beeld iets zichtbaar verspringt. Het aantal vlakken blijft gelijk.' }),
     maak('label', {}, 'Toon meetwaarden', toonRegel),
     maak('div', { className: 'glasab' }, maak('span', { textContent: 'Vergelijk twee standen', style: 'flex: 1' }), maak('label', {}, 'A', A), maak('label', {}, 'B', B)),
     maak('label', {}, 'Beweging', weg),
@@ -61,6 +66,7 @@ export function maakGlasmenu({ toneel, meting, vloer, onrustig, hemel, kijker })
     S.stil = 0; onrustig(45);                           // ook wie stilstaat ziet de wissel helemaal uitvloeien
   });
 
+  verdeling.addEventListener('change', () => { motor.glasregel = REGELS[verdeling.value] || null; venster.wis(); S.stil = 0; onrustig(45); });
 
   // ---------------------------------------------------------------- de regel in beeld
   const vak = (naam) => { const b = maak('b'), s = maak('span', { textContent: naam }); return { b, s, e: maak('div', {}, b, s) }; };
@@ -119,7 +125,7 @@ export function maakGlasmenu({ toneel, meting, vloer, onrustig, hemel, kijker })
     wissel(false); venster.wis(); onrustig(20);
     if (!u) { if (uitslagen.length) toonUitslag(uitslagen.at(-1), 'Gestopt. Hieronder staat de vorige uitslag.'); else kaart.close(); return; }
     if (u.fout) { fase.textContent = `Dat ging mis: ${u.fout.message}`; blad.hidden = kopieer.hidden = nogeens.hidden = !uitslagen.length; return; }
-    uitslagen.push(Object.assign(u, { opdracht, open, begin: new Date(), route: opdracht.route.naam, plek: `begin x ${p.pos.map((x) => getal(x, 1)).join(', ')}, kijkrichting ${g}°, beeldhoek ${getal(p.fov)}°`, weer: weerNu(hemel()), regel: 'zoals versie 7' }));
+    uitslagen.push(Object.assign(u, { opdracht, open, begin: new Date(), route: opdracht.route.naam, plek: `begin x ${p.pos.map((x) => getal(x, 1)).join(', ')}, kijkrichting ${g}°, beeldhoek ${getal(p.fov)}°`, weer: weerNu(hemel()), regel: motor.glasregel?.naam || 'zoals versie 7' }));
     toonUitslag(u); dicht.focus({ preventScroll: true }); kaart.scrollTop = 0;
   }
 
@@ -167,7 +173,7 @@ export function maakGlasmenu({ toneel, meting, vloer, onrustig, hemel, kijker })
   // ---------------------------------------------------------------- de haakjes in de lus van pagina.js
   let laatst = 0, stilWas = false;
   return {
-    get keuze() { return keuze; }, get vast() { return proef.vast; }, get uitslagen() { return uitslagen; }, proef, venster, begin,
+    get keuze() { return keuze; }, get vast() { return proef.vast; }, get uitslagen() { return uitslagen; }, proef, venster, begin, regels: REGELS,
     /** Vóór elk beeld. Geeft true zolang het weer en de klok stil moeten staan. */
     rijd: (nu) => proef.rijd(nu),
     /** Na elk getekend beeld. */

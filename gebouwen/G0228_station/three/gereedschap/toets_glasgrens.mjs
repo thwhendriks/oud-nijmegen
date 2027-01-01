@@ -7,6 +7,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Rondkijk, glasCamera } from '../web/volledig/rondkijk.js';
 import { STANDEN, telGlas, telGroepen, waarom, zetGrens } from '../web/volledig/glasgrens.js';
+import { VERSCHUIVING } from '../web/volledig/glasverdeling.js';
 import { SPIEGELS } from '../web/volledig/shaders.js';
 import { keer, kijk, perspectief } from '../web/volledig/wiskunde.js';
 
@@ -74,9 +75,10 @@ function* rit() {
 }
 
 // ---------------------------------------------------------------- de grens wordt nooit overschreden, en nul betekent nul
+// Ook met de verdeling op verschuiving (glasverdeling.js): die kiest andere vlakken, maar nooit meer.
 const gezien = {};
-for (const N of [512, 768]) for (const [keuze] of STANDEN) {
-  const k = kijker(Rondkijk, plein(), N); zetGrens(k.motor, keuze);
+for (const regel of [null, VERSCHUIVING]) for (const N of [512, 768]) for (const [keuze] of STANDEN) {
+  const k = kijker(Rondkijk, plein(), N); zetGrens(k.motor, keuze); k.motor.glasregel = regel;
   let meest = 0, doelen = new Set();
   for (const z of rit()) {
     const voor = k.rond.nr;
@@ -91,12 +93,12 @@ for (const N of [512, 768]) for (const [keuze] of STANDEN) {
   }
   if (keuze === 0) { assert.equal(k.rond.nr, 0); assert.ok(k.rond.gegevens.every((x) => x === 0)); } else if (keuze !== null) assert.equal(meest, keuze, 'op dit plein is de grens te halen');
   else assert.deepEqual([...doelen].sort(), N === 512 ? [2, 3] : [2, 3, 4]);
-  gezien[`${N} ${keuze}`] = k.rond.nr;
+  if (!regel) gezien[`${N} ${keuze}`] = k.rond.nr;
 }
 
 // In het hoekje blijft de opname van de ruit achter het portaal staan zolang er plek is, en maakt hij plaats bij een kleinere grens.
-for (const [keuze, samen] of [[3, 3], [2, 2], [1, 1]]) {
-  const k = kijker(Rondkijk, hoekje(), 768); zetGrens(k.motor, keuze);
+for (const regel of [null, VERSCHUIVING]) for (const [keuze, samen] of [[3, 3], [2, 2], [1, 1]]) {
+  const k = kijker(Rondkijk, hoekje(), 768); zetGrens(k.motor, keuze); k.motor.glasregel = regel;
   let meest = 0;
   for (const z of heenEnWeer()) { beeld([k], z); const t = telGlas(k.rond); assert.ok(t.actief + t.klaar <= keuze); meest = Math.max(meest, t.actief); }
   assert.equal(meest, samen);
