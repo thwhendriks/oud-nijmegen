@@ -1934,3 +1934,80 @@ figcaption .links {
     padding-inline: 3px;
   }
 }
+
+/* Vervoer in de lokale editie. */
+.railMedia {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 20px;
+  margin: 22px 0;
+}
+.railMedia figure {
+  min-width: 0;
+  margin: 0;
+}
+.railMedia .plan .shot {
+  aspect-ratio: 4.6;
+}
+.railMedia audio {
+  display: block;
+  width: 100%;
+  margin-bottom: 5px;
+}
+.railMedia figcaption b {
+  font-size: 15px;
+  color: var(--ink);
+}
+.railMedia figcaption small {
+  display: block;
+  line-height: 1.4;
+  margin-bottom: 6px;
+}
+.railMedia .kind {
+  margin-bottom: 4px;
+}
+#reader:has(.railMedia) .scroll {
+  margin: 16px 0;
+}
+#reader:has(.railMedia) th {
+  white-space: nowrap;
+}
+#reader:has(.railMedia) tr:nth-child(odd) td {
+  background: #f7f8f4;
+}
+@media (min-width: 841px) and (max-width: 1050px) {
+  header:has(#tabRail) #searchBtn span {
+    display: none;
+  }
+  header nav:has(#tabRail) {
+    gap: 13px;
+  }
+}
+@media (max-width: 535px) {
+  header nav:has(#tabRail) {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 0 12px;
+  }
+  header nav:has(#tabRail) a {
+    min-height: 34px;
+  }
+}
+
+.csvLink {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--teal);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  text-align: left;
+  min-height: 0;
+}
+.railMedia figure:not(:has(img, audio)) {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
