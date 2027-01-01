@@ -143,7 +143,7 @@ assert.deepEqual([...levelsFor('C4-03')], ['begane-grond', 'ondergronds'])
 
 // De uitgever biedt dit hoofdstuk uitsluitend via HTTP aan. Alleen een link, geen ingesloten bestand.
 const boek =
-  /^http:\/\/limburgseondernemersgeschiedenis\.nl\/wp-content\/uploads\/2017\/08\/2_het_bedrijf_DEF1\.pdf#page=(2|3|12|14|15|18)$/
+  /^http:\/\/limburgseondernemersgeschiedenis\.nl\/wp-content\/uploads\/2017\/08\/(?:2_het_bedrijf_DEF1\.pdf#page=(2|3|12|14|15|18)|1_langs_de_lijn__DEF1\.pdf#page=32)$/
 function links(markup) {
   assert.doesNotMatch(markup, /undefined|<iframe|Kopieer (?:instructies )?voor agent|href=""/)
   for (const [, attr, url] of markup.matchAll(/(href|src)="([^"]*)"/g)) {
@@ -157,7 +157,11 @@ function links(markup) {
     const [page, part, detail, id] = url.slice(1).split('/').map(decodeURIComponent)
     if (page === 'lees') {
       assert.ok(has(D, part), url)
-      if (detail) {
+      if (part === 'tramfotos' && detail?.startsWith('paar-')) {
+        const ids = detail.slice(5).split('-')
+        assert.equal(ids.length, 2, url)
+        assert.ok(ids.every((k) => D[part].album.includes(k)), url)
+      } else if (detail) {
         const ids = [...prose(D[part].body, part).matchAll(/<h[23] id="([^"]+)"/g)]
         assert.ok(
           ids.some(([, key]) => key === detail || key.startsWith(detail + '-')),
@@ -214,7 +218,30 @@ for (const src of Object.values(S)) {
 }
 // De registers en de verwijzingen naar scans moeten ook buiten de lokale wiki werken.
 const rail = Object.keys(D).filter((k) => D[k].tab)
-assert.equal(rail.length, 8)
+assert.equal(rail.length, 9)
+const album = D.tramfotos.album
+assert.equal(album.length, 40)
+assert.equal(new Set(album).size, album.length)
+for (const k of album) {
+  assert.equal(S[k].kind, 'Foto', k)
+  assert.equal(S[k].credit, 'Publiek domein', k)
+  assert.match(S[k].img, /^https:\/\/studiezaal\.nijmegen\.nl\/HttpHandler\/icoon\.ico\?icoon=\d+$/)
+  assert.equal(S[k].fullImage, S[k].img.replace('?icoon=', '?file='), k)
+}
+const pair = (anchor) => prose(D.tramfotos.body, 'tramfotos', anchor)
+const selected = (anchor) => [...pair(anchor).matchAll(/<option value="([^"]+)" selected/g)].map((m) => m[1])
+assert.equal((pair().match(/<select data-tram-photo/g) || []).length, 2)
+assert.equal((pair().match(/<option value=/g) || []).length, album.length * 2)
+for (const [k, item] of Object.entries(S)) {
+  if (item.kind === 'Foto' && !item.img && item.more.startsWith('Bekijk bij de collectie')) {
+    assert.ok(pair().includes('href="' + item.url + '"'), k)
+  }
+}
+assert.deepEqual(selected(), ['F94081', 'F56450'])
+assert.deepEqual(selected('paar-F56327-F94081'), ['F56327', 'F94081'])
+assert.deepEqual(selected('paar-F56327-ONBEKEND'), selected())
+assert.ok(pair('paar-F56327-F94081').includes(S.F56327.fullImage))
+assert.doesNotMatch(pair(), /<img [^>]+src="https:\/\/(?:nvbs\.com|www\.noviomagus\.nl|www\.gemeentetramnijmegen\.nl)\//)
 assert.equal(C.GTN.guide, 'stadstram')
 assert.equal(C.MBS.guide, 'streektram')
 assert.match(read('index.html'), /id="tabRail" href="#lees\/tram-en-trein"/)
@@ -225,7 +252,7 @@ assert.deepEqual(
   new Set(Object.keys(tables)),
 )
 for (const [file, count] of Object.entries({
-  'Bronnen.csv': 123,
+  'Bronnen.csv': 171,
   'Ritten.csv': 40,
   'MBS-diensten.csv': 57,
   'Tekeningen.csv': 56,
@@ -241,7 +268,7 @@ assert.doesNotMatch(
   ) + JSON.stringify(tables),
   /Vervoer\/|\.md\b|\binventaris\/\w+\.pdf|[\w.-]+@[\w.-]+\.[a-z]+/i,
 )
-assert.equal(Object.values(S).filter((s) => s.paper).length, 123)
+assert.equal(Object.values(S).filter((s) => s.paper).length, 171)
 assert.equal((chapters.match(/<audio /g) || []).length, 4)
 for (const [, url] of chapters.matchAll(/class="listen" href="([^"]+)#t=\d+"/g)) {
   assert.ok(Object.values(S).some((s) => s.audio === url))
