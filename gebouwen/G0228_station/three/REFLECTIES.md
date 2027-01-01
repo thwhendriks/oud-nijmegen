@@ -86,21 +86,22 @@ De verwachte verschuiving is `2 × diepte × sin(hoek) × beeldpunten per radiaa
 
 Onder Glasreflecties staat **Verdeling van de vlakken**. *Zoals nu* is versie 7. *Nieuw (proef)* is [glasverdeling.js](web/volledig/glasverdeling.js). Na een wissel maakt de kijker alle opnamen opnieuw, net als na een sprong: anders kan een opname van de vorige verdeling blijven staan en zie je geen verschil. Lenen werkt daar ook in een schuine gevel (bit 6 in `stand.x`), met een eigen marge naar voren en naar achteren. De keuze van de vlakken weegt de verwachte fout van lenen af tegen wat een andere ruit verliest. Het aantal vlakken blijft gelijk, en delen gaat nooit verder dan in versie 7. `HERSTEL` in hetzelfde bestand is de keuze van versie 7 met alleen het herstelde lenen, om de twee uit elkaar te houden.
 
-Hoe ver zit het glas van het ideaal af, waarin elke ruit in beeld een eigen opname heeft? 100% is hetzelfde beeld zonder vlakopnamen (`glasproef.mjs winst`, stilstaand, hoogstens zes ruiten per plek, drie vlakken tenzij anders vermeld).
+Hoe ver zit het glas van het ideaal af, waarin elke ruit in beeld een eigen opname heeft? Zie je de ene ruit door de andere, dan hebben ze er in het ideaal tegelijk een. 100% is hetzelfde beeld zonder vlakopnamen (`glasproef.mjs winst`, 2 januari 2027, stilstaand, de zes grootste ruiten per plek, drie vlakken tenzij anders vermeld).
 
-| Plek | Zoals nu | Met een vierde vlak | Nieuwe verdeling |
-| --- | ---: | ---: | ---: |
-| Tramhuisje, 1,5 m | 49% | 50% | 33% |
-| Tramhuisje, 4 m | 67% | 66% | 15% |
-| Tramhuisje, 8 m | 35% | 35% | 26% |
-| Tramhuisje, 16 m | 12% | 12% | 11% |
-| Tramhuisje, opzij | 67% | 67% | 16% |
-| Perron | 44% | 44% | 44% |
-| Langs de perrongevel | 77% | 76% | 77% |
-| Plein | 75% | 75% | 81% |
-| Hal | 48% | 36% | 48% |
+| Plek | Zoals nu | Zoals nu, vier vlakken | Nieuw | Nieuw, vier vlakken |
+| --- | ---: | ---: | ---: | ---: |
+| Tramhuisje, 1,5 m | 12% | 11% | 12% | 12% |
+| Tramhuisje, 4 m | 34% | 35% | 29% | 9% |
+| Tramhuisje, 8 m | 36% | 35% | 29% | 26% |
+| Tramhuisje, 12 m | 27% | 20% | 16% | 10% |
+| Tramhuisje, 16 m | 12% | 13% | 10% | 13% |
+| Tramhuisje, opzij | 59% | 59% | 8% | 7% |
+| Perron | 3% | 3% | 3% | 3% |
+| Langs de perrongevel | 5% | 3% | 5% | 3% |
+| Plein | 74% | 74% | 80% | 80% |
+| Hal | 34% | 19% | 36% | 36% |
 
-De winst zit bij schuine gevels. Op het plein is de nieuwe verdeling in getallen iets slechter; in de beelden is dat niet te zien. In de verdeling van nu helpt een vierde vlak alleen in de hal.
+De winst zit bij schuine gevels, en is het grootst samen met een vierde vlak. Op het plein is de nieuwe verdeling in getallen iets slechter. In de hal geeft hij het vierde vlak aan een andere kleine ruit, die niet bij de zes grootste hoort. In de beelden is op beide plekken geen verschil te zien.
 
 **Waarom het plein ver van het ideaal zit.** In rust houdt de planner daar twee van de drie vlakken klaar voor ruiten aan de rand en naast het beeld (`zijruiten`). Dat is met opzet, zie [#339](https://github.com/thwhendriks/oud-nijmegen/issues/339): wie snel naar links draait ziet de boom dan al in de eerste smalle ruit van het tramhuisje. Voor de gevel in beeld blijft één vlak over. Beide verdelingen doen dit zo.
 

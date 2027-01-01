@@ -234,8 +234,9 @@ const PROEVEN = {
     const telt = r.rijen.filter((x) => x.roze.eigen > 30), ziet = (k) => telt.filter((x) => x.roze[k] > x.roze.eigen / 4), glas = (l) => l.reduce((s, x) => s + x.pixels, 0);
     r.samen = Object.fromEntries(wijzen.map(([k]) => [k, { ruiten: ziet(k).length, glas: +(glas(ziet(k)) / glas(telt)).toFixed(3) }])); console.log('samen', JSON.stringify(r.samen)); r.goed = r.samen.nieuw.glas >= r.samen['versie 7'].glas;
   },
-  /** Hoe ver zit elke verdeling van het ideaal af? Het ideaal: elke ruit in beeld met een eigen opname, één voor één gemaakt. Telt het verschil in helderheid op alle
-   *  beeldpunten met glas, en zet het af tegen hetzelfde beeld zonder vlakopnamen (100%). */
+  /** Hoe ver zit elke verdeling van het ideaal af? Het ideaal: elke ruit in beeld met een eigen opname, één voor één gemaakt. Ruiten die je door elkaar heen ziet hebben er
+   *  daarin tegelijk een, want anders klopt er altijd maar één. Telt het verschil in helderheid op alle beeldpunten met glas, en zet het af tegen hetzelfde beeld
+   *  zonder vlakopnamen (100%). */
   async winst({ tab, foto, r }) {
     await begin(tab); r.plekken = []; const rijen = [...VARIANTEN, ...(opties.variant ? [] : [['op verschuiving, vier vlakken', 'verschuiving', 4]])];
     const plekken = [...[1.5, 4, 8, 12, 16].map((a) => [`tramhuisje ${a} m`, a]), ...PLEKKEN].filter(([n]) => !opties.plek || opties.plek.split(',').some((q) => n.includes(q)));
@@ -246,17 +247,22 @@ const PROEVEN = {
         const per = new Map(); for (const f of m.rond.lijst) if (f.pixels > 300 && !f.kop) per.set(f.sleutel, { sleutel: f.sleutel, vlak: f.vlak, pixels: f.pixels });
         return [...per.values()].sort((a, b) => b.pixels - a.pixels).slice(0, 6);
       }, plek);
-      for (const ruit of ruiten) await tab.evaluate(async (ruit) => {
-        const m = H.v.motor; m.glasregel = { ruim: true, kies: (l) => l.filter((x) => x.sleutel === ruit.sleutel).map((x) => Object.assign(x, { marge: 0.03, uit: 0.03 })), volg: (b, f) => { b.marge = f.marge; b.uit = f.uit; }, samen: 0.03 }; H.grens(1);
-        await H.leeg(); const eigen = await kleinbeeld(); window.roze = ruit.vlak; H.opnieuw(); await H.beelden(40); const roos = await kleinbeeld(); window.roze = null;
-        window.ideaal ||= { y: new Float32Array(eigen.y.length), telt: new Uint8Array(eigen.y.length) }; for (let i = 0; i < eigen.y.length; i++) if (roos.roos[i] - eigen.roos[i] > 0.05) { ideaal.y[i] = eigen.y[i]; ideaal.telt[i] = 1; }
-      }, ruit);
+      // Eerst per ruit: welke beeldpunten zijn van haar? Dan het ideaal: die ruit met een eigen opname, en de ruiten die je erdoorheen of ervoor ziet ook.
+      await tab.evaluate(async (ruiten) => {
+        const m = H.v.motor, alleen = async (wie) => { m.glasregel = { ruim: true, kies: (l) => l.filter((x) => wie.includes(x.sleutel)).map((x) => Object.assign(x, { marge: 0.03, uit: 0.03 })), volg: (b, f) => { b.marge = f.marge; b.uit = f.uit; }, samen: 0.03 }; H.grens(wie.length); await H.leeg(); return kleinbeeld(); }, rij = [];
+        for (const f of ruiten) { const eigen = await alleen([f.sleutel]); window.roze = f.vlak; H.opnieuw(); await H.beelden(40); const { roos } = await kleinbeeld(); window.roze = null; rij.push({ f, y: eigen.y, van: eigen.roos.map((x, i) => (roos[i] - x > 0.05 ? 1 : 0)) }); }
+        window.ideaal = { y: new Float32Array(rij[0]?.y.length || 0), telt: new Uint8Array(rij[0]?.y.length || 0) };
+        for (const a of rij) {
+          const samen = rij.filter((b) => b !== a).map((b) => [b.f.sleutel, b.van.reduce((s, x, i) => s + (x && a.van[i] ? 1 : 0), 0)]).filter(([, n]) => n > 40).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k]) => k);
+          const y = samen.length ? (await alleen([a.f.sleutel, ...samen])).y : a.y; for (let i = 0; i < y.length; i++) if (a.van[i]) { ideaal.y[i] = y[i]; ideaal.telt[i] = 1; }
+        }
+      }, ruiten);
       const rij = {};
       for (const [naam, regel, grens] of [['geen', null, 0], ...rijen]) {
-        rij[naam] = await tab.evaluate(async ({ regel, grens }) => { H.regel(regel); H.grens(grens); await H.leeg(); const b = await kleinbeeld(); let s = 0, n = 0; for (let i = 0; i < b.y.length; i++) if (ideaal?.telt[i]) { s += Math.abs(b.y[i] - ideaal.y[i]); n++; } return { s, n, vlakken: H.vlakken() }; }, { regel, grens });
+        rij[naam] = await tab.evaluate(async ({ regel, grens }) => { H.regel(regel); H.grens(grens); await H.leeg(); const b = await kleinbeeld(); let s = 0, n = 0; for (let i = 0; i < b.y.length; i++) if (ideaal?.telt[i]) { s += Math.abs(b.y[i] - ideaal.y[i]); n++; } return { s, n, vlakken: H.vlakken(), opnamen: H.v.motor.rond.beelden.map((x) => [x.sleutel, +(H.v.motor.rond.gegevens[x.i * 40 + 5] || 0).toFixed(2), x.aantal, +(x.marge || 0).toFixed(2), +(x.uit ?? x.marge ?? 0).toFixed(2), Math.round(x.pixels || 0), !!x.gaat]) }; }, { regel, grens });
         if (opties.beeld) await foto(`${waar.replaceAll(' ', '-')}-${naam.replaceAll(' ', '-')}`);
       }
-      const uit = Object.fromEntries(Object.entries(rij).map(([k, x]) => [k, { som: +x.s.toFixed(1), deel: rij.geen.s ? +(x.s / rij.geen.s).toFixed(3) : null, vlakken: x.vlakken }]));
+      const uit = Object.fromEntries(Object.entries(rij).map(([k, x]) => [k, { som: +x.s.toFixed(1), deel: rij.geen.s ? +(x.s / rij.geen.s).toFixed(3) : null, vlakken: x.vlakken, opnamen: x.opnamen }]));
       r.plekken.push({ waar, ruiten: ruiten.map((f) => [f.sleutel, Math.round(f.pixels)]), glas: rij.geen.n, ...uit }); console.log(waar, `(${ruiten.length} ruiten)`, Object.entries(uit).map(([k, x]) => `${k} ${Math.round(100 * x.deel)}%`).join(' · '));
     }
     const som = (k) => r.plekken.reduce((s, p) => s + p[k].som, 0); r.samen = Object.fromEntries(['geen', ...rijen.map(([n]) => n)].map((k) => [k, +(som(k) / som('geen')).toFixed(3)])); console.log('samen', JSON.stringify(r.samen)); r.goed = !r.samen['op verschuiving'] || r.samen['op verschuiving'] <= (r.samen['versie 7'] ?? 1);
