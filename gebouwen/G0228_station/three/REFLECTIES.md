@@ -60,11 +60,13 @@ Met **Toon meetwaarden** blijft er een regel in beeld, ook met het menu dicht.
 **Vergelijk hier** speelt dezelfde beweging vier keer af: A, B, B, A, met 3 s aanloop en 10 s meten. De camera volgt de tijd en niet het aantal beelden. Vooraf loopt de kijker de route één keer na, zodat alles binnen is. Daarna staan scherpte, weer en klok stil en wordt er niets meer bijgeladen: in alle vier de ritten is het detail precies gelijk. Een rit waarin de scherpte wisselt, toch nog iets laadt of de pagina uit beeld is, telt niet en gaat over, hoogstens drie keer. Het percentiel komt uit alle tussenpozen van beide ritten samen. Lees de uitslag in deze volgorde, zoals `oordeel` in glasproef.js:
 
 1. Deed er geen extra vlak mee, dan zegt de uitslag niets over de kosten. De kaart wijst een drukkere kijkrichting aan.
-2. Houden beide standen het tempo van het scherm bij, dan is onbekend hoeveel ruimte de videokaart nog heeft.
-3. Wijzen de paren A-B en B-A niet dezelfde kant op, dan is er geen eenduidig verschil.
+2. Houden beide standen het tempo van het scherm bij (minstens 97% van de beelden), dan is onbekend hoeveel ruimte de videokaart nog heeft.
+3. Wijzen de paren A-B en B-A niet dezelfde kant op, of scheelt het minder dan 1 ms, dan is er geen eenduidig verschil.
 4. Pas daarna is B min A een verschil in beeldtijd.
 
-Een ander spiegelbeeld in de ruit blijkt niet uit de teller. Controleer details altijd in het eindbeeld, met `gereedschap/glasproef.mjs`.
+In Safari rondt de klok af op hele milliseconden, en komt een beeld soms 4 ms vroeger of later. De P95 staat daar dan rond 20 ms, terwijl er geen beeld gemist is. "Later dan 16,7 ms" telt daarom alleen beelden die minstens één beurt van het scherm na die grens kwamen.
+
+Een ander spiegelbeeld in de ruit blijkt niet uit de teller. Controleer details altijd in het eindbeeld, met `gereedschap/glasproef.mjs`. Met `motor=webkit` draait die proef in WebKit, de motor van Safari. Die hoort bij macOS en heeft WebGPU ([webkit.mjs](gereedschap/webkit.mjs)). Dat laat zien of de shaders en de bediening er werken. Het zegt niets over de snelheid of het geheugen van een iPad.
 
 ### Wanneer kan een ruit een opname lenen?
 

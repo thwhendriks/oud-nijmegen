@@ -10,7 +10,7 @@ const bijna = (a, b, ruim = 1e-6) => assert.ok(Math.abs(a - b) <= ruim, `${a} te
 // ---------------------------------------------------------------- percentielen en het venster
 assert.equal(percentiel([], 0.95), 0); assert.equal(percentiel([5], 0.95), 5);
 assert.equal(percentiel(Array.from({ length: 100 }, (_, i) => 100 - i), 0.95), 95); assert.equal(percentiel([1, 2, 3, 4], 0.5), 2);
-bijna(boven([16, 17, 16, 17, 17, 18.5, 34], 16.7), 2 / 7);           // een klok op hele milliseconden maakt van een vloeiende rit geen gemiste beelden
+bijna(boven([13, 21, 16, 17, 17, 18.5, 34], 16.7), 1 / 7); bijna(boven([8, 17, 25, 33], 16.7, 8.33), 2 / 4); bijna(boven([17, 34, 50], 33.3), 1 / 3);          // alleen wie een beurt van het scherm mist komt te laat
 {
   const v = new Venster(2000);
   assert.ok(!v.stand.warm && v.stand.fps === 0);
@@ -68,13 +68,15 @@ assert.equal(vier([17, 17], [34, 35]).soort, 'verschil', 'zakt alleen B onder he
 }
 // P95 over alle tussenpozen samen, en haperingen blijven meetellen
 bijna(vat([ritVan('A', 0, 3, Array(95).fill(16), 3), ritVan('A', 3, 3, Array(5).fill(900), 3)]).p95, 16); bijna(vat([ritVan('A', 0, 3, [...Array(94).fill(16), ...Array(6).fill(900)], 3)]).p95, 900);
-assert.ok(opSchermtempo({ mediaan: 8.3, p95: 9 }, 8.33) && !opSchermtempo({ mediaan: 33.3, p95: 34 }, 16.7) && opSchermtempo({ mediaan: 33.3, p95: 34 }, 33.3) && !opSchermtempo({ mediaan: 16, p95: 17 }, 0));
+assert.ok(opSchermtempo({ fps: 119, p95: 9 }, 8.33) && !opSchermtempo({ fps: 30, p95: 34 }, 16.7) && opSchermtempo({ fps: 30, p95: 34 }, 33.3) && !opSchermtempo({ fps: 60, p95: 17 }, 0) && !opSchermtempo({ fps: 57, p95: 17 }, 16.7) && opSchermtempo({ fps: 59.8, p95: 22 }, 16.7));
+// een verschil dat de klok van Safari niet kan onderscheiden is geen verschil, ook niet als het twee keer dezelfde kant op wijst
+{ const u = vier([30, 30.2], [30.4, 30.9]); assert.ok(u.paren.every((x) => x > 0)); assert.equal(u.soort, 'wisselt'); assert.match(zin(u), /B min A was de ene keer \+0,4 ms en de andere keer \+0,7 ms/); }
 assert.equal(oordeel({ compleet: false }), 'ongeldig');
 
 // ---------------------------------------------------------------- een hele proef, met een nagespeelde kijker
 const echt = { setTimeout: globalThis.setTimeout, now: performance.now.bind(performance) };
 /** kost(grens, s, beurt): ms per beeld voor de videokaart. beschikbaar: vlakken in beeld. stoor(rit, kijker): iets wat onderweg gebeurt. */
-async function proef({ kost = () => 9, beschikbaar = 4, stoor = () => {}, a = 3, b = 4, na = null, gpu = true } = {}) {
+async function proef({ kost = () => 9, beschikbaar = 4, stoor = () => {}, a = 3, b = 4, na = null, gpu = true, klok = (t) => t } = {}) {
   let tijd = 5000, nr = 0; const taken = [], beelden = [], luister = {};
   performance.now = () => tijd;
   const later = (f, ms, steeds) => { const t = { f, op: tijd + ms, steeds: steeds && ms, id: ++nr }; taken.push(t); return t.id; }, weg = (id) => { const i = taken.findIndex((t) => t.id === id); if (i >= 0) taken.splice(i, 1); };
@@ -91,13 +93,13 @@ async function proef({ kost = () => 9, beschikbaar = 4, stoor = () => {}, a = 3,
     tijd += 1000 / 60;
     for (const t of [...taken]) if (t.op <= tijd && taken.includes(t)) { if (t.steeds) t.op = tijd + t.steeds; else weg(t.id); t.f(); }
     for (let k = 0; k < 12; k++) await null;
-    const lijst = beelden.splice(0); for (const f of lijst) f(tijd);
+    const lijst = beelden.splice(0), nu = klok(tijd); for (const f of lijst) f(nu);
     if (globalThis.document.hidden || kijker.stil || bezet-- > 0) continue;
-    v.rijd(tijd);
+    v.rijd(nu);
     stoor(v.rit, kijker, v);
     const grens = motor.glasgrens ?? 3, zicht = typeof beschikbaar === 'function' ? beschikbaar(v.rit?.s ?? 0, loper.yaw) : beschikbaar, n = Math.min(grens, zicht), ms = kost(grens, v.rit?.s ?? 0, v.rit?.beurt);
     motor.nr++; rond.bezig = n > 0 && motor.nr % 3 === 0; rond.doel = grens; rond.lijst = Array.from({ length: zicht }, (_, q) => ({ sleutel: q, vlak: [0, 0, 1, 5 * q], marge: 0 })); rond.beelden = rond.lijst.slice(0, n).map((f, q) => ({ sleutel: f.sleutel, i: q, nu: [], gemist: 0 })); rond.gegevens.fill(1);
-    v.beeld(tijd); if (gpu) v.gpu(ms, motor.nr);
+    v.beeld(nu); if (gpu) v.gpu(ms, motor.nr);
     bezet = Math.ceil(ms / (1000 / 60)) - 1;                               // wie langer rekent dan een beeld duurt, mist de volgende
   }
   await klaar; na?.(kijker, v);
@@ -117,6 +119,8 @@ async function proef({ kost = () => 9, beschikbaar = 4, stoor = () => {}, a = 3,
   const t = kopie([{ ...u, begin: new Date(), open: 130, route: 'rondje op deze plek', plek: 'x 1', weer: 'licht', regel: 'zoals versie 7' }], { toestel: '', browser: 'proef', versie: 'los', profiel: 'telefoon' });
   for (const w of ['geen naam ingevuld', 'Gelijk aan de schermlimiet', 'P95-beeldtijd: A 16,7 ms | B 16,7 ms', 'Rit 4, A (hoogstens 3 vlakken)', 'op de grens', 'Resolutie: A 1024 × 576', '2 min nadat', 'opnamen/s', 'profiel telefoon']) assert.ok(t.includes(w), w);
 }
+// zo komen de beelden in Safari binnen: op hele milliseconden, en een paar milliseconden vroeger of later
+{ const { u } = await proef({ klok: (t) => Math.round(t + 2.4 * Math.sin(t * 1.7)) }); bijna(u.raster, 1000 / 60, 0.2); assert.ok(u.A.p95 > 19, `${u.A.p95}`); assert.equal(u.soort, 'schermlimiet'); assert.deepEqual(u.A.boven, [0, 0]); assert.match(zin(u), /allebei 60 beelden per seconde/); }
 { const { u } = await proef({ kost: (g) => (g === 4 ? 21 : 9) }); assert.equal(u.soort, 'verschil'); bijna(u.verschil, 1000 / 60, 0.01); bijna(u.A.fps, 60, 0.3); bijna(u.B.fps, 30, 0.3); assert.ok(u.B.boven[0] > 0.99 && u.B.boven[1] === 0); bijna(u.B.gpu.mediaan, 21); }
 { let zoekt = null; const { u } = await proef({ beschikbaar: 3, kost: () => 21, stoor: (r, k, v) => { if (!r && v.houding && v.ritten.length === 4) zoekt = v.dicht; } }); assert.equal(zoekt, false, 'bij het zoeken naar een drukkere kant mag er weer geladen worden'); assert.equal(u.soort, 'ongebruikt'); assert.equal(u.extra, 0); assert.equal(u.drukst.aantal, 3); }
 // geen extra vlak in deze beweging, maar schuin achter de bezoeker staat wel een volle gevel

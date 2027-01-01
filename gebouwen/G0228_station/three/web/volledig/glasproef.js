@@ -9,14 +9,16 @@ import { meng } from './wiskunde.js';
 
 export const AANLOOP = 3, METEN = 10, DUUR = AANLOOP + METEN, VOLGORDE = ['A', 'B', 'B', 'A'], POGINGEN = 3;       // s, s, s
 export const GRENZEN = [16.7, 33.3];       // ms: de tijd per beeld bij 60 en bij 30 beelden per seconde
-const SPELING = 1;                         // ms: Safari rondt zijn klok af op hele milliseconden. Zonder speling telt een vloeiende rit van 16 en 17 ms half als te laat
+const KLOK = 1;                            // ms: Safari rondt zijn klok af op hele milliseconden. Wat minder scheelt is niet te meten
 const SPOOR = 1.5;                         // m: verder uit elkaar is het geen stap maar een sprong
 const getal = (x, d = 0) => x.toLocaleString('nl-NL', { minimumFractionDigits: d, maximumFractionDigits: d });
 const som = (a) => a.reduce((x, y) => x + y, 0);
 
 /** De tijd waarbinnen dit deel van de metingen valt. */
 export function percentiel(t, deel) { const r = [...t].sort((a, b) => a - b); return r.length ? r[Math.max(0, Math.ceil(deel * r.length) - 1)] : 0; }
-export const boven = (t, grens) => (t.length ? t.filter((x) => x > grens + SPELING).length / t.length : 0);
+/** Het deel dat te laat kwam voor deze grens, met een halve beurt van het scherm speling. Safari roept een beeld soms 4 ms vroeger of later aan zonder er een te
+ *  missen. Wat hier telt kwam echt minstens één beurt na de grens. */
+export const boven = (t, grens, raster = 1000 / 60) => (t.length ? t.filter((x) => x > grens + raster / 2).length / t.length : 0);
 
 // ---------------------------------------------------------------- het venster voor de regel in beeld
 /** De laatste seconden, in één toestand. Na een wissel van stand, en tussen lopen en stilstaan, begint het opnieuw. */
@@ -74,16 +76,16 @@ export class Spoor {
 
 // ---------------------------------------------------------------- van ritten naar een uitslag
 /** De geldige ritten van één stand samen: percentielen over alle tussenpozen bij elkaar, en niet het gemiddelde van twee percentielen. */
-export function vat(ritten) {
+export function vat(ritten, raster) {
   const ms = ritten.flatMap((r) => r.ms), gpu = ritten.flatMap((r) => r.gpu), duur = som(ms), deel = (f) => (duur ? som(ritten.map(f)) / duur : 0);
-  return { ritten: ritten.length, beelden: ms.length, duur: duur / 1000, mediaan: percentiel(ms, 0.5), p95: percentiel(ms, 0.95), boven: GRENZEN.map((g) => boven(ms, g)), fps: duur ? (1000 * ms.length) / duur : 0,
+  return { ritten: ritten.length, beelden: ms.length, duur: duur / 1000, mediaan: percentiel(ms, 0.5), p95: percentiel(ms, 0.95), boven: GRENZEN.map((g) => boven(ms, g, raster || undefined)), fps: duur ? (1000 * ms.length) / duur : 0,
     actief: deel((r) => som(r.actief.map((t, n) => n * t))), vol: deel((r) => som(r.actief.slice(r.grens))), overgang: deel((r) => r.overgang), nieuw: duur ? (1000 * som(ritten.map((r) => r.opnamen))) / duur : 0,
     meest: Math.max(0, ...ritten.map((r) => r.actief.findLastIndex((t) => t > 0))), maten: [...new Set(ritten.map((r) => r.maat.join(' × ')))],
     gpu: gpu.length ? { n: gpu.length, mediaan: percentiel(gpu, 0.5), p95: percentiel(gpu, 0.95) } : null };
 }
 /** ritten: in de volgorde waarin ze gereden zijn, ook de ongeldige. a, b: de twee grenzen. raster: ms tussen twee beelden van het scherm zelf. */
 export function uitslag(ritten, { a, b, raster }) {
-  const geldig = (s, beurt) => ritten.find((r) => r.geldig && r.stand === s && (beurt === undefined || r.beurt === beurt)), van = (s) => vat(ritten.filter((r) => r.geldig && r.stand === s));
+  const geldig = (s, beurt) => ritten.find((r) => r.geldig && r.stand === s && (beurt === undefined || r.beurt === beurt)), van = (s) => vat(ritten.filter((r) => r.geldig && r.stand === s), raster);
   const u = { a, b, raster, ritten, A: van('A'), B: van('B') }, laag = Math.min(a, b), hoog = ritten.filter((r) => r.geldig && r.grens === Math.max(a, b)), tijd = som(hoog.flatMap((r) => r.ms));
   u.compleet = VOLGORDE.every((s, i) => geldig(s, i));
   // zo lang deed er echt een vlak mee dat de lage stand niet heeft
@@ -94,14 +96,16 @@ export function uitslag(ritten, { a, b, raster }) {
   u.soort = oordeel(u);
   return u;
 }
-/** Houdt deze stand het tempo van het scherm bij? Dan zegt de beeldtijd niets over wat de videokaart nog over heeft. */
-export const opSchermtempo = (s, raster) => raster > 0 && s.mediaan < raster * 1.06 + SPELING / 2 && s.p95 < raster * 1.2 + SPELING;
-/** Wat je uit de uitslag mag lezen. In deze volgorde: kan het wel, deed er een extra vlak mee, was het scherm de grens, en wijzen beide paren dezelfde kant op? */
+/** Houdt deze stand het tempo van het scherm bij? Dan zegt de beeldtijd niets over wat de videokaart nog over heeft. Gemeten aan hoeveel beelden er gemist zijn, en
+ *  niet aan losse tussenpozen: die schommelen in Safari ook als alles op tijd is. */
+export const opSchermtempo = (s, raster) => raster > 0 && s.fps > 970 / raster && s.p95 < raster * 1.5;
+/** Wat je uit de uitslag mag lezen. In deze volgorde: kan het wel, deed er een extra vlak mee, was het scherm de grens, en wijzen beide paren dezelfde kant op, met
+ *  meer dan de klok kan onderscheiden? */
 export function oordeel(u) {
   if (!u.compleet) return 'ongeldig';
   if (u.extra < 0.01) return 'ongebruikt';
   if (opSchermtempo(u.A, u.raster) && opSchermtempo(u.B, u.raster)) return 'schermlimiet';
-  return u.paren[0] * u.paren[1] > 0 ? 'verschil' : 'wisselt';
+  return u.paren[0] * u.paren[1] > 0 && u.paren.every((x) => Math.abs(x) >= KLOK) ? 'verschil' : 'wisselt';
 }
 export const metTeken = (x, d = 1, eenheid = '') => { const r = Math.round(Math.abs(x) * 10 ** d); return `${!r ? '' : x > 0 ? '+' : '−'}${getal(Math.abs(x), d)}${eenheid}`; };
 /** De uitkomst in één of twee zinnen. */
@@ -112,7 +116,7 @@ export function zin(u) {
     ongeldig: `Geen geldige vergelijking: ${redenen || 'niet alle vier de ritten zijn gereden'}.`,
     ongebruikt: `Het extra vlak was niet actief. In deze beweging ${meest === 1 ? 'was' : 'waren'} hoogstens ${vlakken(meest)} tegelijk in gebruik, dus over de kosten van een extra spiegelbeeld zegt deze uitslag niets.`,
     schermlimiet: `Gelijk aan de schermlimiet: A en B houden allebei ${getal(1000 / u.raster)} beelden per seconde. Hoeveel ruimte de videokaart nog over heeft is onbekend, dus over de kosten zegt dit niets. ${mee}`,
-    wisselt: `Geen eenduidig verschil: de ene keer was A sneller, de andere keer B. ${mee}`,
+    wisselt: `Geen eenduidig verschil: B min A was de ene keer ${u.paren.map((x) => metTeken(x, 1, ' ms')).join(' en de andere keer ')}. ${mee}`,
     verschil: `B vraagt ${getal(Math.abs(u.verschil), 1)} ms ${u.verschil > 0 ? 'meer' : 'minder'} per beeld dan A (${metTeken((100 * u.verschil) / (u.A.p95 || 1), 0, '%')} op de P95), beide keren dezelfde kant op. ${mee}`,
   }[u.soort];
 }
@@ -134,11 +138,11 @@ export function kopie(uitslagen, wie) {
       kolom('Videokaart, mediaan en P95', (s) => (s.gpu ? `${ms(s.gpu.mediaan)} en ${ms(s.gpu.p95)} (${s.gpu.n} metingen)` : 'niet beschikbaar'));
     }
     for (const [j, x] of u.ritten.entries()) {
-      const s = vat([{ ...x, geldig: true }]);
+      const s = vat([{ ...x, geldig: true }], u.raster);
       r.push(`  Rit ${j + 1}, ${x.stand} (hoogstens ${vlakken(x.grens)}): ${x.geldig ? '' : `ONGELDIG, ${x.redenen.join(', ')}; `}P95 ${ms(s.p95)}, mediaan ${ms(s.mediaan)}, ${getal(s.fps, 1)} beelden/s over ${getal(s.duur, 1)} s, later dan 16,7 en 33,3 ms: ${s.boven.map(deel).join(' en ')}, actief ${x.actief.map((t, n) => (t ? `${n}: ${deel(t / (som(x.ms) || 1))}` : '')).filter(Boolean).join(' ')} (${deel(s.vol)} op de grens), overgang ${deel(s.overgang)}, ${getal(s.nieuw, 1)} opnamen/s, ${s.maten.join(', ')}, videokaart ${s.gpu ? `${ms(s.gpu.mediaan)} en ${ms(s.gpu.p95)}` : 'niet beschikbaar'}`);
     }
   }
-  r.push('', 'Later dan is met 1 ms speling voor de afronding van de browserklok. De aanloop van 3 s telt niet mee.');
+  r.push('', 'Later dan 16,7 of 33,3 ms: het beeld kwam minstens één beurt van het scherm na die grens. De aanloop van 3 s telt niet mee.');
   return r.join('\n');
 }
 
@@ -186,7 +190,7 @@ export class Vergelijking {
     try {
       const t = []; let was = 0;
       await new Promise((ok) => { const f = (nu) => { if (was) t.push(nu - was); was = nu; if (t.length < n && !this.stop) requestAnimationFrame(f); else ok(); }; requestAnimationFrame(f); });
-      return percentiel(t, 0.5);
+      const m = percentiel(t, 0.5); return som(t) / som(t.map((x) => Math.max(1, Math.round(x / m))));          // per beurt: losse tijden zijn in Safari afgerond
     } finally { this.k.wacht(false); }
   }
   async speel(stand, grens, beurt, route) {
