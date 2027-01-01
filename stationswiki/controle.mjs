@@ -248,7 +248,18 @@ for (const [, url] of chapters.matchAll(/class="listen" href="([^"]+)#t=\d+"/g))
 }
 assert.match(chapters, /#t=388/)
 assert.match(chapters, /pdf via HTTP/)
-assert.match(chapters, /id="alle-registers-downloaden"/)
+const start = prose(D['tram-en-trein'].body, 'tram-en-trein')
+const list = start.split('id="alle-registers-downloaden"')[1]
+assert.ok(list, 'Downloadlijst ontbreekt op de overzichtspagina')
+assert.deepEqual(
+  [...list.matchAll(/<button [^>]*data-csv="([^"]+)"/g)].map((m) => m[1]).sort(),
+  Object.keys(tables).sort(),
+)
+for (const k of rail) {
+  for (const [, target] of D[k].body.matchAll(/\]\(([^)]+)\)/g)) {
+    assert.ok(target.startsWith('#') || target.startsWith('https://') || boek.test(target), target)
+  }
+}
 assert.ok(sourcesMatching(norm('BMAT1128-703')).includes('BMAT1128-703'))
 assert.equal(Object.values(S).filter((s) => s.img.includes('zoeken.nvbs.com/')).length, 12)
 assert.match(prose(D.bouwtekeningen.body, 'bouwtekeningen'), /#page=34[^>]*>1\.05\.104-1/)
