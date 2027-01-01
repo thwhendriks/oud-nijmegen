@@ -82,6 +82,9 @@ export function volgMarges(b, doel, beelden, dt) {
     b[kant] = wacht ? nu : Math.max(doel[kant], nu - 2.4 * dt);
   }
 }
+/** Zet een andere verdeling aan, of met null die van versie 7. De opnamen beginnen opnieuw, net als na een sprong: een opname van de vorige regel mag anders
+ *  blijven staan zolang er plek is, en dan is het verschil tussen de twee niet te zien. */
+export function zetRegel(motor, regel) { motor.glasregel = regel || null; if (motor.rond) { motor.rond.beelden.length = 0; motor.rond.zij = motor.rond.straks = null; } }
 /** Wat de planner nodig heeft om zo te verdelen: motor.glasregel = VERSCHUIVING, of null voor versie 7. samen: zo dicht bij elkaar mogen twee rijen elkaars opname overnemen (m).
  *  ruim: laat ook ruiten in een schuine gevel echt lenen (bit 6 in glasbeeld, shaders.js). */
 export const VERSCHUIVING = { naam: 'nieuw, op verschuiving (proef)', kort: 'nieuw (proef)', kies: verdeelGlas, volg: volgMarges, samen: 0.05, ruim: true };

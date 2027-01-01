@@ -2,7 +2,7 @@
 // "Vergelijk hier". Deze module maakt en bedient alleen wat je ziet. Kiezen en tellen staan in glasgrens.js, meten en rekenen in
 // glasproef.js, en het maken van de spiegelbeelden in rondkijk.js.
 import { STANDEN, telGlas, vlakken, waarom, zetGrens } from './glasgrens.js';
-import { HERSTEL, VERSCHUIVING } from './glasverdeling.js';
+import { HERSTEL, VERSCHUIVING, zetRegel } from './glasverdeling.js';
 import { DUUR, GRENZEN, Spoor, Venster, Vergelijking, kopie, metTeken, pastHier, percentiel, rondje, zin } from './glasproef.js';
 
 const stijl = `
@@ -66,7 +66,7 @@ export function maakGlasmenu({ toneel, meting, vloer, onrustig, hemel, kijker })
     S.stil = 0; onrustig(45);                           // ook wie stilstaat ziet de wissel helemaal uitvloeien
   });
 
-  verdeling.addEventListener('change', () => { motor.glasregel = REGELS[verdeling.value] || null; venster.wis(); S.stil = 0; onrustig(45); });
+  verdeling.addEventListener('change', () => { zetRegel(motor, REGELS[verdeling.value]); venster.wis(); S.stil = 0; onrustig(45); });
 
   // ---------------------------------------------------------------- de regel in beeld
   const vak = (naam) => { const b = maak('b'), s = maak('span', { textContent: naam }); return { b, s, e: maak('div', {}, b, s) }; };
@@ -158,6 +158,7 @@ export function maakGlasmenu({ toneel, meting, vloer, onrustig, hemel, kijker })
   }
   /** Er deed geen extra vlak mee. Waar op deze plek wel? */
   function wijsAan(u) {
+    if (!u.drukst) return [];
     const van = u.opdracht.route.stand(0), beste = u.drukst, meest = Math.max(u.A.meest, u.B.meest), draai = Math.atan2(Math.sin(beste.yaw - van.yaw), Math.cos(beste.yaw - van.yaw)), graden = Math.round(Math.abs(draai) * 18 / Math.PI) * 10;
     if (beste.aantal <= meest) return [maak('p', { textContent: 'Op deze plek is in geen enkele richting een extra vlak te zien. Ga naar het perron, of midden op het plein.' })];
     return [maak('p', { textContent: `Kijk ${graden < 15 ? 'recht vooruit' : `${graden}° naar ${draai > 0 ? 'links' : 'rechts'}`}: daar zijn ${vlakken(beste.aantal)} in beeld.` }),

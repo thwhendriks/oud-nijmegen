@@ -46,6 +46,8 @@ bijna(boven([16, 17, 16, 17, 17, 18.5, 34], 16.7), 2 / 7);           // een klok
   for (let i = 0; i <= 60 * 20; i++) s.bij(1 / 60, { oog: [i * 0.02, 2, 0], yaw: i * 0.001, pitch: 0, fov: 55 });
   bijna(s.lang, DUUR, 0.05);
   const r = s.route(); bijna(r.stand(DUUR).pos[0], 24, 0.01); bijna(r.stand(0).pos[0], 24 - DUUR * 1.2, 0.01); bijna(r.stand(6.5).yaw, 1.2 - 6.5 * 0.06, 0.001);
+  for (let i = 0; i < 60; i++) s.bij(1 / 60, { oog: [24, 2, 0], yaw: 1.2 + i * 0.001 - 2 * Math.PI, pitch: 0, fov: 55 });
+  const na = s.route(); for (let t = 11; t < DUUR; t += 0.1) assert.ok(Math.abs(na.stand(t).yaw - 1.2) < 0.1, 'een hoek die een hele slag verspringt is geen draai');
   s.bij(1 / 60, { oog: [90, 2, 0], yaw: 0, pitch: 0, fov: 55 }); assert.equal(s.route(), null, 'een sprong breekt het spoor af');
 }
 
@@ -130,5 +132,10 @@ async function proef({ kost = () => 9, beschikbaar = 4, stoor = () => {}, a = 3,
 // stoppen halverwege een rit, en tijdens het voorbereiden
 { const { u } = await proef({ stoor: (r, k, v) => { if (r?.beurt === 1 && r.s > 4) v.breek(); } }); assert.equal(u, null); }
 { let n = 0; const { u } = await proef({ stoor: (r, k, v) => { if (++n === 20) v.breek(); } }); assert.equal(u, null); }
+// wie stopt nadat de vier ritten gereden zijn, of terwijl de kijker een drukkere kant zoekt, houdt zijn uitslag
+for (const wacht of [0, 60]) {
+  let n = 0; const { u, meldingen } = await proef({ beschikbaar: 3, stoor: (r, k, v) => { if (!r && v.houding && v.ritten.filter((x) => x.geldig).length === 4 && n++ === wacht) v.breek(); } });
+  assert.equal(u.soort, 'ongebruikt'); assert.equal(u.drukst, null); assert.ok(u.compleet); if (wacht) assert.match(meldingen.at(-1), /^Zoekt een kant/);
+}
 
 console.log('Goed: percentielen, meetvenster, rondje en eigen route, oordeel en zinnen, hele proeven met storing, herhaling, stoppen en herstel, en de gekopieerde tekst.');

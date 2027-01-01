@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Rondkijk, glasCamera } from '../web/volledig/rondkijk.js';
 import { STANDEN, telGlas, telGroepen, waarom, zetGrens } from '../web/volledig/glasgrens.js';
-import { VERSCHUIVING } from '../web/volledig/glasverdeling.js';
+import { VERSCHUIVING, zetRegel } from '../web/volledig/glasverdeling.js';
 import { SPIEGELS } from '../web/volledig/shaders.js';
 import { keer, kijk, perspectief } from '../web/volledig/wiskunde.js';
 
@@ -117,6 +117,18 @@ for (const regel of [null, VERSCHUIVING]) for (const [keuze, samen] of [[3, 3], 
   assert.equal(k.rond.beelden.length, 0); n(120); assert.equal(k.rond.nr, stil, 'bij nul komt er geen opname meer bij');
   zetGrens(k.motor, null); assert.equal(n(60).doel, 3); assert.ok(k.rond.beelden.length > 0);
   zetGrens(k.motor, 9); assert.equal(k.motor.glasgrens, SPIEGELS);
+}
+
+// ---------------------------------------------------------------- van de nieuwe verdeling terug naar die van nu: daar blijft niets van hangen
+for (const [plek, route] of [[plein, rit], [hoekje, heenEnWeer]]) {
+  const nu = kijker(Rondkijk, plek(), 768), terug = kijker(Rondkijk, plek(), 768); let anders = 0;
+  for (const [i, z] of [...route()].entries()) {
+    if (i % 100 === 20) zetRegel(terug.motor, VERSCHUIVING);
+    if (i % 100 === 60) { for (const k of [nu, terug]) zetRegel(k.motor, null); terug.rond.wanneer = nu.rond.wanneer; }          // alleen het tempo van de opnamen liep door
+    beeld([nu, terug], z);
+    if (terug.motor.glasregel) anders += nu.rond.beelden.map((b) => b.sleutel).join() !== terug.rond.beelden.map((b) => b.sleutel).join(); else if (i > 60) assert.deepEqual(terug.rond.gegevens, nu.rond.gegevens);
+  }
+  assert.ok(anders > 20, 'de nieuwe verdeling koos hier echt iets anders');
 }
 
 // ---------------------------------------------------------------- tellen en uitleggen

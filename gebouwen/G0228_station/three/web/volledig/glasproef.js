@@ -56,7 +56,8 @@ export class Spoor {
     const l = this.rij.at(-1);
     if (l && Math.hypot(...oog.map((x, k) => x - l.pos[k])) > SPOOR) { this.rij = []; this.tijd = 0; }          // een sprong is geen wandeling
     this.tijd += this.rij.length ? dt : 0;
-    this.rij.push({ s: this.tijd, pos: [...oog], yaw, pitch, fov });
+    const draai = l ? yaw - l.yaw : 0;                                      // een hoek die een hele slag verspringt is geen draai
+    this.rij.push({ s: this.tijd, pos: [...oog], yaw: l ? l.yaw + Math.atan2(Math.sin(draai), Math.cos(draai)) : yaw, pitch, fov });
     while (this.rij.length > 2 && this.tijd - this.rij[1].s > DUUR) this.rij.shift();
   }
   get lang() { return this.rij.length ? this.tijd - this.rij[0].s : 0; }
@@ -234,9 +235,12 @@ export class Vergelijking {
         }
         if (!r.geldig) break;
       }
-      await this.pauze(200);                                                // de laatste tijden van de videokaart zijn nog onderweg
+      await this.pauze(200).catch(() => {});                                // de laatste tijden van de videokaart zijn nog onderweg. Wie nu stopt heeft zijn vier ritten al
       const u = uitslag(this.ritten, { a, b, raster });
-      if (u.soort === 'ongebruikt') { meld({ tekst: 'Zoekt een kant waar meer glas te zien is', deel: 1 }); u.drukst = await this.zoekDrukte(route.stand(0)); }
+      if (u.soort === 'ongebruikt') {
+        meld({ tekst: 'Zoekt een kant waar meer glas te zien is', deel: 1 });
+        u.drukst = await this.zoekDrukte(route.stand(0)).catch((e) => { if (this.stop) return null; throw e; });          // stoppen kost hier alleen de aanwijzing, niet de uitslag
+      }
       return u;
     } catch (e) { if (this.stop) return null; throw e; } finally {
       this.rit = this.houding = null; this.bezig = this.vast = false; S.vast = voor.vast; k.zet(voor.grens); k.spring(voor.stand); slot?.release?.().catch(() => {});
