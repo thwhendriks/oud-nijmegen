@@ -100,7 +100,20 @@ Hoe ver zit het glas van het ideaal af, waarin elke ruit in beeld een eigen opna
 | Plein | 75% | 75% | 81% |
 | Hal | 48% | 36% | 48% |
 
-De winst zit bij schuine gevels. Op het plein is de nieuwe verdeling in getallen iets slechter; in de beelden is dat niet te zien. Meer vlakken en beter verdelen zijn twee verschillende knoppen: het vierde vlak helpt alleen in de hal.
+De winst zit bij schuine gevels. Op het plein is de nieuwe verdeling in getallen iets slechter; in de beelden is dat niet te zien. In de verdeling van nu helpt een vierde vlak alleen in de hal.
+
+**Waarom het plein ver van het ideaal zit.** In rust houdt de planner daar twee van de drie vlakken klaar voor ruiten aan de rand en naast het beeld (`zijruiten`). Dat is met opzet, zie [#339](https://github.com/thwhendriks/oud-nijmegen/issues/339): wie snel naar links draait ziet de boom dan al in de eerste smalle ruit van het tramhuisje. Voor de gevel in beeld blijft één vlak over. Beide verdelingen doen dit zo.
+
+**Welke ruit verliest haar plek?** Met evenveel vlakken gaat de winst van de ene ruit ten koste van een andere. Elke ruit kreeg daarom om de beurt een meetstaaf op 3 m, geteld in het eindbeeld (`glasproef.mjs ruiten`). Bij het tramhuisje, op 4 m en opzij, zijn er negen ruiten waarin de staaf bij een eigen opname te zien is.
+
+| Verdeling | Ruiten met de staaf | Deel van dat glas |
+| --- | ---: | ---: |
+| Zoals nu, 3 vlakken | 6 van 9 | 66% |
+| Zoals nu, 4 vlakken | 6 van 9 | 66% |
+| Nieuw, 3 vlakken | 6 van 9 | 90% |
+| Nieuw, 4 vlakken | 8 van 9 | 98% |
+
+De nieuwe verdeling geeft de etalage haar spiegelbeeld terug. Met drie vlakken verliest de smalle zijruit van het portaal daarvoor het hare, en krijgt een lichte streep uit de omgevingskaart. Met vier vlakken hebben ze het allebei. In de verdeling van nu gaat het vierde vlak hier naar een ruit die er weinig aan heeft, want de planner denkt dat de etalage al bediend is. De negende ruit zit in het station, 21 m verderop, en krijgt in geen enkele verdeling een plek.
 
 ### Wat zes vlakken zou vragen
 
