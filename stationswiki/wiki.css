@@ -8656,6 +8656,73 @@ code {
   }
 }
 
+/* De afdruk blijft het aanraakvlak. Alleen haar inhoud en de buren bewegen. */
+#paper #place .photoplate:has(.film) .original .print:active {
+  opacity: 1;
+}
+[data-theme='dark'] #paper #place .photoplate .original {
+  background: var(--wash);
+}
+#place .photoplate .original.veegt :is(.beeldSoort, .pin, #enlarge, .fullscreen) {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 85ms linear;
+}
+#viewer #canvas.veegt {
+  position: relative;
+  overflow: clip;
+}
+#viewer #canvas > :is(svg, img) {
+  display: block;
+  object-fit: contain;
+}
+.veegBuur {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.veegBuur > :is(svg:not(.ic), img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+}
+#place .photoplate .print,
+#viewer #canvas {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#place .photoplate .print :is(img, image),
+#viewer #canvas :is(img, image) {
+  -webkit-user-drag: none;
+}
+/* Een andere bronregel of een korter onderschrift verplaatst de foto niet. */
+@media (max-width: 930px), (pointer: coarse) {
+  #viewer #vtitle {
+    max-height: 2.8em;
+  }
+  #viewer #desc {
+    height: min(19svh, 168px);
+    flex-shrink: 0;
+  }
+  #viewer #vlinks {
+    min-height: 44px;
+  }
+}
+@media (max-width: 365px) {
+  #viewer #vlinks {
+    height: min(14dvh, 88px);
+  }
+}
+
 /* Stationswiki · vierde editie */
 :root {
   --accent: #116450;
