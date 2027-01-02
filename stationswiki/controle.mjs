@@ -109,6 +109,48 @@ const {
 assert.ok(publicSite)
 assert.equal(entries.length, 215)
 assert.equal(new Set(entries.map((d) => d.group)).size, 23)
+// Bouw de startpagina ook zonder browser, met en zonder bezoekgeschiedenis.
+assert.match(markup, /id="tabStart" href="#start"/)
+const mobiel = markup.match(/<nav id="phoneNav"[^>]*>([\s\S]+?)<\/nav>/)[1]
+assert.deepEqual(
+  [...mobiel.matchAll(/data-tab="(\w+)"/g)].map((m) => m[1]),
+  ['tabStart', 'tabRooms', 'tabPlan', 'tabSources', 'tabDocs'],
+)
+const scherm = new Map()
+env.document.getElementById = (id) => {
+  if (!scherm.has(id)) scherm.set(id, { addEventListener() {}, querySelector: () => ({}) })
+  return scherm.get(id)
+}
+env.Gebouwdelen = { delen: new Set(entries.map((d) => d.group)) }
+env.Finesse = { recente: () => [] }
+runInNewContext(deel('const Startpagina =', '// Navigatie en bediening') + '\nStartpagina.open()', env)
+const voorblad = scherm.get('start').innerHTML
+for (const doel of [
+  'kaart',
+  'ruimtes',
+  'bronnen',
+  'onderzoek',
+  'lees/tram-en-trein',
+  'bronnen/F45955',
+  'GTN',
+  'B1-04',
+  'C5-01',
+]) {
+  assert.ok(voorblad.includes('href="#' + doel + '"'), doel)
+}
+for (const ref of ['F45955', 'F65730', 'F32804', 'F58063']) {
+  const url = ref === 'F45955' ? S[ref].fullImage : S[ref].img
+  assert.ok(url && voorblad.includes(url.replaceAll('&', '&amp;')), ref)
+}
+assert.ok(scherm.get('hervat').hidden)
+env.Finesse.recente = () => [
+  ['maps', 'B1-04'],
+  ['source', 'F45955'],
+  ['docs', 'tram-en-trein'],
+]
+runInNewContext('Startpagina.open()', env)
+assert.equal(scherm.get('hervat').hidden, false)
+assert.equal(scherm.get('hervat').innerHTML.match(/<a href=/g).length, 3)
 assert.equal(entries.filter((d) => d.grades.recon === 'r').length, 24)
 assert.equal(entries.filter((d) => d.grades.extra === 'r').length, 4)
 assert.equal(env.app.versie, 'minimap-31cfe1ba405c')

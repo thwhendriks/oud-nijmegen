@@ -3021,6 +3021,7 @@ const K = (() => {
 
 // Het register, de ruimtelezer en de vrije beeldvergelijker gebruiken dezelfde bronverwijzingen.
 const emblemen = {
+  home: 'M2 10l9-8 9 8m-16-1v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9',
   rooms: 'M3 19V5h7v7h9v7H3Zm0-7h4m3-7h9v4M10 15v4',
   map: 'M2 5l6-2 6 2 6-2v14l-6 2-6-2-6 2Zm6-2v14m6 2V5',
   images: 'M2 4h18v14H2zM2 15l5-5 5 5 3-3 5 5M15 7a1.4 1.4 0 1 1-.01 0',
@@ -4164,6 +4165,7 @@ const Lezer = (() => {
   }
   $('readingPrefs').addEventListener('beforetoggle', positionPrefs)
   const icons = {
+    tabStart: 'home',
     tabRooms: 'rooms',
     tabPlan: 'map',
     tabSources: 'images',
@@ -4171,6 +4173,7 @@ const Lezer = (() => {
     tabRail: 'tram',
   }
   const names = {
+    tabStart: 'Start',
     tabRooms: 'Ruimtes',
     tabPlan: 'Plattegrond',
     tabSources: 'Foto’s en bronnen',
@@ -4186,7 +4189,8 @@ const Lezer = (() => {
     '</kbd>'
   $('quickSearch').onclick = () => $('searchBtn').click()
   $('searchBtn').addEventListener('click', () => nav.close(), true)
-  $('phoneNav').hidden = true
+  // De vaste tabbladen staan buiten de kolom die bij het navigeren beweegt.
+  $('book').after($('phoneNav'))
   $('wideNav').insertAdjacentHTML(
     'afterend',
     '<section id="indexTree"><div class="treeTitle">Ruimtes per gebouwdeel</div><div id="roomTree"></div></section>',
@@ -5188,7 +5192,105 @@ const Finesse = (() => {
     if (current === 'story') tabs()
     else tab = null
   }
-  return { page, enter, search, copied, animate }
+  return { page, enter, search, copied, animate, recente: () => recent.slice() }
+})()
+
+// Bouw de startpagina pas bij het eerste bezoek. Een rechtstreekse link
+// naar een dossier laadt geen beelden van de startpagina.
+const Startpagina = (() => {
+  const start = $('start')
+  const wandeling = [
+    ['GTN', 'F32804', 'Bij de tramhalte', 'Het tramhuisje met de twee klokken op het Stationsplein.'],
+    ['B1-04', 'F65730', 'Aan het loket', 'De loketten en de bagageweegschaal in de vestibule.'],
+    ['C5-01', 'F58063', 'Naar het perron', 'De trap van de reizigerstunnel naar het middenperron.'],
+  ]
+  function foto(ref, alt = '', voorblad = false) {
+    const s = S[ref],
+      url = voorblad ? s.fullImage || s.img : s.img
+    return `<img src="${esc(url)}" alt="${esc(alt)}" decoding="async" ${voorblad ? 'fetchpriority="high"' : 'loading="lazy"'}>`
+  }
+  function ingang(href, icon, title, sub) {
+    return `<a href="${esc(href)}"><i>${ico(icon)}</i><span><b>${esc(title)}</b><small>${esc(sub)}</small></span>${ico('right')}</a>`
+  }
+  function plaatsen() {
+    const tram = docurl('tram-en-trein')
+    start.innerHTML = `<div class="voorblad">
+     <div class="pleinFoto">${foto('F45955', 'Wachtrij op het Stationsplein voor de ingang van het station', true)}</div>
+     <div class="welkom">
+       <p class="tijdvak">1935 – 1939</p>
+       <h1>Station Nijmegen</h1>
+       <p class="inleiding">Ontdek het oude station aan de hand van historische foto’s en bouwtekeningen.</p>
+       <button id="startZoeken" type="button" aria-haspopup="dialog" aria-controls="find">${ico('loupe')}<span>Zoek een ruimte, foto of bron</span><kbd></kbd></button>
+     </div>
+     <a class="pleinBron" href="#bronnen/F45955" aria-label="Bron van de foto van het Stationsplein rond 1930, RAN F45955">${ico('images')} Stationsplein, rond 1930</a>
+   </div>
+   <nav id="hervat" aria-label="Recent bekeken" hidden></nav>
+   <section aria-labelledby="verkennen">
+     <h2 id="verkennen">Verken het station</h2>
+     <div class="startKeuze">
+       <a class="startKaart" href="#kaart">
+         <canvas data-regio="gevel" data-panorama="1" aria-hidden="true"></canvas>
+         <span>${ico('map')} Open plattegrond ${ico('arrow')}</span>
+       </a>
+       <div class="startIndex">
+         ${ingang('#ruimtes', 'rooms', 'Ruimtes en gebouwen', Gebouwdelen.delen.size + ' gebouwdelen · ' + keys.length + ' dossiers')}
+         ${ingang('#bronnen', 'images', 'Foto’s en bronnen', canonical.length + ' bronnen in het archief')}
+         ${ingang(tram, 'tram', 'Tram en trein', 'Lijnen, haltes en dienstregelingen')}
+         ${ingang('#onderzoek', 'book', 'Onderzoek', 'Hoofdstukken en registers')}
+       </div>
+     </div>
+   </section>
+   <section aria-labelledby="wandeling">
+     <h2 id="wandeling">Van het plein naar het perron</h2>
+     <ol class="startRoute">${wandeling
+       .map(
+         ([id, ref, titel, sub], i) => `<li><a href="#${id}">
+        <div>${foto(ref)}</div>
+        <span class="startStap"><small>0${i + 1}</small>${titel}${ico('arrow')}</span>
+        <span class="startBij">${sub}</span>
+      </a></li>`,
+       )
+       .join('')}</ol>
+   </section>`
+    $('startZoeken').onclick = () => $('searchBtn').click()
+    $('startZoeken').querySelector('kbd').textContent = $('searchBtn').querySelector('kbd').textContent
+    // De verwijzing naar het archief en de tekst blijven bij een storing beschikbaar.
+    start.addEventListener(
+      'error',
+      (e) => {
+        const foto = e.target
+        if (foto.tagName !== 'IMG') return
+        if (foto.closest('.pleinFoto') && !foto.dataset.klein && S.F45955.fullImage) {
+          foto.dataset.klein = '1'
+          foto.src = S.F45955.img
+        } else {
+          foto.hidden = true
+          foto.parentElement.classList.add('zonderBeeld')
+          if (!foto.closest('.pleinFoto')) foto.parentElement.innerHTML = ico('images')
+        }
+      },
+      true,
+    )
+  }
+  function open() {
+    if (!start.firstElementChild) plaatsen()
+    const recent = Finesse.recente()
+    $('hervat').hidden = !recent.length
+    $('hervat').scrollLeft = 0
+    $('hervat').innerHTML =
+      `<b>${ico('clock')}Recent bekeken</b>` +
+      recent
+        .slice(0, 3)
+        .map(([g, k]) => {
+          const room = g === 'maps',
+            bron = g === 'source'
+          const url = room ? '#' + k : bron ? '#bronnen/' + encodeURIComponent(k) : docurl(k)
+          const label = room ? C[k].title : bron ? S[k].code : D[k].title
+          return `<a href="${esc(url)}"><span>${esc(label)}</span>${ico('right')}</a>`
+        })
+        .join('')
+  }
+  return { open }
 })()
 
 // Navigatie en bediening van de lezersversie.
@@ -5344,7 +5446,7 @@ function preview(e) {
     link.contains(e.relatedTarget) ||
     !matchMedia('(min-width:901px) and (hover:hover) and (pointer:fine)').matches ||
     link.closest(
-      'dialog,header,footer,.trail,.tabs,#bookbar,.roomTabs,.where,.photoplate,.plekZij,.beeldActies,.pickRoom,#shortcuts,#building',
+      'dialog,header,footer,.trail,.tabs,#bookbar,.roomTabs,.where,.photoplate,.plekZij,.beeldActies,.pickRoom,#shortcuts,#building,#start,#phoneNav',
     )
   )
     return
@@ -5388,24 +5490,27 @@ function route() {
       }
     })
   let [k, part = '', extra = ''] = parts
+  if (!k || k === 'home') k = 'start'
   const old = k === 'niveau'
   if (old) k = 'kaart'
   const restore = Navigatie.start()
   Lezer.begin(k, part)
   const to =
-    k === 'kaart'
-      ? 'spatial'
-      : k === 'ruimtes'
-        ? Gebouwdelen.delen.has(part)
-          ? 'building'
-          : 'places'
-        : k === 'lees'
-          ? 'reader'
-          : k === 'onderzoek'
-            ? 'library'
-            : k === 'bronnen'
-              ? 'catalog'
-              : 'place'
+    k === 'start'
+      ? 'start'
+      : k === 'kaart'
+        ? 'spatial'
+        : k === 'ruimtes'
+          ? Gebouwdelen.delen.has(part)
+            ? 'building'
+            : 'places'
+          : k === 'lees'
+            ? 'reader'
+            : k === 'onderzoek'
+              ? 'library'
+              : k === 'bronnen'
+                ? 'catalog'
+                : 'place'
   const from = current === 'story' ? 'place' : current
   if (from && from !== to) $(from).hidden = true
   let active = 'tabRooms',
@@ -5423,7 +5528,13 @@ function route() {
     if (current === 'reader') $('reader').replaceChildren()
     section = ''
     activeGroup = ''
-    if (k === 'kaart') {
+    if (k === 'start') {
+      current = 'start'
+      $('start').hidden = false
+      Startpagina.open()
+      active = 'tabStart'
+      document.title = 'Station Nijmegen · Stationswiki 1935–1939'
+    } else if (k === 'kaart') {
       current = 'spatial'
       $('spatial').hidden = false
       K.open(part, extra, parts[3], old)
@@ -5463,7 +5574,8 @@ function route() {
   $('tabPlan').href = mapurl
   document.querySelector('[data-tab="tabPlan"]').href = mapurl
   for (const el of document.querySelectorAll('#wideNav a,#phoneNav a')) {
-    if ((el.dataset.tab || el.id) === active) el.setAttribute('aria-current', 'page')
+    const tab = el.dataset.tab && active === 'tabRail' ? 'tabDocs' : active
+    if ((el.dataset.tab || el.id) === tab) el.setAttribute('aria-current', 'page')
     else el.removeAttribute('aria-current')
   }
   Pagina.render(part, extra)
@@ -6153,6 +6265,7 @@ const Navigatie = (() => {
     if (!id || !current) return
     const target = block()
     const data = {
+      vanafStart: current === 'start' && scrollY > 0 ? $('verkennen').getBoundingClientRect().top : null,
       y: window.scrollY,
       fields: fields.map((k) => $(k).value),
       pg: sourcePage,
@@ -6176,9 +6289,15 @@ const Navigatie = (() => {
   }
   function start() {
     if (!history.state?.wiki) {
-      history.replaceState({ wiki: Date.now().toString(36) + '-' + ++seq }, '')
+      history.replaceState(
+        { wiki: Date.now().toString(36) + '-' + ++seq, vorige: history.state?.vorige },
+        '',
+      )
     }
     id = history.state.wiki
+    $('backPage').hidden =
+      !history.state.vorige ||
+      ['', '#start', '#home', '#ruimtes', '#bronnen', '#onderzoek'].includes(location.hash)
     if (next) {
       fields.forEach((key, i) => ($(key).value = next.fields[i]))
       sourcePage = next.pg
@@ -6220,7 +6339,13 @@ const Navigatie = (() => {
       // De registertellers en paginakeuze werken na een mutatie in dezelfde microtaak.
       const token = id
       queueMicrotask(() => {
-        if (id === token) window.scrollTo(0, data.y)
+        if (id !== token) return
+        // Na de eerste bezochte plek komt de rij ‘Recent bekeken’ erbij.
+        const y =
+          current === 'start' && data.vanafStart != null
+            ? window.scrollY + $('verkennen').getBoundingClientRect().top - data.vanafStart
+            : data.y
+        window.scrollTo(0, y)
       })
     }
     const keyboard = document.documentElement.dataset.input === 'keyboard'
@@ -6254,7 +6379,7 @@ const Navigatie = (() => {
   }
   function navigate(source, hash) {
     save()
-    if (hash) history.pushState(null, '', hash)
+    if (hash) history.pushState({ vorige: id }, '', hash)
     via = source
     next = bewaard.get(history.state?.wiki)
     for (const dlg of document.querySelectorAll('dialog[open]')) dlg.close()
@@ -6271,7 +6396,7 @@ const Navigatie = (() => {
     const link = e.target.closest('a[href^="#"]:not([target]):not([download])')
     if (!link || !link.hash) return
     e.preventDefault()
-    if (link.hash === location.hash) {
+    if (link.hash === location.hash || (current === 'start' && link.hash === '#start')) {
       document.querySelectorAll('dialog[open]').forEach((x) => x.close())
       window.scrollTo(0, 0)
       return
@@ -6311,11 +6436,12 @@ const Navigatie = (() => {
           ? C[chosen].title
           : $('reader').querySelector('h1')?.textContent
         : ''
-    if (brand.textContent !== (label || 'Station Nijmegen')) {
-      brand.textContent = label || 'Station Nijmegen'
-      brand.ariaLabel = label ? 'Terug naar boven · ' + label : 'Station Nijmegen, naar de hal'
+    const title = label || 'Stationswiki'
+    if (brand.textContent !== title) {
+      brand.textContent = title
+      brand.ariaLabel = label ? 'Terug naar boven · ' + label : 'Station Nijmegen, naar de startpagina'
     }
-    const hash = label ? location.hash : '#B1-04'
+    const hash = label ? location.hash : '#start'
     if (brand.getAttribute('href') !== hash) brand.setAttribute('href', hash)
     progress.style.transform = 'scaleX(' + (max > 200 ? Math.min(1, Math.max(0, y / max)) : 0) + ')'
   }
@@ -6325,6 +6451,123 @@ const Navigatie = (() => {
   new ResizeObserver(updateProgress).observe(paper)
   addEventListener('scroll', updateProgress, { passive: true })
   return { start, finish, navigate }
+})()
+
+// Apparaten met een aanraakscherm houden hun eigen toetsenbord, zoom en
+// teruggebaar. Alleen de vensters zelf reageren op horizontaal wegvegen.
+const Telefoon = (() => {
+  const smal = matchMedia('(max-width:930px)')
+  const toets = $('backPage'),
+    balk = $('bookbar'),
+    zoek = $('find')
+  toets.onclick = () => history.back()
+  const merk = document.querySelector('#mast .brand svg').cloneNode(true)
+  merk.id = 'stationMerk'
+  balk.querySelector('.wordmark').before(merk)
+  for (const el of document.querySelectorAll('input[type="search"],#q,#sq,#dq,#locate')) {
+    el.enterKeyHint = 'search'
+    el.spellcheck = false
+    el.setAttribute('autocapitalize', 'none')
+    el.setAttribute('autocorrect', 'off')
+  }
+  // Bij een toetsenbord dat de pagina bedekt, blijft de lijst boven de toetsen.
+  const venster = window.visualViewport
+  function pasAan() {
+    if (!venster || !smal.matches || venster.scale > 1.01) return
+    const kort = innerHeight - venster.height > 105
+    document.documentElement.classList.toggle('toetsen', kort)
+    if (zoek.open) {
+      zoek.style.setProperty('--zicht', venster.height + 'px')
+      zoek.style.setProperty('--boven', venster.offsetTop + 'px')
+    }
+  }
+  venster?.addEventListener('resize', pasAan, { passive: true })
+  venster?.addEventListener(
+    'scroll',
+    () => {
+      if (zoek.open) pasAan()
+    },
+    { passive: true },
+  )
+  zoek.addEventListener('toggle', pasAan)
+  zoek.addEventListener('close', () => {
+    zoek.style.removeProperty('--zicht')
+    zoek.style.removeProperty('--boven')
+  })
+  smal.addEventListener('change', () => {
+    document.documentElement.classList.remove('toetsen')
+    pasAan()
+  })
+  // De gewone klik en het teruggebaar van de browser blijven beschikbaar.
+  function veeg(dlg, richting) {
+    let begin,
+      onderdruk = false
+    function herstel() {
+      begin = null
+      dlg.classList.remove('meeschuiven')
+      dlg.style.removeProperty('translate')
+    }
+    dlg.addEventListener('pointerdown', (e) => {
+      onderdruk = false
+      if (!e.isPrimary) {
+        herstel()
+        return
+      }
+      if (
+        e.pointerType !== 'touch' ||
+        !smal.matches ||
+        e.target === dlg ||
+        e.target.closest('input,select,textarea')
+      )
+        return
+      begin = { x: e.clientX, y: e.clientY, id: e.pointerId, t: e.timeStamp }
+    })
+    dlg.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== begin?.id) return
+      const dx = richting * (e.clientX - begin.x),
+        dy = Math.abs(e.clientY - begin.y)
+      if (!begin.sleep) {
+        if ((dy > 8 && dy > dx) || dx < -9) {
+          herstel()
+          return
+        }
+        if (dx < 10 || dx < dy * 1.35) return
+        begin.sleep = true
+        dlg.setPointerCapture(e.pointerId)
+        dlg.classList.add('meeschuiven')
+      }
+      dlg.style.translate = richting * Math.max(0, dx - 8) + 'px 0'
+    })
+    dlg.addEventListener('pointerup', (e) => {
+      if (e.pointerId !== begin?.id) return
+      if (begin.sleep) {
+        onderdruk = true
+        const dx = richting * (e.clientX - begin.x)
+        if (dx > dlg.offsetWidth * 0.32 || (dx > 36 && dx / Math.max(1, e.timeStamp - begin.t) > 0.5))
+          dlg.close()
+      }
+      herstel()
+    })
+    dlg.addEventListener(
+      'click',
+      (e) => {
+        if (onderdruk && e.detail) {
+          e.preventDefault()
+          e.stopImmediatePropagation()
+        }
+        onderdruk = false
+      },
+      true,
+    )
+    // De aangeraakte link staat de vinger af aan het paneel. Zijn eigen
+    // lostpointercapture borrelt ook naar het paneel en is geen annulering.
+    dlg.addEventListener('lostpointercapture', (e) => {
+      if (e.target === dlg) herstel()
+    })
+    for (const event of ['pointercancel', 'close']) dlg.addEventListener(event, herstel)
+  }
+  veeg($('navigationTray'), 1)
+  veeg($('outlineTray'), 1)
 })()
 
 route()
