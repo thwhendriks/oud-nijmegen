@@ -3497,3 +3497,115 @@ was de mediane GPU-tijd met de laag bij zuil, ijzer en hal respectievelijk 0,55,
 0,75 ms hoger. Geen WebGPU-fouten bij de vaste belichting, regen in de nacht, zwaar
 bewolkt weer en de proef op telefoonformaat (390 × 844, tweemaal zoveel pixels per as,
 op de Mac). Op een fysieke telefoon is de snelheid niet gemeten.
+
+## 1 januari 2027 · Glasreflecties zelf instellen en meten (PRD van 1 januari, hoort bij #339, Claude Opus 5.6)
+
+Tim wilde zelf kunnen kiezen hoeveel glasvlakken tegelijk spiegelen, en meten wat dat kost. Aanleiding: voor de etalage van het tramhuisje
+verdween op 4 m een roze meetstaaf uit de ruit. Alles is gebouwd en getoetst op station-4 (model `14cb0022e9`, reflecties versie 7).
+
+### Wat erbij kwam
+
+- **Glasreflecties** onder Scherpte: Automatisch, of hoogstens 0 tot en met 4 vlakken. Zonder herladen, en elke sessie begint op Automatisch.
+- **Toon meetwaarden**: een regel in beeld met actieve vlakken en de grens, echt vernieuwde opnamen, getekende beelden, P95, scherpte en de reden
+  als de grens niet gehaald wordt.
+- **Vergelijk hier**: vier ritten (A, B, B, A) op dezelfde tijdlijn, met vaste scherpte en stilstaand weer. Ongeldige ritten gaan over. De kaart
+  trekt geen conclusie als het extra vlak niet meedeed, als het scherm de grens was of als de paren elkaar tegenspreken.
+- **Verdeling van de vlakken**: zoals nu, of nieuw als proef. De standaard is niet veranderd.
+- De code staat in `glasgrens.js`, `glasproef.js`, `glasmenu.js` en `glasverdeling.js`. In de gedeelde bestanden staan alleen haakjes.
+
+### Waarom de staaf verdween
+
+Het onderzoek van 31 december dacht aan verschuiving: het portaal ligt 60 cm voor de etalage en ze delen een opname. Dat bleek niet de oorzaak.
+De shader wijst het lenen af, omdat de opgeslagen normaal van een ruit in een schuine gevel te grof is afgerond (2 x 8 bits, hier 0,31° ernaast).
+Van de marge van 64 cm blijft 38 cm over. De etalage heeft dan geen vlakopname en toont het omgevingsbeeld: ook de boom achter je verdwijnt.
+Een controle met de exacte normaal zag wel roze, en dat was de tegenstrijdigheid uit het onderzoek.
+
+| Roze beeldpunten in de etalage | 1,5 m | 4 m | 8 m | 12 m | 16 m | 24 m | 32 m |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Zoals nu, 3 vlakken | 768 | **0** | 391 | 254 | 167 | 80 | 41 |
+| Met een vierde vlak | 768 | **0** | 391 | 253 | 165 | 80 | 40 |
+| Keuze van nu, lenen hersteld | 768 | 297 | 390 | 254 | 166 | 81 | 42 |
+| Nieuwe verdeling, 3 vlakken | 768 | 595 | 328 | 192 | 122 | 46 | 23 |
+| Zonder staaf | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Geteld in een vierkant van 32 × 32 in het eindbeeld, telefoonprofiel, 1280 × 720. Bij schuin lopen van 6 naar 2,2 m en terug bleef de staaf in
+elke variant in beeld: wie aan komt lopen neemt de opname van de etalage mee. Het gat ontstaat als je ergens aankomt, na een sprong of een tik.
+Van verder weg is de staaf in de nieuwe verdeling zwakker, want daar leent de etalage van het portaal. Hij blijft overal zichtbaar.
+
+### De nieuwe verdeling
+
+Van een vlak ervoor lenen gaat goed tot zo'n 20 beeldpunten verschuiving. Van een vlak erachter lenen laat de gevel zelf zien en is vanaf 16
+beeldpunten slechter dan geen opname. De nieuwe verdeling rekent met die twee grenzen en herstelt het lenen in schuine gevels. Het glas bij het
+tramhuisje zit met vier vlakken op 4 m nog 9% van het ideaal af (nu 34%), en opzij 7% (nu 59%). Met drie vlakken is dat 29 en 8%. Op perron en
+perrongevel is hij gelijk. Op het plein (74 en 80%) en in de hal (34 en 36%) is hij in getallen iets slechter, en in de beelden niet te
+onderscheiden. De tabel staat in `REFLECTIES.md`.
+
+**Er is ook verlies.** Met drie vlakken krijgt de etalage haar spiegelbeeld terug, en raakt de smalle zijruit van het portaal het hare kwijt. Met
+vier vlakken hebben ze het allebei. Van de negen ruiten bij het tramhuisje waarin een staaf te zien hoort te zijn, tonen er nu zes hem (66% van
+dat glas), met drie en met vier vlakken. Met de nieuwe verdeling is dat 90% met drie en 98% met vier vlakken. Meer vlakken en beter verdelen
+versterken elkaar dus: los van elkaar doet het vierde vlak hier niets.
+
+Wat niet werkte, en waarom:
+
+- De eerste versie verbood lenen van achteren helemaal. Dat was op perron en plein slechter dan versie 7.
+- Twee eerdere versies van deze maat klopten niet. Waar je de ene ruit door de andere ziet, had in het ideaal maar één van de twee een eigen
+  opname. Dat gaf onder meer "67% naar 15%". Het viel op doordat dezelfde vlakken op 1,5 m verschillende cijfers gaven.
+- De eerste drempels waren te streng: ze kwamen uit de breedte van de staaf in plaats van uit beelden.
+- Zichtbaar glas laten voorgaan op de ruiten naast het beeld. Op het plein houdt de planner in rust twee van de drie vlakken voor die ruiten vast.
+  Dat is met opzet, voor snel draaien naar het tramhuisje (#339, stap 4). In een losse proef scheelde het op het plein weinig. Niet gebouwd.
+
+### Automatisch is gelijk gebleven
+
+- `toets_glasgrens.mjs` laat de planner van `main` en de nieuwe naast elkaar lopen: 5.838 nagerekende beelden, geen verschil. De toets ziet twaalf
+  van twaalf kleine veranderingen die ik er expres in maakte.
+- `glasproef.mjs gelijk` doet hetzelfde in de echte kijker, met een vaste klok: 321 beelden met 28 verschillende keuzes, elk getal dat naar de
+  videokaart gaat is gelijk. Het eindbeeld is daar geen bewijs: dat wisselt
+  ook als `main` tegen zichzelf loopt (toen zelfs meer dan nu, 78 tegen 11% van de beeldpunten), want de stapeling van beelden hangt af van de timing.
+
+### Vergelijk hier in de echte kijker
+
+Alles in het telefoonprofiel. Elke keer vier geldige ritten, niets bijgeladen, 60 beelden per seconde in beide standen, en alles terug zoals het was.
+
+| Plek | Vlak 4 deed mee | Videokaart, mediaan met 3 en 4 | P95 met 3 en 4 |
+|---|---:|---:|---:|
+| Tramhuisje, 3 m, licht weer | 11% | 8,5 en 8,5 ms | 10,3 en 10,4 ms |
+| Van de luifel door de deur de hal in, regen | 23% | 8,9 en 8,9 ms | 11,3 en 11,3 ms |
+| Rijwielstalling, een rustige plek | 0% | 8,7 en 8,4 ms | 11,1 en 11,0 ms |
+| Tramhuisje in Safari's motor, iPad-maat | 46% | 10,1 en 10,2 ms | 13,0 en 13,3 ms |
+
+Op de rustige plek meldt de kaart dat het extra vlak niet meedeed, en wijst hij een kwartslag verder een kant met vier vlakken aan. De Mac was
+tijdens deze proeven niet vrij.
+
+Op een stille Mac (2 januari, 01.01 tot 01.05 uur, last onder 6) bleef alles op 60 beelden per seconde:
+
+| Plek en profiel | Vlak 4 deed mee | Videokaart, mediaan met 3 en 4 | P95 met 3 en 4 |
+|---|---:|---:|---:|
+| Hal, telefoon, 1280 × 720 | 36% | 7,2 en 7,3 ms | 11,2 en 11,3 ms |
+| Dezelfde rit meteen daarna | 38% | 7,2 en 7,2 ms | 11,2 en 11,0 ms |
+| Hal, computer, 1920 × 1080 | 37% | 8,9 en 8,9 ms | 12,4 en 12,4 ms |
+| Tramhuisje, 4 m, telefoon, nieuwe verdeling | 42% | 8,5 en 8,6 ms | 11,5 en 11,6 ms |
+
+Het vierde vlak kost op de Mac dus niets meetbaars. Dat past bij de planner: die maakt per beeld hoogstens één opname, ook met vier vlakken.
+
+### Fouten die de proeven vonden, en die hersteld zijn
+
+- Wisselen van verdeling liet de oude opnamen staan. Dan leek er niets te veranderen.
+- Stoppen na de vierde rit, of tijdens het zoeken naar een drukkere kant, gooide de uitslag weg.
+- Tijdens de ritten werd er nog bijgeladen. Nu staat ook dat stil, zodat alle vier de ritten hetzelfde detail hebben.
+- In Safari rondt de klok af op hele ms en komt een beeld soms 4 ms vroeger of later. De kaart zei "22% te laat" terwijl er niets gemist was. Het
+  oordeel telt nu beelden die echt een beurt van het scherm missen.
+- Een kijkhoek die een hele slag verspringt gaf bij het naspelen een wilde draai.
+- De ruitenproef begon elke verdeling met de opnamen van de vorige. Daardoor leek de verdeling van nu beter dan hij is.
+
+### Safari's motor op de Mac
+
+`motor=webkit` draait een proef in de WebKit van macOS, zonder iets te installeren ([webkit.mjs](gereedschap/webkit.mjs)). Er is WebGPU, en de tijden
+van de videokaart zijn er ook. Het venster moet met een randje in beeld staan, anders tekent WebKit niets. De proefmap voor de iPad
+liep er zonder fouten: de shader wordt geaccepteerd, elke grens van 0 tot en met 4 wordt gehaald, en de roze staaf is met de nieuwe verdeling op
+alle zeven afstanden te zien.
+
+### Niet getoetst
+
+- Safari op de M1-iPad zelf, en dus de snelheid en het geheugen daar. Dat moet Tim doen. De stappen staan in de pull request.
+- Een warm toestel over langere tijd.
+- Zes vlakken. Het menu biedt ze niet aan.

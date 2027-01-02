@@ -44,6 +44,92 @@ Na 145 ms stabiele keuze en bij voldoende ruimte in het rekenbudget maakt de kij
 
 **Tijd en weer.** De bewaarde lichtstand bevat zonrichting, directe en indirecte RGB-waarden, mist en natheid. Een veranderende kleur of draaiende zon kan daarmee ook bij gelijke helderheid tot een nieuwe opname leiden. Een grote verandering wist de geschiedenis van het water. Het verversen kost meerdere beelden, vooral bij de kubuskaarten.
 
+## Het aantal vlakken zelf kiezen, en meten wat dat doet
+
+Open de regel met beelden per seconde. Onder Scherpte staat **Glasreflecties**: Automatisch, of een vaste grens van 0 tot en met 4. De keuze geldt meteen, zonder herladen, en elke sessie begint weer op Automatisch. De grens staat in `motor.glasgrens`. De planner leest hem bij het volgende beeld en laat vlakken die te veel zijn in 0,26 s uitvloeien. Bij 0 komen er geen vlakopnamen meer. De omgevingskaarten, het doorzicht, het water, de vloer en het zoeken in het vorige scherm gaan gewoon door.
+
+Met **Toon meetwaarden** blijft er een regel in beeld, ook met het menu dicht.
+
+| In de regel | Hoe het geteld wordt ([glasgrens.js](web/volledig/glasgrens.js), [glasproef.js](web/volledig/glasproef.js)) |
+| --- | --- |
+| Glasvlakken, bijvoorbeeld 3 / 4 +1 | Verschillende opnamen met gewicht, voor glas dat in beeld is, en de grens van de planner. +1 is een vlak dat nog uitvloeit. Een opname voor een ruit net naast het beeld telt niet als actief en staat in de zin eronder |
+| Vernieuwd/s | Beelden waarin echt een vlak is opgenomen. Ruiten die delen en de vorige laag tellen niet dubbel |
+| Beelden/s en P95 | Tussenpozen tussen getekende beelden, in een venster van vijf seconden. Het begint opnieuw na een wissel, en tussen lopen en stilstaan. Bij stilstand tekent de kijker met opzet minder |
+| Scherpte | De interne maat van het beeld |
+
+**Vergelijk hier** speelt dezelfde beweging vier keer af: A, B, B, A, met 3 s aanloop en 10 s meten. De camera volgt de tijd en niet het aantal beelden. Vooraf loopt de kijker de route één keer na, zodat alles binnen is. Daarna staan scherpte, weer en klok stil en wordt er niets meer bijgeladen: in alle vier de ritten is het detail precies gelijk. Een rit waarin de scherpte wisselt, toch nog iets laadt of de pagina uit beeld is, telt niet en gaat over, hoogstens drie keer. Het percentiel komt uit alle tussenpozen van beide ritten samen. Lees de uitslag in deze volgorde, zoals `oordeel` in glasproef.js:
+
+1. Deed er geen extra vlak mee, dan zegt de uitslag niets over de kosten. De kaart wijst een drukkere kijkrichting aan.
+2. Houden beide standen het tempo van het scherm bij (minstens 97% van de beelden), dan is onbekend hoeveel ruimte de videokaart nog heeft.
+3. Wijzen de paren A-B en B-A niet dezelfde kant op, of scheelt het minder dan 1 ms, dan is er geen eenduidig verschil.
+4. Pas daarna is B min A een verschil in beeldtijd.
+
+In Safari rondt de klok af op hele milliseconden, en komt een beeld soms 4 ms vroeger of later. De P95 staat daar dan rond 20 ms, terwijl er geen beeld gemist is. "Later dan 16,7 ms" telt daarom alleen beelden die minstens één beurt van het scherm na die grens kwamen.
+
+Een ander spiegelbeeld in de ruit blijkt niet uit de teller. Controleer details altijd in het eindbeeld, met `gereedschap/glasproef.mjs`. Met `motor=webkit` draait die proef in WebKit, de motor van Safari. Die hoort bij macOS en heeft WebGPU ([webkit.mjs](gereedschap/webkit.mjs)). Dat laat zien of de shaders en de bediening er werken. Het zegt niets over de snelheid of het geheugen van een iPad.
+
+### Wanneer kan een ruit een opname lenen?
+
+Ruiten die evenwijdig en vlak achter elkaar liggen, zoals een portaal en de etalage ernaast, delen één opname. Gemeten op 1 januari 2027 met `glasproef.mjs verdeling`, in Chromium met WebGPU op de Mac, 1280 × 720, telefoonprofiel. Per paar: de ruit met een eigen opname, met de geleende opname en zonder opname. De fout is het verschil met de eigen opname, als deel van de fout zonder opname.
+
+| Geleend van een vlak dat... | Verwachte verschuiving | Fout |
+| --- | --- | --- |
+| ervoor ligt | tot 24 beeldpunten | 3 tot 18% |
+| ervoor ligt | 27 tot 45 beeldpunten | 10 tot 77%, wisselend per plek |
+| ervoor ligt | vanaf 48 beeldpunten | 73 tot 107%: niets meer waard |
+| erachter ligt | ongeveer 8 beeldpunten | 68% |
+| erachter ligt | vanaf 16 beeldpunten | 92 tot 350%: vaak slechter dan geen opname, want de gevel zelf staat in beeld |
+
+De verwachte verschuiving is `2 × diepte × sin(hoek) × beeldpunten per radiaal / (afstand tot het glas + 3 m)`, voor een voorwerp op 3 m voor de ruit.
+
+**In een schuine gevel werkt lenen in versie 7 niet.** De planner rekent erop, maar de shader wijst het af. De normaal van een hoekpunt is opgeslagen in twee keer acht bits en zit bij een schuine gevel tot 0,45° naast het vlak. Bij het tramhuisje is dat 0,31°, en `glasbeeld` kort de marge al vanaf 0,26°. Van de 64 cm blijft 38 cm over, en het portaal ligt 60 cm verder. Zo'n ruit toont alleen het omgevingsbeeld, terwijl de planner haar als bediend beschouwt. Daarom verdween de meetstaaf op 4 m, en de boom achter de bezoeker ook. Een vierde vlak verandert daar niets aan. Een controle met de exacte normaal ziet deze fout niet.
+
+Onder Glasreflecties staat **Verdeling van de vlakken**. *Zoals nu* is versie 7. *Nieuw (proef)* is [glasverdeling.js](web/volledig/glasverdeling.js). Na een wissel maakt de kijker alle opnamen opnieuw, net als na een sprong: anders kan een opname van de vorige verdeling blijven staan en zie je geen verschil. Lenen werkt daar ook in een schuine gevel (bit 6 in `stand.x`), met een eigen marge naar voren en naar achteren. De keuze van de vlakken weegt de verwachte fout van lenen af tegen wat een andere ruit verliest. Het aantal vlakken blijft gelijk, en delen gaat nooit verder dan in versie 7. `HERSTEL` in hetzelfde bestand is de keuze van versie 7 met alleen het herstelde lenen, om de twee uit elkaar te houden.
+
+Hoe ver zit het glas van het ideaal af, waarin elke ruit in beeld een eigen opname heeft? Zie je de ene ruit door de andere, dan hebben ze er in het ideaal tegelijk een. 100% is hetzelfde beeld zonder vlakopnamen (`glasproef.mjs winst`, 2 januari 2027, stilstaand, de zes grootste ruiten per plek, drie vlakken tenzij anders vermeld).
+
+| Plek | Zoals nu | Zoals nu, vier vlakken | Nieuw | Nieuw, vier vlakken |
+| --- | ---: | ---: | ---: | ---: |
+| Tramhuisje, 1,5 m | 12% | 11% | 12% | 12% |
+| Tramhuisje, 4 m | 34% | 35% | 29% | 9% |
+| Tramhuisje, 8 m | 36% | 35% | 29% | 26% |
+| Tramhuisje, 12 m | 27% | 20% | 16% | 10% |
+| Tramhuisje, 16 m | 12% | 13% | 10% | 13% |
+| Tramhuisje, opzij | 59% | 59% | 8% | 7% |
+| Perron | 3% | 3% | 3% | 3% |
+| Langs de perrongevel | 5% | 3% | 5% | 3% |
+| Plein | 74% | 74% | 80% | 80% |
+| Hal | 34% | 19% | 36% | 36% |
+
+De winst zit bij schuine gevels, en is het grootst samen met een vierde vlak. Op het plein is de nieuwe verdeling in getallen iets slechter. In de hal geeft hij het vierde vlak aan een andere kleine ruit, die niet bij de zes grootste hoort. In de beelden is op beide plekken geen verschil te zien.
+
+**Waarom het plein ver van het ideaal zit.** In rust houdt de planner daar twee van de drie vlakken klaar voor ruiten aan de rand en naast het beeld (`zijruiten`). Dat is met opzet, zie [#339](https://github.com/thwhendriks/oud-nijmegen/issues/339): wie snel naar links draait ziet de boom dan al in de eerste smalle ruit van het tramhuisje. Voor de gevel in beeld blijft één vlak over. Beide verdelingen doen dit zo.
+
+**Welke ruit verliest haar plek?** Met evenveel vlakken gaat de winst van de ene ruit ten koste van een andere. Elke ruit kreeg daarom om de beurt een meetstaaf op 3 m, geteld in het eindbeeld (`glasproef.mjs ruiten`). Bij het tramhuisje, op 4 m en opzij, zijn er negen ruiten waarin de staaf bij een eigen opname te zien is.
+
+| Verdeling | Ruiten met de staaf | Deel van dat glas |
+| --- | ---: | ---: |
+| Zoals nu, 3 vlakken | 6 van 9 | 66% |
+| Zoals nu, 4 vlakken | 6 van 9 | 66% |
+| Nieuw, 3 vlakken | 6 van 9 | 90% |
+| Nieuw, 4 vlakken | 8 van 9 | 98% |
+
+De nieuwe verdeling geeft de etalage haar spiegelbeeld terug. Met drie vlakken verliest de smalle zijruit van het portaal daarvoor het hare, en krijgt een lichte streep uit de omgevingskaart. Met vier vlakken hebben ze het allebei. In de verdeling van nu gaat het vierde vlak hier naar een ruit die er weinig aan heeft, want de planner denkt dat de etalage al bediend is. De negende ruit zit in het station, 21 m verderop, en krijgt in geen enkele verdeling een plek.
+
+### Wat zes vlakken zou vragen
+
+Nagerekend in de code, niet gemeten. Het menu biedt ze daarom niet aan.
+
+| Onderdeel | Nu, met 4 | Met 6 |
+| --- | --- | --- |
+| Shader en buffers | `SPIEGELS = 4`, 504 getallen in `Beeld` | 584 getallen. De lus in `glasbeeld` gaat van 4 naar 6 vlakken, met per vlak tot 8 keer lezen tijdens een overgang |
+| Lagen | 6: vier vlakken en twee die uitvloeien | 8. Dat past net: `stand.x` bewaart elke laag in drie bits |
+| Geheugen, telefoonprofiel (ook een iPad van 11 inch) | 15,9 MiB | 21,2 MiB |
+| Geheugen, computerprofiel (ook een iPad van 12,9 inch) | 35,8 MiB | 47,7 MiB |
+| Verversen | hoogstens één vlak per beeld, om de 2 tot 4 beelden | elk vlak komt pas na 12 tot 24 beelden weer aan de beurt. Bij wandelen is het oog dan 0,6 tot 1,3 m verder. Een opname vervaagt vanaf ongeveer 1 m en is bij 2,2 m weg, vlak bij het glas al eerder |
+
+Het geheugen is dus niet het grootste bezwaar. Zes vlakken helpen vooral wie stilstaat. Voor lopen moet eerst de planner vaker dan eens per beeld kunnen opnemen, en dat kost wel rekentijd.
+
 ## Rekentijd en controles
 
 Streef op deze Mac naar 60 beelden per seconde tijdens het lopen met de bestaande kijkinstellingen. Houd als eerste grens voor het gemeten GPU-venster op de gezamenlijke route een 95e percentiel van 16,7 ms aan. Noteer daarnaast de traagste afzonderlijke route, aantallen boven 25 ms en het verschil met dezelfde route op de basisversie. Het venster is een asynchrone indicatie van GPU-werk inclusief de gemeten extra opnamen en schaduw. CPU, modelkeuze, delen van de luchtberekening en presentatie vallen er geheel of gedeeltelijk buiten. Zonder GPU-tijdvragen blijven schaal en vaste limieten beschikbaar.
@@ -54,6 +140,9 @@ Voer vanuit `three/` de lichte controles uit.
 
 ```sh
 node gereedschap/toets_glas.mjs
+node gereedschap/toets_glasgrens.mjs
+node gereedschap/toets_glasproef.mjs
+node gereedschap/toets_glasverdeling.mjs
 node gereedschap/toets_plaatselijk.mjs
 node gereedschap/toets_reflecties.mjs
 node gereedschap/toets_reflecties.mjs /pad/naar/volledig/data/inhoud.json

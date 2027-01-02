@@ -650,6 +650,7 @@ export class Motor {
   }
 
   leesTijd(T, metSchaduw, metHoeken, metSpiegel, metRond) {
+    const nr = this.nr;
     T.b.mapAsync(GPUMapMode.READ).then(() => {
       const t = new BigUint64Array(T.b.getMappedRange()), ms = (i) => Number(t[i * 2 + 1] - t[i * 2]) / 1e6;
       // van het begin van de eerste tot het eind van de laatste stap: op een telefoon en een Mac lopen de stappen door elkaar heen
@@ -660,7 +661,7 @@ export class Motor {
         const begin = Math.min(0, metHoeken ? getal(0) : 0, metSpiegel ? getal(10) : 0,
           metSchaduw ? getal(2) : 0, metRond ? getal(12) : 0);
         this.meting.venster = Math.max(getal(5), getal(7), getal(9)) - begin;
-        this.meting.metRond = metRond;
+        this.meting.metRond = metRond; this.bijVenster?.(this.meting.venster, nr);
         if (!metSchaduw && !metRond) { this.meting.gpu = heel; this.bijGpuTijd?.(heel); } }
       T.b.unmap(); T.vrij = true;
     }).catch(() => { T.vrij = true; });
