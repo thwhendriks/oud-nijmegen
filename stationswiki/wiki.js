@@ -1068,26 +1068,6 @@ function reader(k, anchor = '') {
     if (el) el.scrollIntoView()
   }
 }
-function results() {
-  Finesse.search()
-}
-$('searchBtn').onclick = () => {
-  $('find').showModal()
-  $('q').value = ''
-  results()
-  $('q').focus()
-}
-$('q').oninput = results
-$('find').onkeydown = (e) => {
-  if (e.key === 'Enter' && e.target === $('q')) {
-    $('results').querySelector('a')?.click()
-    return
-  }
-  if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return
-  e.preventDefault()
-  const rows = [$('q'), ...$('results').querySelectorAll('a,button')]
-  rows[(rows.indexOf(e.target) + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length].focus()
-}
 $('results').onclick = (e) => {
   const bucket = e.target.dataset.all
   if (!bucket) return
@@ -4998,18 +4978,28 @@ const Finesse = (() => {
   choice.setAttribute('role', 'group')
   choice.ariaLabel = 'Zoek binnen'
   q.after(choice)
-  find.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      e.preventDefault()
-      find.close()
-    }
-  })
   const field = document.createElement('div')
   field.className = 'zoekveld'
   field.innerHTML = ico('loupe')
   q.before(field)
   field.append(q)
-  q.placeholder = 'Zoek op naam, code of trefwoord'
+  q.autofocus = true
+  q.setAttribute('aria-controls', 'results')
+  const smal = matchMedia('(max-width:930px)')
+  const placeholder = () => {
+    q.placeholder = smal.matches ? 'Zoek in de wiki' : 'Zoek op naam, code of trefwoord'
+  }
+  placeholder()
+  smal.addEventListener('change', placeholder)
+  field.insertAdjacentHTML(
+    'beforeend',
+    `<button type="button" id="wisTerm" aria-label="Zoekopdracht wissen" hidden>${ico('close')}</button>
+   <button type="button" id="toetsenWeg" aria-label="Toetsenbord verbergen" hidden>
+     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+       <rect x="2" y="3" width="20" height="13" rx="2.4"/><path d="M6 6.8h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 10h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M9 13h6m-6 6 3 2.5 3-2.5"/>
+     </svg>
+   </button>`,
+  )
   find.querySelector('[data-close]').textContent = 'Sluiten'
   const feedback = document.createElement('span')
   feedback.className = 'srWiki'
@@ -5020,7 +5010,8 @@ const Finesse = (() => {
     `<div class="keyHelp"><span><kbd>↑</kbd><kbd>↓</kbd> Kiezen</span><span><kbd>↵</kbd> Openen</span><span><kbd>Esc</kbd> Sluiten</span></div>`,
   )
   let scope = '',
-    recent = []
+    recent = [],
+    direct = false
   const sets = { maps: C, source: S, docs: D }
   try {
     recent = JSON.parse(sessionStorage.getItem('stationswiki-v4') || '[]')
@@ -5075,12 +5066,14 @@ const Finesse = (() => {
       : source
         ? data.code + ' · ' + data.kind + ' · ' + originLabel(data.origin)
         : docLabel(data.group)
-    return `<a href="${esc(url)}">${ico(groups[g][1])}<span>${mark(source ? sourceTitle(data) : data.title)}<small>${mark(sub)}</small></span>${ico('enter')}</a>`
+    return `<a href="${esc(url)}">${ico(groups[g][1])}<span><span class="treffer">${mark(source ? sourceTitle(data) : data.title)}</span><small>${mark(sub)}</small></span>${ico('enter')}</a>`
   }
   function search() {
     const value = norm(q.value)
     let n = 0,
       html = ''
+    direct = false
+    $('wisTerm').hidden = !q.value
     choice.hidden = !value
     if (value) {
       const room = codeIndex.get(value)
@@ -5094,34 +5087,43 @@ const Finesse = (() => {
         docs: documenten(value),
       }
       const order = exactSrc(value) ? ['source', 'maps', 'docs'] : ['maps', 'source', 'docs']
-      const sum = order.reduce((a, k) => a + found[k].length, 0)
+      const delen =
+        !room && !exactSrc(value) && value.length >= 3
+          ? [...Gebouwdelen.delen.values()].filter((d) => norm(d.naam).includes(value)).slice(0, 3)
+          : []
+      const aantal = (g) => found[g].length + (g === 'maps' ? delen.length : 0)
+      const sum = order.reduce((a, k) => a + aantal(k), 0)
       choice.innerHTML = ['', ...Object.keys(groups)]
         .map(
           (g) =>
-            `<button data-scope="${g}" aria-pressed="${scope === g}">${g ? groups[g][0] : 'Alles'} <span>${g ? found[g].length : sum}</span></button>`,
+            `<button data-scope="${g}" aria-pressed="${scope === g}">${g ? groups[g][0] : 'Alles'} <span>${g ? aantal(g) : sum}</span></button>`,
         )
         .join('')
-      n = scope ? found[scope].length : sum
-      if (!room && !exactSrc(value) && (!scope || scope === 'maps') && value.length >= 3) {
-        const delen = [...Gebouwdelen.delen.values()]
-          .filter((d) => norm(d.naam).includes(value))
-          .slice(0, 3)
-        if (delen.length) {
-          html +=
-            '<h3>Gebouwdelen</h3>' +
-            delen
-              .map(
-                (d) =>
-                  `<a href="${Gebouwdelen.link(d.naam)}">${ico('rooms')}<span>${mark(d.naam)}<small>${d.codes.length} dossiers · ${d.refs.length} bronnen</small></span>${ico('enter')}</a>`,
-              )
-              .join('')
-          n += delen.length
-        }
+      n = scope ? aantal(scope) : sum
+      if (delen.length && (!scope || scope === 'maps')) {
+        html +=
+          '<h3>Gebouwdelen</h3>' +
+          delen
+            .map(
+              (d) =>
+                `<a href="${Gebouwdelen.link(d.naam)}">${ico('rooms')}<span>${mark(d.naam)}<small>${d.codes.length} dossiers · ${d.refs.length} bronnen</small></span>${ico('enter')}</a>`,
+            )
+            .join('')
+        direct = norm(delen[0].naam) === value
       }
       for (const g of scope ? [scope] : order) {
         const hits = found[g],
           max = scope ? 16 : 5
         if (!hits.length) continue
+        if (!html) {
+          const first = hits[0]
+          direct =
+            g === 'maps'
+              ? first === room || titels[first] === value
+              : g === 'source'
+                ? first === exactSrc(value)
+                : docTitels[first] === value
+        }
         html +=
           `<h3>${groups[g][0]} · ${hits.length}</h3>` +
           hits
@@ -5159,17 +5161,56 @@ const Finesse = (() => {
             .map(([g, k]) => row(g, k))
             .join('')
     }
+    direct = direct || n === 1
     feedback.textContent = value ? n + (n === 1 ? ' resultaat' : ' resultaten') : ''
     resultsBox.innerHTML = html
     resultsBox.scrollTop = 0
   }
+  $('searchBtn').onclick = () => {
+    if (find.open) return
+    q.value = ''
+    search()
+    find.showModal()
+    q.focus({ preventScroll: true })
+  }
+  q.oninput = search
+  $('wisTerm').onclick = () => {
+    q.value = ''
+    search()
+    q.focus({ preventScroll: true })
+  }
+  $('toetsenWeg').onclick = () => q.blur()
+  find.addEventListener('keydown', (e) => {
+    if (e.isComposing) return
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      find.close()
+      return
+    }
+    if (e.key === 'Enter' && e.target === q) {
+      e.preventDefault()
+      // De zoektoets geeft bij meerdere mogelijkheden de lijst alle ruimte.
+      if (smal.matches && matchMedia('(pointer:coarse)').matches && !direct) q.blur()
+      else resultsBox.querySelector('a')?.click()
+      return
+    }
+    if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return
+    e.preventDefault()
+    const rows = [q, ...resultsBox.querySelectorAll('a,button')]
+    rows[(rows.indexOf(e.target) + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length].focus()
+  })
+  // Laat de invoer en het toetsenbord op hun plaats als alleen het filter wijzigt.
+  find.addEventListener('mousedown', (e) => {
+    if (document.activeElement === q && e.target.closest('[data-scope],#wisTerm,#toetsenWeg'))
+      e.preventDefault()
+  })
   find.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-scope]')
     if (btn) {
       scope = btn.dataset.scope
       search()
       if (root.dataset.input === 'keyboard') choice.querySelector('[aria-pressed=true]')?.focus()
-      else q.focus({ preventScroll: true })
+      else if (!smal.matches) q.focus({ preventScroll: true })
     } else if (e.target === find) {
       const r = find.getBoundingClientRect()
       if (e.clientX < r.left || e.clientY < r.top || e.clientX > r.right || e.clientY > r.bottom)
@@ -6470,33 +6511,65 @@ const Telefoon = (() => {
     el.setAttribute('autocapitalize', 'none')
     el.setAttribute('autocorrect', 'off')
   }
-  // Bij een toetsenbord dat de pagina bedekt, blijft de lijst boven de toetsen.
-  const venster = window.visualViewport
+  // Safari verschuift het zichtbare venster. Op Android krimpt soms ook
+  // innerHeight. Meet daarom ook de hoogte vóór de gebruiker gaat typen.
+  const venster = window.visualViewport,
+    veld = $('q'),
+    weg = $('toetsenWeg')
+  let hoogte = innerHeight,
+    breedte = innerWidth,
+    frame = 0
   function pasAan() {
-    if (!venster || !smal.matches || venster.scale > 1.01) return
-    const kort = innerHeight - venster.height > 105
-    document.documentElement.classList.toggle('toetsen', kort)
-    if (zoek.open) {
-      zoek.style.setProperty('--zicht', venster.height + 'px')
-      zoek.style.setProperty('--boven', venster.offsetTop + 'px')
+    frame = 0
+    if (!smal.matches || venster?.scale > 1.01) return
+    const h = Math.round(venster?.height || innerHeight)
+    const invoer = document.activeElement?.matches('input:not([type=checkbox],[type=radio]),textarea')
+    if (breedte !== innerWidth) {
+      breedte = innerWidth
+      hoogte = innerHeight
     }
+    if (!invoer && !zoek.open) hoogte = innerHeight
+    const toetsen = !!invoer && Math.max(hoogte, innerHeight) - h > 100
+    document.documentElement.classList.toggle('toetsen', toetsen)
+    if (!zoek.open) return
+    zoek.style.setProperty('--zicht', h + 'px')
+    zoek.style.setProperty('--boven', Math.max(0, Math.round(venster?.offsetTop || 0)) + 'px')
+    zoek.toggleAttribute('data-kort', h < 285)
+    zoek.toggleAttribute('data-laag', h < 192)
+    weg.hidden = !(document.activeElement === veld && (toetsen || h < 290))
   }
-  venster?.addEventListener('resize', pasAan, { passive: true })
+  function plan() {
+    if (!frame) frame = requestAnimationFrame(pasAan)
+  }
+  function opruimen() {
+    zoek.style.removeProperty('--zicht')
+    zoek.style.removeProperty('--boven')
+    zoek.removeAttribute('data-laag')
+    zoek.removeAttribute('data-kort')
+    weg.hidden = true
+    document.documentElement.classList.remove('toetsen')
+  }
+  venster?.addEventListener('resize', plan, { passive: true })
   venster?.addEventListener(
     'scroll',
     () => {
-      if (zoek.open) pasAan()
+      if (zoek.open) plan()
     },
     { passive: true },
   )
-  zoek.addEventListener('toggle', pasAan)
-  zoek.addEventListener('close', () => {
-    zoek.style.removeProperty('--zicht')
-    zoek.style.removeProperty('--boven')
+  window.addEventListener('resize', plan, { passive: true })
+  document.addEventListener('focusin', plan)
+  document.addEventListener('focusout', plan)
+  zoek.addEventListener('beforetoggle', (e) => {
+    if (e.newState === 'open') {
+      hoogte = innerHeight
+      plan()
+    }
   })
+  zoek.addEventListener('close', opruimen)
   smal.addEventListener('change', () => {
-    document.documentElement.classList.remove('toetsen')
-    pasAan()
+    opruimen()
+    plan()
   })
   // De gewone klik en het teruggebaar van de browser blijven beschikbaar.
   function veeg(dlg, richting) {
