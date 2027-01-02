@@ -5396,44 +5396,36 @@ function veegReeks(root, lees, raakvlak, { alleenAanraking = false } = {}) {
     frame,
     slikKlik = false,
     laden,
-    voorraad = []
+    reserve
   const rond = (nr, n) => ((nr % n) + n) % n
 
-  // Bereid uitsluitend de twee buren voor. De URL komt uit de echte afdruk,
-  // zodat ook IIIF-uitsneden en de lichtere lokale scans uit de cache komen.
-  function vergeet() {
-    clearTimeout(laden)
-    voorraad = []
+  function maak(foto) {
+    foto.vak.classList.add('veegKlaar')
+    const b = { ...foto, x: 0, doel: 0, buren: new Map() }
+    buren(b)
+    return b
   }
+  // Leg de afgewerkte uitsneden buiten het zichtbare kader. In Safari kostte
+  // het maken van de SVG's bij de eerste beweging meerdere beeldjes.
   function bereidVoor() {
-    vergeet()
+    clearTimeout(laden)
     if (!matchMedia('(any-pointer:coarse)').matches || navigator.connection?.saveData) return
     laden = setTimeout(() => {
+      if (baan || reserve || vinger) return
       const foto = lees()
-      if (!foto) return
-      const bron = document.createElement('template')
-      for (const stap of foto.aantal === 2 ? [1] : [-1, 1]) {
-        bron.innerHTML = foto.beeld(stap)
-        const el = bron.content.querySelector('image,img')
-        const src = el?.getAttribute('href') || el?.getAttribute('src')
-        if (!src || voorraad.some((i) => i.getAttribute('src') === src)) continue
-        const img = new Image()
-        img.decoding = 'async'
-        img.fetchPriority = 'low'
-        img.src = src
-        img.decode?.().catch(() => {})
-        voorraad.push(img)
-      }
-    }, 180)
+      if (foto) reserve = maak(foto)
+    }, 135)
   }
   function stop() {
+    clearTimeout(laden)
     cancelAnimationFrame(frame)
     vinger = null
-    if (!baan) return
-    baan.midden.style.translate = ''
-    for (const el of baan.buren.values()) el.remove()
-    baan.vak.classList.remove('veegt')
-    baan = null
+    const b = baan || reserve
+    baan = reserve = null
+    if (!b) return
+    b.midden.style.translate = ''
+    for (const el of b.buren.values()) el.remove()
+    b.vak.classList.remove('veegt', 'veegKlaar')
   }
   function buren(b) {
     // Ook bij opnieuw vastpakken blijven alleen de nabije foto's in beeld.
@@ -5449,7 +5441,8 @@ function veegReeks(root, lees, raakvlak, { alleenAanraking = false } = {}) {
       el.className = 'veegBuur'
       el.setAttribute('aria-hidden', 'true')
       el.inert = true
-      el.innerHTML = b.beeld(nr)
+      el.style.transform = 'translate3d(' + (nr < 0 ? 'calc(-100% - 8px)' : 'calc(100% + 8px)') + ',0,0)'
+      el.innerHTML = b.beeld(nr).replace('<img ', '<img fetchpriority="low" ')
       b.vak.append(el)
       b.buren.set(nr, el)
     }
@@ -5465,6 +5458,7 @@ function veegReeks(root, lees, raakvlak, { alleenAanraking = false } = {}) {
     const klaar = () => {
       stop()
       if (b.doel % b.aantal) b.kies(b.doel % b.aantal)
+      else bereidVoor()
     }
     if (rustig.matches || Math.abs(verschil) < 0.5) return klaar()
     // Kritisch gedempte veer, met de snelheid van de laatste vingerbeweging.
@@ -5496,11 +5490,16 @@ function veegReeks(root, lees, raakvlak, { alleenAanraking = false } = {}) {
     slikKlik = false
     if (alleenAanraking && e.pointerType !== 'touch') return
     const el = raakvlak(e.target)
-    if (e.button !== 0 || !el) return stop()
-    const foto = baan || lees()
+    if (e.button !== 0 || !el) {
+      if (baan) stop()
+      return
+    }
+    if (reserve && !reserve.midden.isConnected) stop()
+    const foto = baan || reserve || lees()
     if (!foto) return
     cancelAnimationFrame(frame)
-    vinger = { id: e.pointerId, x: e.clientX, y: e.clientY, begin: baan?.x || 0, foto, spoor: [] }
+    const stap = foto.vak.getBoundingClientRect().width + 8
+    vinger = { id: e.pointerId, x: e.clientX, y: e.clientY, begin: baan?.x || 0, foto, stap, spoor: [] }
     onthoud(vinger, e)
     el.setPointerCapture(e.pointerId)
   })
@@ -5518,11 +5517,11 @@ function veegReeks(root, lees, raakvlak, { alleenAanraking = false } = {}) {
       }
       p.horizontaal = true
       if (!baan) {
-        const stap = p.foto.vak.getBoundingClientRect().width + 8
-        baan = { ...p.foto, stap, doel: 0, buren: new Map() }
+        baan = reserve || maak(p.foto)
+        reserve = null
+        baan.stap = p.stap
         baan.vak.classList.add('veegt')
-      }
-      buren(baan)
+      } else buren(baan)
     }
     onthoud(p, e)
     teken(baan, p.begin + dx)
@@ -5557,7 +5556,7 @@ function veegReeks(root, lees, raakvlak, { alleenAanraking = false } = {}) {
     },
     true,
   )
-  return { stop, bereidVoor, vergeet, rond }
+  return { stop, bereidVoor, rond }
 }
 
 // Navigatie en bediening van de lezersversie.
@@ -5951,7 +5950,6 @@ doek.addEventListener('dblclick', (e) => {
 })
 $('viewer').addEventListener('close', () => {
   kijkVeeg.stop()
-  kijkVeeg.vergeet()
   vingers.clear()
   doek.replaceChildren()
 })

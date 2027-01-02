@@ -8668,9 +8668,14 @@ code {
   pointer-events: none;
   transition: opacity 85ms linear;
 }
-#viewer #canvas.veegt {
+#viewer #canvas.veegKlaar {
   position: relative;
   overflow: clip;
+}
+.veegKlaar > .veegBuur,
+.veegKlaar > .print > :is(svg, img),
+#canvas.veegKlaar > :is(svg, img) {
+  will-change: transform;
 }
 #viewer #canvas > :is(svg, img) {
   display: block;
