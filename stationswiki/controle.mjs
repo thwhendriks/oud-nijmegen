@@ -1,78 +1,90 @@
-// Voor de openbare stationswiki. Draai met Node, zonder netwerk of extra pakketten.
+// Controleer de webeditie met Node, zonder internet, browser of extra pakketten.
 import { readFileSync, readdirSync } from 'node:fs'
-import { runInNewContext } from 'node:vm'
+import { runInNewContext, Script } from 'node:vm'
+import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
-
 const root = new URL('./', import.meta.url)
 const read = (file) => readFileSync(new URL(file, root), 'utf8')
-const files = readdirSync(root)
-const scripts = [...read('index.html').matchAll(/<script src="([^"]+)"/g)].map((m) => m[1])
-assert.deepEqual(scripts, ['register.js', 'kaart.js', 'wiki.js'])
+const markup = read('index.html')
+const assets = [...markup.matchAll(/(?:src|href)="([\w.]+)\?v=([0-9a-f]{12})"/g)]
 assert.deepEqual(
-  files.filter((f) => !['index.html', 'wiki.css', 'controle.mjs', 'README.md', ...scripts].includes(f)),
-  [],
+  assets.map((m) => m[1]),
+  ['wiki.css', 'register.js', 'kaart.js', 'wiki.js'],
 )
-for (const file of ['index.html', 'wiki.css', ...scripts]) {
+const files = ['index.html', ...assets.map((m) => m[1])]
+assert.deepEqual(
+  readdirSync(root)
+    .filter((f) => !['controle.mjs', 'README.md'].includes(f))
+    .sort(),
+  files.sort(),
+)
+for (const [, file, hash] of assets) {
+  assert.equal(createHash('sha256').update(read(file)).digest('hex').slice(0, 12), hash, file)
+  if (file.endsWith('.js')) new Script(read(file), { filename: file })
+}
+for (const file of files) {
   assert.doesNotMatch(
     read(file),
-    /\/Users\/|file:\/\/|127\.0\.0\.1|localhost:|AGENTS\.md|Werkkaarten\/|Werknotities\/|\.toml\b|station-proef-|data:image\/(?:jpeg|png|webp)|(?:ghp_|github_pat_)[a-zA-Z0-9_]+/i,
+    /\/Users\/|file:\/\/|127\.0\.0\.1|localhost:|AGENTS\.md|Werkkaarten\/|Werknotities\/|\.toml\b|station-proef-|data:image\/(?:jpeg|png|webp)|(?:ghp_|github_pat_)[a-zA-Z0-9_]+|Station-(?:interieur|bijgebouwen|wiki)\/|Kopieer werkinstructies/i,
   )
 }
-
-const elements = {}
-let frame
-const paths = new Map()
-const element = () => ({
-  value: '',
-  options: [{}],
-  add() {},
-  replaceChildren() {},
-  append() {},
-  appendChild() {},
-  setAttribute(key, value) {
-    if (key === 'transform' || key === 'd') this[key] = value
-    if (key === 'data-station') frame = this.transform
-    if (key === 'data-room' && this.d) paths.set(value, this.d)
-  },
-  getBoundingClientRect() {
-    return { width: 920 }
-  },
-  addEventListener() {},
-})
 const env = {
-  URL,
-  location: { href: root.href },
-  window: { addEventListener() {} },
+  Path2D: class {
+    rect() {}
+    moveTo() {}
+    lineTo() {}
+    closePath() {}
+    arcTo() {}
+    arc() {}
+    addPath() {}
+  },
+  requestAnimationFrame() {},
   document: {
-    createElementNS: element,
-    getElementById(id) {
-      return (elements[id] ??= element())
+    getElementById() {
+      return { replaceChildren() {}, addEventListener() {} }
     },
     addEventListener() {},
   },
-  Option: function (text, value) {
-    return { text, value }
+  Option: function (t, v) {
+    return { text: t, value: v }
   },
 }
-const code = scripts.map(read).join('\n')
-assert.ok(code.trim().endsWith('route()'))
+// Voer de echte functies voor kaartgegevens, paginainhoud en zoeken uit.
+// De browser bedient de maquette en de navigatie in een afzonderlijke proef.
+const code = read('wiki.js')
+const deel = (start, end) => {
+  const i = code.indexOf(start),
+    j = code.indexOf(end, i + 1)
+  assert.ok(i >= 0 && j > i, start)
+  return code.slice(i, j)
+}
 runInNewContext(
-  code.slice(0, code.lastIndexOf('route()')) +
+  [
+    read('register.js'),
+    read('kaart.js'),
+    deel("'use strict'", 'const K = (() =>'),
+    deel('const emblemen =', 'const Gebouwdelen ='),
+    deel('Object.assign(emblemen', 'const Lezer ='),
     `
-this.app={C,S,D,entries,canonical,has,prose,byTerm,allText,sourcesMatching,norm,publicSite,floors,levelsFor,isLayer,
- rooms(level,detail){
-   view.value=detail
-   view.selectedIndex=0
-   mode.value='recon'
-   return [...render(level,'',isLayer(level,detail))]
- },
+this.app={C,S,D,entries,canonical,has,prose,byTerm,allText,sourcesMatching,norm,publicSite,floors,levelsFor,
+ atlas:atlasData(Reiskaart.indeling(Reiskaart.ruimten)),versie:Reiskaart.versie,
  render(id,tab){
-   chosen=id
-   section=tab
-   renderCard()
-   return $('card').innerHTML
+  chosen=id
+  section=tab
+  const d=C[id]
+  const n=d.uses.findIndex(u=>u.slot===Number(tab))
+  const beelden=Plek.beelden(d)
+  const i=beelden.includes(n)?n:beelden[0],j=beelden.find(v=>v!==i)
+  if(tab==='foto'||tab==='materiaal')return material()
+  if(tab==='vergelijk'&&j!==undefined)return vergelijk(d,i,j,-1,0)
+  return Plek.kern(d,'')+verhaal(d,i,j,n,d.guide?docLink(d.guide):'','')
+ },
+ beeld(id){
+  const d=C[id],lijst=Plek.beelden(d)
+  return lijst.map(i=>[i,roomLink(d,i),Plek.foto(d,i)])
  }}
 `,
+  ].join('\n'),
   env,
 )
 const {
@@ -88,58 +100,45 @@ const {
   sourcesMatching,
   norm,
   publicSite,
+  floors,
+  levelsFor,
+  atlas,
   render,
+  beeld,
 } = env.app
 assert.ok(publicSite)
 assert.equal(entries.length, 215)
+assert.equal(new Set(entries.map((d) => d.group)).size, 23)
 assert.equal(entries.filter((d) => d.grades.recon === 'r').length, 24)
 assert.equal(entries.filter((d) => d.grades.extra === 'r').length, 4)
-const { floors, levelsFor, rooms } = env.app
-const mapped = new Set()
-const layers = new Set()
-rooms('overzicht', 'all')
-const baseFrame = frame
-assert.match(baseFrame, /^translate\(.+\) scale\(.+\)$/)
-const ground = new Map(paths)
-for (const [level, meta] of Object.entries(floors)) {
-  if (!meta.views) continue
-  for (const k of meta.sources) assert.ok(has(S, k), k)
+assert.equal(env.app.versie, 'minimap-31cfe1ba405c')
+assert.equal(atlas.plek.size, 170)
+assert.equal(atlas.all.size, 215)
+assert.equal(atlas.torens.length, 4)
+for (const laag of atlas.torens) assert.equal(laag.length, 3)
+for (const meta of Object.values(floors)) {
+  for (const k of meta.sources || []) assert.ok(has(S, k), k)
   for (const k of meta.extra || []) assert.ok(has(C, k), k)
-  const found = new Set()
-  for (const detail of Object.keys(meta.views)) {
-    if (detail === 'plein') continue
-    frame = undefined
-    paths.clear()
-    const ids = rooms(level, detail)
-    assert.ok(ids.length, detail)
-    if (env.app.isLayer(level, detail)) {
-      assert.equal(frame, baseFrame, 'Verschoven kaart bij ' + level + '/' + detail)
-      for (const id of ids) layers.add(id)
-      if (level === 'torens') assert.equal(ids.length, 3)
-      if (level === 'ondergronds') {
-        for (const id of ['B3-04', 'B3-06', 'D2-19', 'D3-09', 'C4-03', 'C4-06', 'C5-01', 'C5-06']) {
-          assert.ok(ground.has(id), id)
-          assert.equal(paths.get(id), ground.get(id), 'Verschoven opgang ' + id)
-        }
-      }
-    }
-    for (const id of ids) {
-      assert.ok(levelsFor(id).includes(level), id + ' op ' + level)
-      found.add(id)
-      mapped.add(id)
-    }
-  }
-  for (const d of entries.filter((d) => d.grades.recon && levelsFor(d.id).includes(level))) {
-    assert.ok(found.has(d.id), d.id + ' ontbreekt op ' + level)
-  }
 }
-assert.equal(mapped.size, 156)
-assert.deepEqual(layers, mapped)
-assert.ok(!rooms('begane-grond', 'all').includes('C4-04'))
-assert.ok(rooms('ondergronds', 'tunnels').includes('C4-04'))
-assert.equal(rooms('torens', 'torenplan').length, 12)
+const beoordeeld = entries.filter((d) => d.grades.recon)
+assert.equal(beoordeeld.length, 156)
+for (const d of beoordeeld) assert.ok(atlas.plek.has(d.id), d.id)
 assert.deepEqual([...levelsFor('B1-06')], ['begane-grond'])
 assert.deepEqual([...levelsFor('C4-03')], ['begane-grond', 'ondergronds'])
+assert.equal(atlas.plek.get('C4-04').laag, -1)
+let beelden = 0
+for (const d of entries) {
+  const rij = beeld(d.id)
+  assert.equal(rij.length, d.uses.filter((u) => S[u.ref].img).length, d.id)
+  assert.equal(d.uses[rij[0][0]].origin, 'Nijmegen', d.id)
+  assert.equal(new Set(d.uses.map((u) => u.slot)).size, d.uses.length)
+  for (const [n, url, html] of rij) {
+    assert.equal(url.split('/')[0] + '/' + url.split('/')[1], '#' + d.id + '/' + d.uses[n].slot)
+    assert.doesNotMatch(html, /NaN|undefined|<iframe|file:\/\//)
+    assert.ok(html.includes('data-bron="' + d.uses[n].ref + '"'))
+    beelden++
+  }
+}
 
 // De uitgever biedt dit hoofdstuk uitsluitend via HTTP aan. Alleen een link, geen ingesloten bestand.
 const boek =
@@ -155,12 +154,16 @@ function links(markup) {
     }
     assert.ok(url.startsWith('#'), url)
     const [page, part, detail, id] = url.slice(1).split('/').map(decodeURIComponent)
+    if (page === 'ruimtes') continue
     if (page === 'lees') {
       assert.ok(has(D, part), url)
       if (part === 'tramfotos' && detail?.startsWith('paar-')) {
         const ids = detail.slice(5).split('-')
         assert.equal(ids.length, 2, url)
-        assert.ok(ids.every((k) => D[part].album.includes(k)), url)
+        assert.ok(
+          ids.every((k) => D[part].album.includes(k)),
+          url,
+        )
       } else if (detail) {
         const ids = [...prose(D[part].body, part).matchAll(/<h[23] id="([^"]+)"/g)]
         assert.ok(
@@ -192,27 +195,34 @@ for (const d of entries) {
     }
   }
   for (const tab of ['', 'foto', 'materiaal', 'vergelijk']) {
+    if (tab === 'vergelijk' && d.uses.filter((u) => S[u.ref].img).length < 2) continue
     links(render(d.id, tab))
     count++
   }
 }
-for (const [k, d] of Object.entries(D)) links(prose(d.body, k))
+for (const [k, d] of Object.entries(D)) {
+  if (d.rows)
+    assert.equal(d.rows.length, D['tram-en-trein'].downloads[k].trimEnd().split(/\r?\n/).length)
+  else links(prose(d.body, k))
+}
 for (const src of Object.values(S)) {
   assert.ok(src.url.startsWith('https://') || boek.test(src.url), src.code)
   if (src.paper) assert.ok(D[src.paper].tab)
   if (src.audio) assert.ok(src.audio.startsWith('https://upload.wikimedia.org/') && !src.img)
-  if (src.img)
+  for (const img of [src.img, src.fullImage].filter(Boolean))
     assert.ok(
       [
         'commons.wikimedia.org',
         'studiezaal.nijmegen.nl',
         'collectie.spoorwegmuseum.nl',
         'images.memorix.nl',
+        'img.hetutrechtsarchief.nl',
+        'service.archief.nl',
         'preserve2.archieven.nl',
         'zoeken.nvbs.com',
         'rtm-ouddorp.nl',
         'www.maas-buurtspoorweg.nl',
-      ].includes(new URL(src.img).hostname),
+      ].includes(new URL(img).hostname),
     )
   for (const id of src.cards) assert.ok(has(C, id))
 }
@@ -229,7 +239,8 @@ for (const k of album) {
   assert.equal(S[k].fullImage, S[k].img.replace('?icoon=', '?file='), k)
 }
 const pair = (anchor) => prose(D.tramfotos.body, 'tramfotos', anchor)
-const selected = (anchor) => [...pair(anchor).matchAll(/<option value="([^"]+)" selected/g)].map((m) => m[1])
+const selected = (anchor) =>
+  [...pair(anchor).matchAll(/<option value="([^"]+)" selected/g)].map((m) => m[1])
 assert.equal((pair().match(/<select data-tram-photo/g) || []).length, 2)
 assert.equal((pair().match(/<option value=/g) || []).length, album.length * 2)
 for (const [k, item] of Object.entries(S)) {
@@ -241,7 +252,10 @@ assert.deepEqual(selected(), ['F94081', 'F56450'])
 assert.deepEqual(selected('paar-F56327-F94081'), ['F56327', 'F94081'])
 assert.deepEqual(selected('paar-F56327-ONBEKEND'), selected())
 assert.ok(pair('paar-F56327-F94081').includes(S.F56327.fullImage))
-assert.doesNotMatch(pair(), /<img [^>]+src="https:\/\/(?:nvbs\.com|www\.noviomagus\.nl|www\.gemeentetramnijmegen\.nl)\//)
+assert.doesNotMatch(
+  pair(),
+  /<img [^>]+src="https:\/\/(?:nvbs\.com|www\.noviomagus\.nl|www\.gemeentetramnijmegen\.nl)\//,
+)
 assert.equal(C.GTN.guide, 'stadstram')
 assert.equal(C.MBS.guide, 'streektram')
 assert.match(read('index.html'), /id="tabRail" href="#lees\/tram-en-trein"/)
@@ -295,24 +309,28 @@ assert.ok(byTerm('F86868', allText).includes('NOORD'))
 assert.ok(byTerm('F86868', allText).includes('X-06'))
 assert.match(render('NOORD', '15'), /Het rode dak/)
 assert.match(render('B1-04', 'foto'), /F65730/)
-// Bezoekers moeten de kaartmodi in de uitleg kunnen terugvinden.
-const markup = read('index.html')
-const help = markup.match(/id="mapHelp" href="#lees\/([^"]+)"/)[1]
-const modes = markup.match(/<select id="mode"[^>]*>([\s\S]*?)<\/select>/)[1]
-assert.equal([...modes.matchAll(/<option /g)].length, 4)
-for (const [, title] of modes.matchAll(/<option [^>]+>([^<]+)<\/option>/g)) {
-  assert.ok(D[help].body.includes('**' + title + '**'), title + ' ontbreekt in de kaartuitleg')
-}
 assert.match(render('B1-05', 'foto'), /Andere stations/)
-assert.match(render('B1-05', 'materiaal'), /Andere bronnen/)
+assert.match(render('B1-05', 'materiaal'), /Alle soorten/)
 assert.match(render('B1-05', ''), /Mogelijke reconstructie/)
+assert.match(render('C5-01', ''), /F58063/)
+assert.match(render('C5-01', '4'), /3217/)
+assert.match(markup, /#lees\/leeswijzer/)
+for (const laag of [
+  'Alleen station Nijmegen',
+  'Nijmegen en andere stations',
+  'Beschikbare foto’s',
+  'Andere gebouwen',
+])
+  assert.ok(D.leeswijzer.body.includes('**' + laag + '**'))
 console.log(
   entries.length,
-  'kaarten,',
+  'dossiers,',
   canonical.length,
   'broncodes,',
   Object.keys(D).length,
-  'hoofdstukken en',
+  'hoofdstukken en tabellen,',
+  beelden,
+  'beelden en',
   count,
-  'kaartweergaven gecontroleerd.',
+  'weergaven gecontroleerd.',
 )

@@ -1,8 +1,5 @@
 'use strict'
-const $ = (id) => document.getElementById(id),
-  view = $('view'),
-  sheet = $('sheet'),
-  mode = $('mode')
+const $ = (id) => document.getElementById(id)
 const entries = Object.values(C),
   keys = Object.keys(C),
   papers = Object.keys(D),
@@ -87,205 +84,10 @@ const cardStatus = (d) =>
     ? 'Het is onzeker waar deze ruimte lag en of ze in 1935–1939 nog bestond.'
     : d.status)
 let chosen = 'B1-04',
-  grades = gradesByMode.recon,
-  shown = new Set(),
-  mapped = false,
-  tint = '',
   current = '',
   section = '',
   sourcePage = 0
-const dirs = [
-  'all',
-  'ground',
-  'west',
-  'east',
-  'upper',
-  'towers',
-  'customs',
-  'goods',
-  'flat',
-  'engine',
-  'rail',
-]
-const isFront = (k) => !!C[k]?.outside,
-  grade = (k) => C[k].grades[mode.value] || 'n'
-const frontView = (k) => (C[k].phase === 'Eerder' ? 'oud' : 'plein')
-const { render, zones } = teken()
-// Niveau en detailblad hebben eigen deelbare adressen. Bestaande kamercodes blijven werken.
-let floor = 'overzicht',
-  browsing = false,
-  originalViews
-const onLevel = () => floor !== 'overzicht'
-const levelPath = (level, detail = '', room = '') =>
-  '#niveau/' + level + (detail ? '/' + detail : '') + (room ? '/' + room : '')
-function setFloor(level, detail = '') {
-  keepFrame()
-  if (!originalViews) originalViews = Object.fromEntries([...view.options].map((o) => [o.value, o.text]))
-  const options = floors[level].views || originalViews
-  $('scope').options[0].text = level === 'overzicht' ? 'Alle ruimtes en gebouwen' : 'Alles op deze kaart'
-  if (level !== floor) {
-    view.replaceChildren(...Object.entries(options).map(([id, t]) => new Option(t, id)))
-    floor = level
-  }
-  view.value = has(options, detail) ? detail : Object.keys(options)[0]
-  scale = isLayer(floor, view.value) ? camera.zoom : 1
-  tint = ''
-  mapped = false
-  for (const a of $('levels').querySelectorAll('a')) {
-    if (a.dataset.level === level) a.setAttribute('aria-current', 'page')
-    else a.removeAttribute('aria-current')
-  }
-}
-function initLevels() {
-  $('levels').innerHTML = Object.entries(floors)
-    .map(
-      ([slug, f]) =>
-        '<a href="' +
-        levelPath(slug) +
-        '" data-level="' +
-        slug +
-        '">' +
-        (f.nr ? '<span>' + f.nr + '</span>' : '') +
-        esc(f.short) +
-        '</a>',
-    )
-    .join('')
-  prepareCompare()
-  setFloor('overzicht')
-}
-function roomLevels(id) {
-  return levelsFor(id)
-    .map((level) => {
-      const f = floors[level]
-      const detail = isFront(id)
-        ? 'plein'
-        : level === 'torens'
-          ? towerStage(id)
-          : level === floor && shown.has(id)
-            ? view.value
-            : Object.keys(f.views)[0]
-      return (
-        '<a href="' +
-        levelPath(level, detail, id) +
-        '" title="Toon op de kaart">' +
-        (f.nr ? f.nr + ' · ' : '') +
-        esc(f.short) +
-        '</a>'
-      )
-    })
-    .join('')
-}
-async function shareLink(text) {
-  try {
-    await navigator.clipboard.writeText(text)
-    msg('Link gekopieerd.')
-  } catch {
-    const box = $('copytext')
-    box.value = text
-    box.hidden = false
-    box.select()
-    msg('Kopieer de geselecteerde link.')
-  }
-}
-function indexOfFloor() {
-  const f = floors[floor],
-    first = Object.keys(f.views || originalViews)[0] === view.value
-  const title =
-    floor === 'torens' && isLayer(floor, view.value)
-      ? f.name + ' · ' + stages[view.value]
-      : first
-        ? f.name
-        : view.options[view.selectedIndex].text
-  const visible = order.filter((k) => shown.has(k))
-  const sourceLinks = (f.sources || [])
-    .map((k) => '<a href="#bronnen/' + k + '">' + esc(S[k].title) + '</a>')
-    .join('')
-  const groupList = uniq(visible.map((k) => C[k].group))
-    .map((group) => {
-      const list = visible.filter((k) => C[k].group === group)
-      return (
-        '<section><h3>' +
-        esc(group) +
-        '</h3>' +
-        list
-          .map((k) => '<a href="#' + k + '"><span>' + k + '</span>' + esc(C[k].title) + '</a>')
-          .join('') +
-        '</section>'
-      )
-    })
-    .join('')
-  const extra =
-    first && f.extra
-      ? block(
-          'Ligging nog onzeker',
-          '<div class="tags">' + f.extra.map((k) => keyLink(k)).join('') + '</div>',
-        )
-      : ''
-  const description = first
-    ? f.description
-    : floor === 'ondergronds' && view.value === 'kelders'
-      ? 'De tekeningen tonen afzonderlijke locaties. Vraagtekens markeren een onzekere omvang of toegang.'
-      : floor === 'verdieping' && view.value === 'machinist'
-        ? 'Plattegrond uit 1892. De indeling na de brand van 1934 is onzeker.'
-        : floor === 'torens'
-          ? f.description
-          : 'Kies een ruimte op de kaart of in de lijst om de bronnen te bekijken.'
-  $('card').innerHTML =
-    '<div class="head"><div><div class="eyebrow">Plattegrond · ' +
-    visible.length +
-    ' op de kaart</div><h1>' +
-    esc(title) +
-    '</h1></div><button class="primary" id="shareLevel">Kopieer link naar kaart</button></div><textarea hidden readonly id="copytext" aria-label="Kaartlink"></textarea><p>' +
-    esc(description) +
-    '</p><div class="floorlist">' +
-    groupList +
-    '</div>' +
-    extra +
-    block('Bronnen bij deze kaart', sourceLinks ? '<div class="tags">' + sourceLinks + '</div>' : '')
-  $('shareLevel').onclick = () => shareLink(location.href.split('#')[0] + levelPath(floor, view.value))
-}
-function openFloor(level, detail, id) {
-  if (level === 'torens' && id && levelsFor(id).includes('torens') && detail !== 'torenplan')
-    detail = towerStage(id)
-  setFloor(level, detail)
-  $('scope').value = $('narrow').value = ''
-  browsing = true
-  section = ''
-  activeGroup = ''
-  unfold(true, false)
-  if (id && shown.has(id)) {
-    chosen = id
-    browsing = false
-    layout(true)
-  }
-  const path = levelPath(floor, view.value, browsing ? '' : chosen)
-  $('tabMap').href = path
-  $('items').scrollTop = 0
-  sidebar(!browsing)
-  if (browsing) indexOfFloor()
-  else renderCard()
-  document.title = $('card').querySelector('h1').textContent + ' · Station Nijmegen'
-  if ($('levels').getBoundingClientRect().bottom <= 0) window.scrollTo(0, 0)
-}
-function floorNotice() {
-  if (!onLevel()) return ''
-  if (aligned && floor === 'ondergronds')
-    return 'Stippellijnen bij de loods en het ketelhuis markeren de opgangen. De omvang van de kelders is onzeker.'
-  if (view.value === 'plein') return 'De lichte vlakken tonen waar de gebouwen mogelijk stonden.'
-  if (floor === 'torens') return 'Boven de trappen is onzeker waar vloeren en doorgangen zaten.'
-  if (floor === 'kap')
-    return 'Verschillende kaphoogten. De stippellijn toont waar de zolder van de loods kan hebben gelegen.'
-  if (floor === 'ondergronds')
-    return view.value === 'tunnels'
-      ? 'Grijze contouren tonen de perrons erboven.'
-      : 'Losse uitsneden. Een vraagteken markeert een onzekere ruimte.'
-  if (floor === 'verdieping')
-    return ['boven', 'machinist'].includes(view.value)
-      ? 'Machinistenwoning volgens het ontwerp van 1892. Indeling na 1934 onzeker.'
-      : 'De hoogte van de zolders verschilt van die van de woningen.'
-  return 'Plein, perrons en ingangen op straatniveau.'
-}
-
+const isFront = (k) => !!C[k]?.outside
 const keyLink = (k, title) => '<a href="#' + k + '">' + esc(title || k + ' · ' + C[k].title) + '</a>'
 const ext = (u, t) =>
   u
@@ -299,11 +101,10 @@ const ext = (u, t) =>
 const docurl = (u, fragment = '') =>
   '#lees/' + encodeURIComponent(u) + (fragment ? '/' + encodeURIComponent(fragment) : '')
 const docLink = (u, t) => '<a href="' + esc(docurl(u)) + '">' + esc(t || D[u].title) + '</a>'
-const urlBase = new URL('.', location.href)
-function urlTo(raw, base) {
-  if (publicSite && raw.startsWith('#')) return [raw, false]
-  if (publicSite && !/^https?:\/\//i.test(raw)) return ['', false]
-  return [raw, true]
+function urlTo(raw) {
+  if (raw.startsWith('#')) return [raw, false]
+  if (/^https?:\/\//i.test(raw)) return [raw, true]
+  return ['', false]
 }
 // De webeditie bewaart de openbare tabellen in het register, zonder losse mediabestanden.
 const downloads = D['tram-en-trein'].downloads
@@ -450,21 +251,36 @@ function prose(txt, base, anchor = '') {
 function opt(el, arr, prompt) {
   el.replaceChildren(new Option(prompt, ''), ...arr.map((x) => new Option(x, x)))
 }
-const srcText = Object.fromEntries(
-  codes.map((k) => [
-    k,
-    norm(
-      [
-        ...['title', 'subject', 'code', 'archive', 'info', 'kind', 'origin', 'date', 'url', 'more'].map(
-          (f) => S[k][f],
-        ),
-        ...S[k].cards,
-      ].join(' '),
-    ),
-  ]),
+// Dezelfde woord- én codezoekactie als in de gezamenlijke wiki. Elke zoekterm is
+// één woord. De variant zonder spaties bevat dus ook alle letterlijke treffers.
+const klaarzetten = []
+function indexeer(ids, maak) {
+  const lijst = Object.create(null)
+  for (const id of ids) {
+    const vul = () => {
+      const waarde = maak(id)
+      Object.defineProperty(lijst, id, { value: waarde, configurable: true })
+      return waarde
+    }
+    Object.defineProperty(lijst, id, { get: vul, configurable: true })
+    klaarzetten.push(() => lijst[id])
+  }
+  return lijst
+}
+const compact = (s) => norm(s).replaceAll(' ', '')
+const srcText = indexeer(codes, (k) =>
+  compact(
+    [
+      ...['title', 'subject', 'code', 'archive', 'info', 'kind', 'origin', 'date', 'url', 'more'].map(
+        (f) => S[k][f],
+      ),
+      ...S[k].cards,
+    ].join(' '),
+  ),
 )
-const titleText = (d) =>
-  norm(
+const smallText = indexeer(keys, (k) => {
+  const d = C[k]
+  return compact(
     [
       d.id,
       d.title,
@@ -478,24 +294,63 @@ const titleText = (d) =>
       ...d.uses.map((u) => S[u.ref].code),
     ].join(' '),
   )
-const smallText = Object.fromEntries(entries.map((d) => [d.id, titleText(d)]))
-const allText = Object.fromEntries(
-  entries.map((d) => [
-    d.id,
-    smallText[d.id] +
-      ' ' +
-      norm(
-        [
-          d.summary.join(' '),
-          d.sections.flat(2).join(' '),
-          ...d.uses.map((u) => u.text + ' ' + srcText[u.ref]),
-        ].join(' '),
-      ),
-  ]),
-)
-const docText = Object.fromEntries(
-  papers.map((k) => [k, norm([k, D[k].title, D[k].group, D[k].body || ''].join(' '))]),
-)
+})
+const allText = indexeer(keys, (k) => {
+  const d = C[k]
+  return (
+    smallText[k] +
+    compact(d.summary.join(' ') + ' ' + d.sections.flat(2).join(' ')) +
+    d.uses.map((u) => compact(String(u.text)) + srcText[u.ref]).join('')
+  )
+})
+const docText = indexeer(papers, (k) => compact([k, D[k].title, D[k].group, D[k].body || ''].join(' ')))
+const tested = (tekst, q) => q.every((term) => tekst.includes(term))
+const codeIndex = new Map(keys.map((k) => [norm(k), k]))
+const titels = Object.fromEntries(keys.map((k) => [k, norm(C[k].title)]))
+const docTitels = Object.fromEntries(papers.map((k) => [k, norm(D[k].title)]))
+let aanBeurt = 0
+function vulIndex(deadline) {
+  const stop = performance.now() + 4
+  do {
+    klaarzetten[aanBeurt++]()
+  } while (
+    aanBeurt < klaarzetten.length &&
+    performance.now() < stop &&
+    (!deadline || deadline.timeRemaining() > 1)
+  )
+  if (aanBeurt < klaarzetten.length) volgendeStuk()
+  else klaarzetten.length = 0
+}
+function volgendeStuk() {
+  if (window.requestIdleCallback) requestIdleCallback(vulIndex, { timeout: 160 })
+  else setTimeout(vulIndex, 16)
+}
+requestAnimationFrame(volgendeStuk)
+function byTerm(q, fields) {
+  q = norm(q)
+  if (!q) return order
+  const key = codeIndex.get(q)
+  if (key) return [key]
+  const ref = exactSrc(q)
+  if (ref) return S[ref].cards
+  const buckets = [[], [], [], []],
+    words = q.split(' ')
+  for (const k of order) {
+    if (tested(fields[k], words)) {
+      const index = titels[k] === q ? 0 : titels[k].includes(q) ? 1 : tested(smallText[k], words) ? 2 : 3
+      buckets[index].push(k)
+    }
+  }
+  return buckets.flat()
+}
+function documenten(q) {
+  const words = q.split(' '),
+    top = [],
+    rest = []
+  for (const k of papers) if (tested(docText[k], words)) (docTitels[k].includes(q) ? top : rest).push(k)
+  return top.concat(rest)
+}
+
 const starts = keys.filter((k) => isFront(k) && C[k].part !== 'Eerder')
 const order = [
   ...starts,
@@ -503,781 +358,124 @@ const order = [
   ...keys.filter((k) => isFront(k) && !starts.includes(k)),
 ]
 const groupNames = uniq(order.map((k) => C[k].group))
-for (const g of groupNames) $('groups').append(new Option(g, g))
-const groupsOpen = new Set(['Stationsplein', 'Hal en gaanderijen'])
-let filtered = []
-function byTerm(q, fields) {
-  q = norm(q)
-  const exact = keys.filter((k) => norm(k) === q)
-  if (!exact.length && exactSrc(q)) return S[exactSrc(q)].cards
-  if (exact.length) return exact
-  const score = (k) =>
-    norm(C[k].title) === q ? 0 : norm(C[k].title).includes(q) ? 1 : match(smallText[k], q) ? 2 : 3
-  const res = order.filter((k) => match(fields[k], q))
-  return q ? res.sort((a, b) => score(a) - score(b)) : res
-}
-function sidebar(scroll = false) {
-  const q = $('narrow').value,
-    scope = $('scope').value
-  filtered = byTerm(q, allText).filter((k) => {
-    const d = C[k]
-    return (
-      (!scope || [d.group, d.part].includes(scope)) &&
-      (!(mapped || onLevel()) || shown.has(k)) &&
-      (!tint || (has(facts, k) && grade(k) === tint))
-    )
-  })
-  const total = onLevel() ? shown.size : keys.length
-  $('count').textContent = filtered.length === total ? String(total) : filtered.length + ' van ' + total
-  $('mobile').replaceChildren(
-    new Option('Kies een ruimte of gebouw…', ''),
-    ...filtered.map((k) => new Option(k + ' · ' + C[k].title, k)),
-  )
-  $('mobile').value = !browsing && filtered.includes(chosen) ? chosen : ''
-  let list = ''
-  for (const g of uniq(filtered.map((k) => C[k].group))) {
-    const ks = filtered.filter((k) => C[k].group === g)
-    const opened =
-      q ||
-      scope ||
-      mapped ||
-      tint ||
-      groupsOpen.has(g) ||
-      (!browsing && ks.includes(chosen)) ||
-      (onLevel() && shown.size < 40)
-    list +=
-      '<details data-group="' +
-      esc(g) +
-      '" ' +
-      (opened ? 'open' : '') +
-      '><summary>' +
-      esc(g) +
-      '<small>' +
-      ks.length +
-      '</small></summary>' +
-      ks
-        .map(
-          (k) =>
-            '<a href="#' +
-            k +
-            '" ' +
-            (!browsing && chosen === k ? 'aria-current="page"' : '') +
-            '><span class="num">' +
-            k +
-            '</span><span>' +
-            esc(C[k].title) +
-            '</span></a>',
-        )
-        .join('') +
-      '</details>'
-  }
-  $('items').innerHTML =
-    list ||
-    (onLevel()
-      ? '<p class="hint">Geen resultaat op deze kaart. <a href="#niveau/overzicht">Terug naar overzicht</a></p>'
-      : '<p class="hint">Geen resultaat. Probeer een andere zoekterm of wis de filters.</p>')
-  $('reset').hidden = !(q || scope || mapped || tint)
-  $('mobile').disabled = !filtered.length
-  if (!filtered.length) $('mobile').options[0].text = 'Geen resultaten'
-  if (innerWidth <= 840 && (q || scope)) openFilters(true)
-  $('onmap').textContent = onLevel()
-    ? 'Terug naar overzicht'
-    : mapped
-      ? 'Toon de hele lijst'
-      : 'Beperk lijst tot deze kaart'
-  const cur = $('items').querySelector('[aria-current]')
-  if (scroll && cur) {
-    const box = $('items').getBoundingClientRect(),
-      r = cur.getBoundingClientRect()
-    if (r.top < box.top || r.bottom > box.bottom) $('items').scrollTop += r.top - box.top - 55
-  }
-}
-$('items').addEventListener(
-  'toggle',
-  (e) => {
-    if (
-      !e.isTrusted ||
-      e.target.tagName !== 'DETAILS' ||
-      $('scope').value ||
-      $('narrow').value ||
-      tint ||
-      mapped ||
-      onLevel()
-    )
-      return
-    const g = e.target.dataset.group
-    if (e.target.open) groupsOpen.add(g)
-    else groupsOpen.delete(g)
-  },
-  true,
-)
-function openFilters(open) {
-  $('filters').setAttribute('aria-expanded', open)
-  $('filtervelden').classList.toggle('open', open)
-}
-$('filters').onclick = () => openFilters($('filters').getAttribute('aria-expanded') !== 'true')
-function resetSide() {
-  mapped = false
-  tint = ''
-  $('scope').value = $('narrow').value = ''
-  sidebar(true)
-  legend()
-}
-$('reset').onclick = resetSide
-$('scope').onchange = $('narrow').oninput = () => {
-  mapped = false
-  tint = ''
-  sidebar()
-  legend()
-}
-$('narrow').onkeydown = (e) => {
-  if (e.key === 'Enter' && filtered.length) selectCard(filtered[0])
-}
-$('mobile').onchange = (e) => {
-  if (e.target.value) selectCard(e.target.value)
-}
-$('onmap').onclick = () => {
-  if (onLevel()) {
-    location.hash = 'niveau/overzicht'
-    return
-  }
-  const v = !mapped
-  resetSide()
-  mapped = v
-  sidebar()
-  if (innerWidth <= 840) $('mobile').focus()
-}
-function plaza(compact = false, ghost = false) {
-  const historic = view.value === 'oud'
-  const items = historic ? vroeger : compact ? plekken.slice(0, 5) : plekken
-  let result = compact
-    ? '<svg viewBox="0 195 1160 202" aria-label="Stationsplein">'
-    : '<svg viewBox="0 0 1160 418" aria-label="Bijgebouwen op het Stationsplein">'
-  result +=
-    '<path fill="#dbe4d2" d="M153 207h95l109 71v101H153z M672 205h171v72l-137 91-34-43z"/><path fill="#e9e3d4" d="M402 221h188v125h-59l-129-78z"/>'
-  result +=
-    '<path d="M12 382H347Q390 382 443 392 M1156 360Q1080 360 935 338T760 395" stroke="#cbc4af" stroke-width="1.7" fill="none" stroke-dasharray="6 6"/>'
-  if (!compact)
-    result +=
-      '<a href="#B1-04"><path fill="#e0ded0" stroke="#9e9d8b" d="M278 17h549v126h-58v-11H636v28H484v-28H336v11h-58z"/><text x="552" y="77" text-anchor="middle" letter-spacing="2">HOOFDGEBOUW</text><text x="552" y="107" text-anchor="middle">Naar de hal →</text></a><text x="540" y="197" text-anchor="middle" letter-spacing="2">STATIONSPLEIN</text><text x="1092" y="113">N →</text>'
-  for (const [k, t, x, y, l, m, w, v] of items) {
-    if (ghost) {
-      result += '<path d="' + v + '" class="trace"/>'
-      continue
-    }
-    shown.add(k)
-    result +=
-      '<a href="#' +
-      k +
-      '" class="' +
-      (!browsing && chosen === k ? 'open' : '') +
-      '" aria-label="' +
-      esc(C[k].title) +
-      '"><title>' +
-      esc(C[k].title) +
-      '</title><path d="' +
-      v +
-      '" class="shape" ' +
-      (C[k].phase === 'Onderzoeksgebied' || k === 'STOOM' ? 'opacity=".5"' : '') +
-      '/><path class="lead" d="M' +
-      x +
-      ' ' +
-      y +
-      ' L' +
-      l +
-      ' ' +
-      m +
-      '"/><rect x="' +
-      (l - w / 2) +
-      '" y="' +
-      (m - 17) +
-      '" width="' +
-      w +
-      '" height="34" rx="5"/><text text-anchor="middle" x="' +
-      l +
-      '" y="' +
-      (m + 5) +
-      '">' +
-      t +
-      '</text></a>'
-  }
-  $('fore').innerHTML = result + '</svg>'
-  if (ghost) $('fore').querySelector('svg').setAttribute('aria-hidden', 'true')
-}
-function legend() {
-  const front = ['plein', 'oud'].includes(view.value)
-  $('modeField').hidden = $('mode').hidden = $('legendBlock').hidden = front
-  $('legendTitle').textContent = legendTitles[mode.value]
-  $('legend').innerHTML = front
-    ? ''
-    : Object.entries(grades)
-        .map(([v, t]) => {
-          const n = Object.keys(facts).filter(
-            (k) => (!onLevel() || shown.has(k)) && grade(k) === v,
-          ).length
-          return (
-            '<button data-tint="' +
-            v +
-            '" aria-pressed="' +
-            (v === tint) +
-            '" ' +
-            (n ? '' : 'disabled') +
-            '><i class="dot ' +
-            v +
-            '"></i>' +
-            t +
-            ' · ' +
-            n +
-            '</button>'
-          )
-        })
-        .join('') +
-      (view.value === 'all' ? '<span><i class="dot o"></i> Bijgebouwen aan het plein</span>' : '')
-}
-$('legend').onclick = (e) => {
-  const b = e.target.closest('button')
-  if (!b) return
-  const v = b.dataset.tint === tint ? '' : b.dataset.tint
-  resetSide()
-  tint = v
-  legend()
-  sidebar()
-  $('legend')
-    .querySelector('[data-tint="' + b.dataset.tint + '"]')
-    ?.focus({ preventScroll: true })
-}
-const viewsFor = (k) =>
-  k.startsWith('D1')
-    ? ['customs']
-    : k.startsWith('D2')
-      ? ['goods']
-      : k.startsWith('D3')
-        ? ['engine']
-        : k.startsWith('C')
-          ? ['rail']
-          : k.startsWith('M')
-            ? ['flat']
-            : /^[ZN]-/.test(k)
-              ? ['upper', 'towers']
-              : /^A/.test(k)
-                ? ['towers']
-                : ['ground', 'west', 'east']
-let scale = 1
-// Bewaar het kijkvenster van de gezamenlijke kaart, onafhankelijk van een los detailblad.
-const camera = { zoom: 1, x: 0.5, y: 0.5, area: 'station' }
-let aligned = false,
-  drag = null,
-  squelch = false
-function prepareCompare() {
-  $('region').replaceChildren(
-    ...Object.entries(cuts).map(([id, [label]]) => new Option(label, id)),
-    new Option('Eigen selectie', 'custom'),
-  )
-  $('region').lastElementChild.disabled = true
-  $('towerStages').innerHTML = Object.entries(stages)
-    .map(([id, title]) => '<button data-stage="' + id + '">' + title + '</button>')
-    .join('')
-  $('towerStages').onclick = (e) => {
-    const s = e.target.closest('button')?.dataset.stage
-    if (s) location.hash = levelPath('torens', s)
-  }
-  $('alignBack').onclick = () => {
-    location.hash = levelPath(floor)
-  }
-  const panel = $('mapscroll')
-  panel.addEventListener('scroll', () => {
-    if (!aligned || scale <= 1 || !panel.clientHeight) return
-    const x = panel.scrollLeft + panel.clientWidth / 2 - camera.x * panel.scrollWidth
-    const y = panel.scrollTop + panel.clientHeight / 2 - camera.y * panel.scrollHeight
-    if (Math.abs(x) > 1 || Math.abs(y) > 1) {
-      camera.area = 'custom'
-      $('region').value = 'custom'
-      keepFrame()
-    }
-  })
-  $('region').onchange = () => {
-    const area = $('region').value
-    if (!cuts[area]) return
-    if ($('mapbody').hidden) unfold(true, false)
-    if (!aligned) {
-      camera.area = area
-      camera.request = area
-      location.hash = levelPath(floor)
-    } else frameArea(area)
-  }
-  panel.addEventListener(
-    'click',
-    (e) => {
-      if (squelch) {
-        e.preventDefault()
-        e.stopPropagation()
-        squelch = false
-        return
-      }
-    },
-    true,
-  )
-  panel.addEventListener('pointerdown', (e) => {
-    squelch = false
-    if (e.pointerType !== 'mouse' || e.button !== 0 || scale <= 1) return
-    drag = { startX: e.clientX, startY: e.clientY, x: panel.scrollLeft, y: panel.scrollTop }
-  })
-  panel.addEventListener('pointermove', (e) => {
-    if (!drag || !(e.buttons & 1)) return
-    const dx = e.clientX - drag.startX,
-      dy = e.clientY - drag.startY
-    if (!drag.moved && Math.hypot(dx, dy) < 5) return
-    if (!drag.moved) {
-      panel.setPointerCapture(e.pointerId)
-      drag.moved = true
-      panel.classList.add('dragging')
-    }
-    panel.scrollLeft = drag.x - dx
-    panel.scrollTop = drag.y - dy
-  })
-  const end = () => {
-    squelch = !!drag?.moved
-    if (squelch && aligned) {
-      camera.area = 'custom'
-      $('region').value = 'custom'
-      keepFrame()
-    }
-    drag = null
-    panel.classList.remove('dragging')
-  }
-  window.addEventListener('pointerup', end)
-  window.addEventListener('pointercancel', end)
-}
-function keepFrame() {
-  const panel = $('mapscroll')
-  if (!aligned || !panel.clientWidth || !panel.clientHeight) return
-  camera.zoom = parseFloat($('drawing').style.width) / 100 || scale
-  camera.x = (panel.scrollLeft + panel.clientWidth / 2) / panel.scrollWidth
-  camera.y = (panel.scrollTop + panel.clientHeight / 2) / panel.scrollHeight
-}
-function setZoom(next, x, y) {
-  const panel = $('mapscroll')
-  scale = Math.max(1, Math.min(aligned ? 7 : 4, next))
-  $('drawing').style.width = scale * 100 + '%'
-  $('smaller').disabled = $('fit').disabled = scale === 1
-  $('bigger').disabled = scale >= (aligned ? 7 : 4)
-  panel.classList.toggle('zoomed', scale > 1)
-  panel.scrollLeft = x * panel.scrollWidth - panel.clientWidth / 2
-  panel.scrollTop = y * panel.scrollHeight - panel.clientHeight / 2
-  if (aligned) {
-    keepFrame()
-    labelRooms()
-  }
-}
-function frameArea(area) {
-  const [label, x, y, span, h] = cuts[area],
-    panel = $('mapscroll')
-  camera.area = area
-  $('region').value = area
-  if (area === 'station') {
-    setZoom(1, 0.5, 0.5)
-    return
-  }
-  const g = sheet.querySelector('[data-station]'),
-    m = g.getScreenCTM()
-  const pos = new DOMPoint(x, y).matrixTransform(m),
-    r = $('drawing').getBoundingClientRect()
-  const zoom = Math.min(
-    (panel.clientWidth * scale) / (m.a * span),
-    (panel.clientHeight * scale) / (-m.d * h),
-  )
-  setZoom(zoom, (pos.x - r.left) / r.width, (pos.y - r.top) / r.height)
-}
-const mapNames = {
-  'B1-04': 'Vestibule',
-  'B1-05': 'Loketten',
-  'B1-09': 'Perrongaanderij',
-  'B1-10': 'Pleingaanderij',
-  'B1-11': 'Halkap',
-  'B2-01': 'Wachtzaal 3e kl.',
-  'B3-01': 'Buffet',
-  'B3-02': 'Buffetkamer',
-  'B3-05': 'Kelder',
-  'B3-07': 'Onderbouw?',
-  'B3-08': 'Buffetkelder?',
-  'B4-01': 'Restauratie',
-  'B5-01': 'Wachtzaal 1e/2e kl.',
-  'B6-01': 'Damessalon',
-  'B6-02': 'Kapper',
-  'B7-01': 'Garderobe',
-  'B8-01': 'Telegraaf',
-  'B8-04': 'Conducteurs',
-  'B8-07': 'Chef',
-  'B9-05': 'Wachtkamer',
-  'B9-06': 'Post',
-  'B10-01': 'Sortering',
-  'Z-05': 'Portaal',
-  'Z-06': 'Keuken',
-  'Z-08': 'Provisie',
-  'Z-11': 'Middenkamer',
-  'Z-12': 'Voorkamer',
-  'Z-13': 'Kamer',
-  'Z-16': 'Berging',
-  'Z-18': 'Zuidzolder',
-  'Z-19': 'Kap zuidwoning',
-  'N-05': 'Portaal',
-  'N-06': 'Keuken',
-  'N-07': 'Perronkamer',
-  'N-08': 'Kamer',
-  'N-10': 'Voorkamer',
-  'N-11': 'Kabinet',
-  'N-14': 'Noordzolder',
-  'N-15': 'Kap noordwoning',
-  'D1-01': 'Visitatiezaal',
-  'D1-02': 'Portaal',
-  'D1-06': 'Pakketpost',
-  'D2-01': 'Stationschef',
-  'D2-07': 'Verzending',
-  'D2-11': 'Snelgoederenloods',
-  'D2-12': 'Werklieden',
-  'D2-13': 'Seinwezen',
-  'D3-01': 'Ketelhuis',
-  'D3-03': 'Kolenpark',
-  'D3-06': 'Schaftlokaal',
-  'D3-07': 'Smederij',
-  'M-01': 'Overloop',
-  'M-02': 'Kamer',
-  'M-04': 'Keuken?',
-  'M-05': 'Voorkamer',
-  'M-06': 'Zolderzone?',
-  'C2-01': 'Perronhal',
-  'C4-01': 'Helling',
-  'C4-04': 'Reizigers',
-  'C4-05': 'Bagage',
-  'C5-02': 'Zuidhelling',
-  'C5-03': 'Noordhelling',
-  'C5-04': 'Wachthuis 1e/2e kl.',
-  'C5-05': 'Wachthuis 3e kl.',
-  'C5-08': 'Seinhuis',
-}
-// Bij inzoomen blijven de letters in schermpixels leesbaar. Genereer alleen
-// binnenschriften die geheel in één van de zichtbare ruimtevakken passen.
-function labelRooms() {
-  const svg = sheet.querySelector('[data-aligned]')
-  if (!svg) return
-  svg.querySelector('.zoomLabels')?.remove()
-  const enlarged = scale > 1.65
-  svg.classList.toggle('enlarged', enlarged)
-  if (!enlarged) return
-  const g = svg.querySelector('[data-station]'),
-    m = g.transform.baseVal.consolidate().matrix,
-    px = g.getScreenCTM().a
-  const size = 12.4 / svg.getScreenCTM().a
-  const ns = 'http://www.w3.org/2000/svg',
-    layer = document.createElementNS(ns, 'g')
-  layer.classList.add('zoomLabels')
-  const write = (text, x, y) => {
-    const t = document.createElementNS(ns, 'text')
-    t.setAttribute('x', m.a * x + m.e)
-    t.setAttribute('y', m.d * y + m.f + size * 0.33)
-    t.setAttribute('font-size', size)
-    t.setAttribute('text-anchor', 'middle')
-    t.textContent = text
-    layer.append(t)
-  }
-  if (floor === 'verdieping' && px * 30 > 75) write('Open hal', 0, 7.6)
-  const space = [...g.querySelectorAll('path.space')].reverse()
-  const placed = [],
-    named = new Set()
-  const canvas = document.createElement('canvas').getContext('2d')
-  canvas.font = '550 12.4px -apple-system, system-ui, sans-serif'
-  for (const shape of space) {
-    const k = shape.dataset.room,
-      b = shape.getBBox()
-    if (named.has(k)) continue
-    if (b.width * px < 35 || b.height * px < 16 || ['D2-20', 'D3-02'].includes(k)) continue
-    const label = mapNames[k] || C[k].title
-    const text = [label, k].find((s) => canvas.measureText(s).width + 8 < b.width * px)
-    if (!text) continue
-    const half = (canvas.measureText(text).width + 5) / (2 * px),
-      v = 7.5 / px
-    for (const [a, d] of [
-      [0.5, 0.5],
-      [0.5, 0.68],
-      [0.5, 0.32],
-      [0.27, 0.5],
-      [0.73, 0.5],
-    ]) {
-      const x = b.x + b.width * a,
-        y = b.y + b.height * d
-      if (placed.some(([i, j, r]) => Math.abs(x - i) < half + r && Math.abs(y - j) < 2 * v)) continue
-      const samples = [
-        [0, 0],
-        [half, v],
-        [half, -v],
-        [-half, v],
-        [-half, -v],
-      ]
-      if (
-        !samples.every(
-          ([dx, dy]) => space.find((s) => s.isPointInFill(new DOMPoint(x + dx, y + dy))) === shape,
-        )
-      )
-        continue
-      write(text, x, y)
-      placed.push([x, y, half])
-      named.add(k)
-      break
-    }
-  }
-  svg.append(layer)
-}
-function showFrame(seek) {
-  const panel = $('mapscroll')
-  aligned = !!sheet.querySelector('[data-station]')
-  // De torenhoogtes hebben hun eigen knoppen. De lijst bevat alleen de losse bladen.
-  for (const option of view.options) {
-    if (!isLayer(floor, option.value)) continue
-    option.hidden = aligned || option.index !== 0
-    option.text = aligned ? 'Detailtekening kiezen…' : 'Terug naar de kaart'
-  }
-  $('alignBack').hidden = aligned
-  $('fixedhint').querySelector('span').textContent = aligned
-    ? 'Kies een ruimte voor foto’s en bronnen.'
-    : 'Detailtekening op eigen schaal'
-  $('mapHelp').hidden = !aligned
-  $('towerStages').hidden = floor !== 'torens' || !aligned
-  for (const button of $('towerStages').querySelectorAll('button'))
-    button.setAttribute('aria-pressed', String(button.dataset.stage === view.value))
-  $('region').value = camera.area
-  // Meet eerst zonder zoom. Zo blijft de bovenrand van de kaart bij elk niveau gelijk.
-  $('drawing').style.width = '100%'
-  panel.style.height = aligned ? Math.ceil($('drawing').getBoundingClientRect().height) + 'px' : ''
-  if (aligned) {
-    const area = camera.request
-    camera.request = ''
-    if (area) frameArea(area)
-    else setZoom(camera.zoom, camera.x, camera.y)
-  } else {
-    setZoom(scale, 0.5, 0.5)
-  }
-  if (seek && !browsing && scale > 1) {
-    const shape = $('fore').querySelector('.open rect') || sheet.querySelector('.selected')
-    if (!shape) return
-    const r = shape.getBoundingClientRect(),
-      v = panel.getBoundingClientRect()
-    if (r.right < v.left || r.left > v.right || r.bottom < v.top || r.top > v.bottom) {
-      panel.scrollLeft += r.left + r.width / 2 - v.left - v.width / 2
-      panel.scrollTop += r.top + r.height / 2 - v.top - v.height / 2
-      if (aligned) {
-        camera.area = 'custom'
-        $('region').value = 'custom'
-        keepFrame()
-      }
-    }
-  }
-}
-function scaleMap(next) {
-  const panel = $('mapscroll')
-  const x = (panel.scrollLeft + panel.clientWidth / 2) / panel.scrollWidth
-  const y = (panel.scrollTop + panel.clientHeight / 2) / panel.scrollHeight
-  if (aligned) {
-    camera.area = next <= 1 ? 'station' : 'custom'
-    $('region').value = camera.area
-  }
-  setZoom(next, x, y)
-}
-$('smaller').onclick = () => scaleMap(scale / 1.5)
-$('bigger').onclick = () => scaleMap(scale * 1.5)
-$('fit').onclick = () => scaleMap(1)
-function layout(seek = false) {
-  if ($('mapbody').hidden || $('atlas').hidden) return
-  keepFrame()
-  const width = $('mapscroll').clientWidth
-  $('drawing').style.width = Math.max(690, width) + 'px'
-  grades = gradesByMode[mode.value]
-  const draw = () => {
-    shown = new Set()
-    sheet.replaceChildren()
-    $('fore').replaceChildren()
-    const layer = isLayer(floor, view.value)
-    $('map').classList.toggle('aligned', layer)
-    if (dirs.includes(view.value) || (onLevel() && !['plein', 'oud'].includes(view.value)))
-      shown = render(floor, browsing ? '' : chosen, layer)
-    if (layer) {
-      sheet
-        .querySelector('svg')
-        .setAttribute('aria-label', floors[floor].short + ' · schematische plattegrond op vaste schaal')
-      plaza(true, view.value !== 'all')
-    } else if (['plein', 'oud'].includes(view.value)) plaza()
-  }
-  draw()
-  if (seek && !browsing && onLevel() && !shown.has(chosen)) {
-    const fl = levelsFor(chosen).includes(floor) ? floor : levelsFor(chosen)[0] || 'overzicht'
-    setFloor(fl, isFront(chosen) ? 'plein' : fl === 'torens' ? towerStage(chosen) : '')
-    draw()
-  }
-  if (seek && !browsing && !onLevel() && !shown.has(chosen)) {
-    if (isFront(chosen)) {
-      view.value = frontView(chosen)
-      draw()
-    } else if (has(facts, chosen)) {
-      const old = view.value
-      for (const v of uniq([...viewsFor(chosen), ...dirs])) {
-        view.value = v
-        draw()
-        if (shown.has(chosen)) break
-      }
-      if (!shown.has(chosen)) {
-        view.value = old
-        draw()
-      }
-    }
-  }
-  showFrame(seek)
-  const accessible = new Set()
-  for (const p of sheet.querySelectorAll('path[data-room]')) {
-    const k = p.dataset.room
-    if (accessible.has(k)) continue
-    accessible.add(k)
-    p.setAttribute('tabindex', '0')
-    p.setAttribute('role', 'link')
-    p.setAttribute('aria-label', k + ' · ' + C[k].title)
-  }
-  const areas = Object.keys(zones).filter((k) => shown.has(k))
-  $('areas').hidden = !areas.length
-  $('areas').querySelector('summary').textContent =
-    areas.length +
-    ' ' +
-    (areas.length === 1 ? 'plek waarvan de ligging onzeker is' : 'plekken waarvan de ligging onzeker is')
-  $('uncertain').innerHTML = areas.map((k) => keyLink(k, C[k].title)).join('')
-  $('mapinfo').textContent =
-    (!browsing && !shown.has(chosen)
-      ? 'Deze plek staat niet op deze kaart. '
-      : !browsing && zones[chosen]
-        ? zones[chosen][1] + ' '
-        : '') +
-    (onLevel()
-      ? floorNotice()
-      : view.value === 'oud'
-        ? 'Het plein in een eerdere periode, schematisch weergegeven.'
-        : view.value === 'plein'
-          ? 'Van de lichtgekleurde gebouwen is de plaats onzeker.'
-          : 'De aantallen per kleur gelden voor alle 156 binnenruimtes.')
-  legend()
-  if (mapped || onLevel()) sidebar()
-}
-function selectCard(k) {
-  if (location.hash === '#' + k) route()
-  else location.hash = k
-}
-sheet.onclick = (e) => {
-  const el = e.target.closest('[data-room]')
-  if (el) selectCard(el.dataset.room)
-}
-sheet.onkeydown = (e) => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.room) {
-    e.preventDefault()
-    selectCard(e.target.dataset.room)
-  }
-}
-function unfold(flag, seek = true) {
-  $('mapbody').hidden = !flag
-  $('fold').textContent = flag ? 'Verberg kaart' : 'Toon kaart'
-  $('fold').setAttribute('aria-expanded', flag)
-  $('map').classList.toggle('compact', !flag)
-  if (flag) layout(seek)
-}
-$('fold').onclick = () => unfold($('mapbody').hidden)
-view.onchange = () => {
-  keepFrame()
-  if (onLevel() || browsing) {
-    location.hash = levelPath(floor, view.value)
-    return
-  }
-  if (!isLayer(floor, view.value)) scale = 1
-  tint = ''
-  mapped = false
-  unfold(true, false)
-  sidebar()
-}
-mode.onchange = () => {
-  tint = ''
-  unfold(true, false)
-  sidebar()
-}
-let resized
-window.addEventListener('resize', () => {
-  clearTimeout(resized)
-  resized = setTimeout(() => layout(false), 120)
-})
-
 let album = [],
   idx = 0,
   zoom = 1,
   full = false,
   collection = [],
   activeGroup = ''
-const med = (u, whole = false, lazy = false) => {
-  const s = S[u.ref],
-    v = whole || !u.crop?.length ? [0, 0, ...s.size] : u.crop
+// De collecties leveren kleine voorbeelden en bewaren zelf de scans.
+// Bij een smalle uitsnede op een miniatuur heeft het hele blad met een kader
+// meer informatiewaarde dan een sterke vergroting van enkele pixels.
+const toonBlad = (u, s = S[u.ref]) =>
+  s.blad && u.crop?.length && (u.crop[2] < s.size[0] * 0.36 || u.crop[3] < s.size[1] * 0.27)
+const afmeting = (u) =>
+  u.crop?.length && !toonBlad(u) ? u.crop.slice(-2) : S[u.ref].size.length ? S[u.ref].size : [4, 3]
+function med(u, whole = false, lazy = false) {
+  const s = S[u.ref]
   if (!s.img) return ''
-  if ((lazy || publicSite) && !u.crop?.length) {
-    const src = s.fullImage && (!lazy || u.compare) ? s.fullImage : s.img
+  const kader = !whole && toonBlad(u)
+  const crop = !whole && u.crop?.length && !kader
+  const [w, h] = s.size
+  const [x, y, b, d] = crop ? u.crop : [0, 0, w, h]
+  let src = lazy && !u.compare ? s.img : s.fullImage || s.img
+  const attrs = ' data-bron="' + esc(u.ref) + '"'
+  if (s.iiif && crop) {
+    const breedte = Math.min(b, lazy ? 380 : 1800)
+    src = s.iiif + u.crop.join(',') + '/' + breedte + ',/0/default.jpg'
+  }
+  if (!w || !h || (lazy && !crop && !kader)) {
     return (
       '<img loading="' +
       (lazy ? 'lazy' : 'eager') +
       '" decoding="async" alt="' +
       esc(s.title) +
-      '" src="' +
+      '"' +
+      attrs +
+      ' src="' +
       esc(src) +
       '">'
     )
   }
+  const vak = kader
+    ? '<rect x="' +
+      u.crop[0] +
+      '" y="' +
+      u.crop[1] +
+      '" width="' +
+      u.crop[2] +
+      '" height="' +
+      u.crop[3] +
+      '" fill="#b64d1a" fill-opacity=".09" stroke="#a7391f" stroke-width="2" vector-effect="non-scaling-stroke"/>'
+    : ''
+  const regio = s.iiif && crop
   return (
     '<svg viewBox="0 0 ' +
-    v[2] +
+    b +
     ' ' +
-    v[3] +
+    d +
     '" role="img" aria-label="' +
     esc(s.title) +
     '"><svg width="' +
-    v[2] +
+    b +
     '" height="' +
-    v[3] +
+    d +
     '" overflow="hidden"><image href="' +
-    esc(s.img) +
-    '" x="' +
-    -v[0] +
+    esc(src) +
+    '"' +
+    attrs +
+    ' preserveAspectRatio="none" x="' +
+    (regio ? 0 : -x) +
     '" y="' +
-    -v[1] +
+    (regio ? 0 : -y) +
     '" width="' +
-    s.size[0] +
+    (regio ? b : w) +
     '" height="' +
-    s.size[1] +
-    '"/></svg></svg>'
+    (regio ? d : h) +
+    '"/>' +
+    vak +
+    '</svg></svg>'
   )
 }
 document.addEventListener(
   'error',
   (e) => {
     const target = e.target
-    if (!target.closest || !target.matches('img,image')) return
-    const box = target.closest('.shot,#canvas')
-    if (!box) return
-    const ref = box.id === 'canvas' ? album[idx].ref : box.dataset.ref
-    box.classList.add('unavailable')
-    box.innerHTML =
-      '<span>Voorbeeld niet beschikbaar. ' +
-      (box.id === 'canvas' ? 'Open de bron via de link hieronder.' : 'Open de bron ↗') +
-      '</span>'
-    if (box.id !== 'canvas' && S[ref]?.url) {
-      const a = document.createElement('a')
-      a.href = S[ref].url
-      a.target = '_blank'
-      a.rel = 'noopener'
-      a.className = box.className
-      a.innerHTML = box.innerHTML
-      box.replaceWith(a)
+    if (!target.matches?.('img[data-bron],image[data-bron]')) return
+    const s = S[target.dataset.bron]
+    if (!s) return
+    const attr = target.matches('img') ? 'src' : 'href'
+    if (target.getAttribute(attr) !== s.img && !s.iiif) {
+      target.setAttribute(attr, s.img)
+      return
     }
+    const box = target.closest('.shot,.print,#canvas,button[data-image]')
+    if (!box) {
+      const el = target.closest('svg[role="img"]') || target
+      el.outerHTML = ico('images')
+      return
+    }
+    const text = 'Voorbeeld niet beschikbaar. Open de bron ↗'
+    if (box.id === 'canvas') {
+      box.classList.add('unavailable')
+      box.innerHTML = ext(s.url, text)
+      return
+    }
+    const frame = box.closest('.original,.mount')
+    if (frame) {
+      for (const el of frame.querySelectorAll('.fullscreen,.pin,#enlarge')) el.hidden = true
+    }
+    const link = document.createElement('a')
+    link.className = box.className + ' unavailable'
+    link.target = '_blank'
+    link.href = s.url
+    link.rel = 'noopener'
+    link.textContent = text
+    box.replaceWith(link)
   },
   true,
 )
+
 const shot = (u, key, lazy = false) =>
   '<button class="shot" data-ref="' +
   esc(u.ref) +
@@ -1404,7 +602,7 @@ function refLinks(s) {
       : ext(s.url, s.url.startsWith('http') ? 'Open de bron' : 'Open het document'),
   ]
     .filter(Boolean)
-    .join('　')
+    .join('')
 }
 function sourceTitle(s) {
   return s.subject && s.title.endsWith(s.code) ? s.subject : s.title
@@ -1467,6 +665,7 @@ function figure(id, i) {
   )
 }
 function paint() {
+  $('canvas').scrollTo(0, 0)
   const u = album[idx],
     s = S[u.ref]
   $('vtitle').textContent = s.code + ' · ' + sourceTitle(s) + (s.date ? ' · ' + s.date : '')
@@ -1487,6 +686,7 @@ function paint() {
     '</div>'
   $('canvas').classList.remove('unavailable')
   $('canvas').innerHTML = med(u, full)
+
   sizeMedia()
 }
 function sizeMedia() {
@@ -1496,14 +696,19 @@ function sizeMedia() {
   $('more').disabled = zoom >= 12
 }
 function media(key) {
-  const item = String(key).startsWith('@') ? { ref: key.slice(1) } : C[chosen].uses[Number(key)]
+  const detail = String(key).startsWith('!')
+  const item = detail
+    ? collection[Number(key.slice(1))]
+    : String(key).startsWith('@')
+      ? { ref: key.slice(1) }
+      : C[chosen].uses[Number(key)]
   if (!item || !S[item.ref].img) return
   album = (
-    String(key).startsWith('@')
+    detail || String(key).startsWith('@')
       ? collection
       : section === 'foto' || section === 'materiaal'
         ? selection()
-        : C[chosen].uses
+        : Plek.beelden(C[chosen]).map((i) => C[chosen].uses[i])
   ).filter((u) => S[u.ref].img)
   idx = album.findIndex((u) => u === item || (u.ref === item.ref && String(key).startsWith('@')))
   if (idx < 0) {
@@ -1544,7 +749,9 @@ function sourceRow(u, key, context = false) {
     info = u.text || s.info,
     related = s.cards.filter((k) => context || k !== chosen)
   return (
-    '<div class="row">' +
+    '<div class="row" data-ref="' +
+    esc(u.ref.split('~')[0]) +
+    '">' +
     (s.img ? shot(u, key, true) : '') +
     '<div><div class="kind">' +
     esc(
@@ -1552,9 +759,11 @@ function sourceRow(u, key, context = false) {
         ' · ',
       ),
     ) +
-    '</div><h3>' +
+    '</div><h3><a class="openSource" href="#bronnen/' +
+    encodeURIComponent(u.ref.split('~')[0]) +
+    '">' +
     esc(sourceTitle(s)) +
-    '</h3>' +
+    '</a></h3>' +
     (s.subject && s.subject !== s.title && !s.title.endsWith(s.code)
       ? '<p>' + esc(s.subject) + '</p>'
       : '') +
@@ -1581,7 +790,7 @@ function sourceRow(u, key, context = false) {
 }
 const isPhoto = (u) => S[u.ref].kind === 'Foto'
 const selection = () =>
-  C[chosen].uses.filter(
+  Plek.bronnen(C[chosen], section).filter(
     (u) =>
       (section === 'foto' ? isPhoto(u) : !isPhoto(u)) &&
       (!activeGroup || activeGroup === (section === 'foto' ? u.origin : S[u.ref].kind)),
@@ -1589,7 +798,7 @@ const selection = () =>
 function material() {
   const d = C[chosen],
     photo = section === 'foto',
-    arr = d.uses.filter((u) => photo === isPhoto(u)),
+    arr = Plek.bronnen(d, section).filter((u) => photo === isPhoto(u)),
     category = (u) => (photo ? u.origin : S[u.ref].kind)
   const buttons = ['', ...uniq(arr.map(category))]
     .map(
@@ -1656,179 +865,6 @@ function details(d, all = false) {
     )
     .join('')
 }
-function renderCard() {
-  const d = C[chosen],
-    base = '',
-    uses = d.uses,
-    imgs = uses.map((u, i) => (S[u.ref].img ? i : -1)).filter((i) => i >= 0)
-  const index = Number(section) - 1
-  const num = publicSite ? uses.findIndex((u) => u.slot === index + 1) : index,
-    tab = section && isNaN(index) ? section : ''
-  let first = imgs.includes(num)
-    ? num
-    : (imgs.find(
-        (i) =>
-          isPhoto(uses[i]) &&
-          uses[i].origin === 'Nijmegen' &&
-          ['Binnenfoto', 'Route', 'Deel in beeld'].includes(uses[i].role),
-      ) ?? imgs[0])
-  if (
-    imgs.length &&
-    !d.outside &&
-    !imgs.includes(num) &&
-    isPhoto(uses[first]) &&
-    uses[first].origin !== 'Nijmegen'
-  )
-    first = imgs.find((i) => uses[i].origin === 'Nijmegen') ?? first
-  const second =
-    imgs.find(
-      (i) => i !== first && uses[i].ref !== uses[first].ref && (d.outside || !isPhoto(uses[i])),
-    ) ?? imgs.find((i) => i !== first)
-  const mediaCount = uses.filter(isPhoto).length
-  const tabs = [
-    ['', 'Overzicht'],
-    ['foto', 'Foto’s', mediaCount],
-    ['materiaal', 'Andere bronnen', uses.length - mediaCount],
-    ['vergelijk', 'Vergelijk beelden', imgs.length > 1 ? null : 0],
-  ]
-  const valid = tabs.filter(([, t, n]) => n !== 0)
-  const currentTab = valid.some(([key]) => key === tab) ? tab : ''
-  let content = ''
-  if (currentTab === 'foto' || currentTab === 'materiaal')
-    content = '<div id="mediaList">' + material() + '</div>'
-  else if (currentTab === 'vergelijk')
-    content =
-      '<div class="duo"><figure id="a">' +
-      figure('a', first) +
-      '</figure><figure id="b">' +
-      figure('b', second) +
-      '</figure></div>'
-  else {
-    const focus =
-      chosen === 'NOORD'
-        ? '<div class="tags chips">' +
-          [
-            ['PG21977', 'Opschrift'],
-            ['GL230321', 'Rood dak'],
-            ['PG20754', 'Ligging'],
-            ['PG21990', 'Advertentie'],
-          ]
-            .map(([nr, t]) => '<a href="' + ('#bronnen/' + nr) + '">' + t + '</a>')
-            .join('') +
-          '<a href="#NOORD/materiaal">Bouwvergunningen</a></div>'
-        : ''
-    const short = summary({ ...d, summary: d.summary.slice(0, 4) }, base)
-    const selectedSource =
-      publicSite && uses[num] && !imgs.includes(num) ? sourceRow(uses[num], num) : ''
-    const guide = d.guide
-      ? '<div class="links chips">' + docLink(d.guide, D[d.guide].title + ' →') + '</div>'
-      : ''
-    content =
-      guide +
-      focus +
-      selectedSource +
-      '<div class="' +
-      (imgs.length ? 'columns' : '') +
-      '"><div class="facts">' +
-      short +
-      '</div>' +
-      (imgs.length ? '<figure id="a">' + figure('a', first) + '</figure>' : '') +
-      '</div>'
-    if (d.summary.length > 4)
-      content += '<div class="facts">' + summary({ ...d, summary: d.summary.slice(4) }, base) + '</div>'
-    if (!imgs.length && uses.length && !selectedSource)
-      content += block('Uit het bronnenregister', sourceRow(uses[0], 0))
-    content +=
-      block('Verder lezen', d.links ? '<div class="prose">' + inline(d.links, base) + '</div>' : '') +
-      block('Toelichting', details(d))
-  }
-  const related = d.related.filter((k) => isFront(k) !== isFront(chosen)),
-    same = d.related.filter((k) => isFront(k) === isFront(chosen))
-  const taglist = (ks) =>
-    ks.length ? '<div class="tags">' + ks.map((k) => keyLink(k)).join('') + '</div>' : ''
-  const rel =
-    (currentTab === '' && related.length <= 3
-      ? ''
-      : block(
-          isFront(chosen) ? 'Bijbehorende binnenruimtes' : 'Bijbehorende bijgebouwen',
-          taglist(related),
-        )) + block('Bekijk ook', taglist(same))
-  $('card').innerHTML =
-    '<div class="head"><div><div class="crumbs">' +
-    esc(chosen) +
-    '　/　' +
-    esc(d.group) +
-    '<span>' +
-    esc(phaseNames[d.phase] || d.phase) +
-    '</span>' +
-    roomLevels(chosen) +
-    '</div><h1 tabindex="-1">' +
-    esc(d.title) +
-    '</h1><p class="status">' +
-    (has(facts, chosen) ? '<i class="dot ' + d.grades.recon + '"></i>' : '') +
-    esc(cardStatus(d)) +
-    '</p></div><div class="links"><button id="mapup" class="plain">Terug naar de kaart ↑</button>' +
-    '<button id="share" class="primary">Kopieer link</button>' +
-    '</div></div><textarea hidden readonly id="copytext" aria-label="Tekst om te kopiëren"></textarea>' +
-    '<nav class="tabs" aria-label="Beschrijving, foto’s en bronnen">' +
-    valid
-      .map(
-        ([key, t, n]) =>
-          '<a href="#' +
-          chosen +
-          (key ? '/' + key : '') +
-          '" ' +
-          (key === currentTab ? 'aria-current="page"' : '') +
-          '>' +
-          t +
-          (n ? ' <span>' + n + '</span>' : '') +
-          '</a>',
-      )
-      .join('') +
-    '</nav>' +
-    (currentTab === '' && related.length && related.length <= 3
-      ? '<div class="links chips">' +
-        related.map((k) => keyLink(k, 'Naar ' + C[k].title + ' →')).join('') +
-        '</div>'
-      : '') +
-    content +
-    rel +
-    '<div class="section links">' +
-    '<a href="#bronnen/' +
-    encodeURIComponent(chosen) +
-    '">Alle bronnen voor deze plek</a><button class="plain" id="toMap">Terug naar de kaart ↑</button></div>'
-  $('mapup').onclick = $('toMap').onclick = () => {
-    unfold(true)
-    window.scrollTo(0, 0)
-  }
-  if ($('share'))
-    $('share').onclick = async () => {
-      const text =
-        location.href.split('#')[0] + '#' + chosen + (section ? '/' + encodeURIComponent(section) : '')
-      await shareLink(location.hash.startsWith('#niveau/') ? location.href : text)
-    }
-}
-$('card').onchange = (e) => {
-  const el = e.target,
-    slot = el.dataset.slot
-  if (!slot) return
-  const i = Number(el.value)
-  $(slot).innerHTML = figure(slot, i)
-  $(slot).querySelector('select').focus({ preventScroll: true })
-  if (section !== 'vergelijk') {
-    section = String(C[chosen].uses[i].slot || i + 1)
-    history.replaceState(null, '', '#' + chosen + '/' + section)
-  }
-}
-$('card').onclick = (e) => {
-  const b = e.target.closest('[data-group-filter]')
-  if (b) {
-    activeGroup = b.dataset.groupFilter
-    $('mediaList').innerHTML = material()
-    $('mediaList').querySelector('[aria-current]')?.focus({ preventScroll: true })
-  }
-}
-
 let toast
 function msg(t) {
   $('message').textContent = t
@@ -1836,12 +872,26 @@ function msg(t) {
   clearTimeout(toast)
   toast = setTimeout(() => ($('message').hidden = true), 3200)
 }
-const canonical = codes.filter((k) => !k.includes('~'))
-const exactSrc = (q) => q && canonical.find((k) => norm(k) === q)
+const canonical = codes
+  .filter((k) => !k.includes('~'))
+  .sort(
+    (a, b) =>
+      Number(S[b].kind === 'Foto' && !!S[b].img && S[b].origin === 'Nijmegen') -
+      Number(S[a].kind === 'Foto' && !!S[a].img && S[a].origin === 'Nijmegen'),
+  )
+const sourceIndex = new Map(
+  canonical
+    .slice()
+    .reverse()
+    .map((k) => [norm(k), k]),
+)
+const exactSrc = (q) => q && sourceIndex.get(q)
 function sourcesMatching(q) {
   const precise = exactSrc(q)
   if (precise) return [precise]
-  return canonical.filter((k) => match(srcText[k], q))
+  if (!q) return canonical
+  const words = q.split(' ')
+  return canonical.filter((k) => tested(srcText[k], words))
 }
 opt($('kind'), uniq(canonical.map((k) => S[k].kind)).sort(), 'Alle soorten bronnen')
 $('origin').replaceChildren(
@@ -1852,7 +902,7 @@ $('origin').replaceChildren(
 )
 function catalog(pg = 0) {
   const q = norm($('sq').value),
-    part = keys.find((k) => norm(k) === q),
+    part = codeIndex.get(q),
     type = $('kind').value,
     origin = $('origin').value,
     local = $('local').value
@@ -1870,6 +920,7 @@ function catalog(pg = 0) {
       (!local || Boolean(s.img) === (local === 'img'))
     )
   })
+  pg = Math.min(Math.max(0, pg), Math.max(0, Math.ceil(matches.length / 14) - 1))
   sourcePage = pg
   collection = matches.map((ref) => ({ ref }))
   $('scnt').textContent =
@@ -1883,6 +934,7 @@ function catalog(pg = 0) {
       .slice(pg * 14, pg * 14 + 14)
       .map((u) => sourceRow(u, '@' + u.ref, true))
       .join('') || '<p>Geen bronnen gevonden. Probeer minder filters.</p>'
+  collectieOpmaak()
   $('pager').innerHTML =
     matches.length > 14
       ? '<button ' +
@@ -1913,8 +965,13 @@ function clearCatalog(val = '') {
   catalog()
 }
 $('srst').onclick = () => clearCatalog()
-const docKinds = ['Brononderzoek', 'Kamerhoofdstukken', 'Werkwijze']
-docKinds.unshift('Tram en trein')
+const docKinds = [
+  'Tram en trein',
+  'Brononderzoek',
+  'Kamerhoofdstukken',
+  'Werkwijze',
+  'Gegevensbestanden',
+]
 const docLabel = (k) =>
   ({
     Kamerhoofdstukken: 'Per gebouwdeel',
@@ -1925,14 +982,19 @@ $('dg').replaceChildren(
   new Option('Alle onderwerpen', ''),
   ...docKinds.filter((g) => papers.some((k) => D[k].group === g)).map((k) => new Option(docLabel(k), k)),
 )
+let laatsteDocumenten
 function library() {
   const q = norm($('dq').value),
-    g = $('dg').value
+    g = $('dg').value,
+    woorden = q.split(' ')
+  const velden = JSON.stringify([q, g])
+  if (velden === laatsteDocumenten) return
+  laatsteDocumenten = velden
   $('documents').innerHTML =
     docKinds
       .filter((t) => !g || t === g)
       .map((group) => {
-        const found = papers.filter((k) => D[k].group === group && match(docText[k], q))
+        const found = papers.filter((k) => D[k].group === group && (!q || tested(docText[k], woorden)))
         if (!found.length) return ''
         return (
           '<h2>' +
@@ -1940,16 +1002,14 @@ function library() {
           '</h2><div class="grid">' +
           found
             .map((k) => {
-              const title = D[k].title,
-                card = null
+              const title = D[k].title
               return (
                 '<a class="docitem" ' +
-                (k.endsWith('.csv')
-                  ? 'download href="' + esc(k) + '"'
-                  : 'href="' + (card ? '#' + card + '/notitie' : esc(docurl(k))) + '"') +
+                'href="' +
+                esc(docurl(k)) +
+                '"' +
                 '>' +
                 esc(title) +
-                (card ? ' · ' + esc(C[card].title) : '') +
                 '<small>' +
                 esc(D[k].action || (k.endsWith('.csv') ? 'Download CSV' : k.split('/').pop())) +
                 '　→</small></a>'
@@ -1966,7 +1026,7 @@ function reader(k, anchor = '') {
   const d = D[k],
     u = k + (anchor ? '#' + anchor : '')
   if (!has(D, k)) return ($('reader').innerHTML = '<a href="#onderzoek">Terug naar alle onderzoeken</a>')
-  const table = k.endsWith('.csv')
+
   const railTabs = d.tab
     ? '<nav class="tabs" aria-label="Tram en trein">' +
       papers
@@ -1985,27 +1045,22 @@ function reader(k, anchor = '') {
       '</nav>'
     : ''
   if (d.album) collection = d.album.map((ref) => ({ ref }))
-  const guide = $('mapHelp').getAttribute('href') === docurl(k)
-  const mapTarget = guide
-    ? levelPath(floor, view.value, !browsing && shown.has(chosen) ? chosen : '')
-    : $('tabMap').getAttribute('href')
+  const guide = k === 'leeswijzer',
+    mapTarget = K.remember()
   $('reader').innerHTML =
     '<div class="links"><a href="#onderzoek">← Onderzoek</a>' +
     (d.tab
       ? keyLink('GTN', 'Tramhuisje') + keyLink('MBS', 'Wachtlokaal')
-      : guide || browsing
+      : guide
         ? '<a href="' + esc(mapTarget) + '">Terug naar de kaart</a>'
         : keyLink(chosen, 'Terug naar ' + C[chosen].title)) +
-    (publicSite ? '' : ext(u, 'Afzonderlijk openen')) +
     '</div><h1>' +
     esc(d.title) +
     '</h1>' +
     railTabs +
     (d.body
       ? '<div class="reading">' + prose(d.body.replace(/^# [^\n]+\n/, ''), k, anchor) + '</div>'
-      : table
-        ? '<p>' + ext(k, 'Gegevensbestand') + '</p>'
-        : '<iframe title="' + esc(d.title) + '" src="' + esc(u) + '"></iframe>')
+      : '')
   if (anchor && d.body) {
     const el = [...$('reader').querySelectorAll('[id]')].find(
       (e) => e.id === anchor || e.id.startsWith(anchor + '-'),
@@ -2014,73 +1069,7 @@ function reader(k, anchor = '') {
   }
 }
 function results() {
-  const q = norm($('q').value)
-  const found = q ? byTerm(q, allText) : ['B1-04', 'NOORD', 'D1', 'D2', 'D3', 'C4-06']
-  const docs = q
-    ? papers
-        .filter((u) => match(docText[u], q))
-        .sort((a, b) => Number(norm(D[b].title).includes(q)) - Number(norm(D[a].title).includes(q)))
-    : []
-  const src = q ? sourcesMatching(q) : []
-  const many = (label, arr, markup, fn) =>
-    arr.length
-      ? '<h3>' +
-        label +
-        ' · ' +
-        arr.length +
-        '</h3>' +
-        arr.slice(0, 7).map(markup).join('') +
-        (arr.length > 7
-          ? '<button class="plain" data-all="' +
-            fn +
-            '">Bekijk alle ' +
-            arr.length +
-            ' resultaten →</button>'
-          : '')
-      : ''
-  const a = many(
-    q ? 'Ruimtes en gebouwen' : 'Snel naar',
-    found,
-    (k) =>
-      '<a href="#' +
-      k +
-      '">' +
-      esc(C[k].title) +
-      '<small>' +
-      k +
-      ' · ' +
-      esc(C[k].group) +
-      '</small></a>',
-    'maps',
-  )
-  const b = many(
-    'Bronnen',
-    src,
-    (k) =>
-      '<a href="#bronnen/' +
-      encodeURIComponent(k) +
-      '">' +
-      esc(S[k].title) +
-      '<small>' +
-      esc(S[k].code + ' · ' + S[k].kind + ' · ' + originLabel(S[k].origin)) +
-      '</small></a>',
-    'source',
-  )
-  $('results').innerHTML =
-    (exactSrc(q) ? b + a : a + b) +
-      many(
-        'Onderzoek',
-        docs,
-        (u) =>
-          '<a href="' +
-          esc(docurl(u)) +
-          '">' +
-          esc(D[u].title) +
-          '<small>' +
-          esc(docLabel(D[u].group)) +
-          '</small></a>',
-        'docs',
-      ) || '<p>Geen resultaten. Probeer een andere spelling of een bronnummer.</p>'
+  Finesse.search()
 }
 $('searchBtn').onclick = () => {
   $('find').showModal()
@@ -2106,18 +1095,11 @@ $('results').onclick = (e) => {
   $('find').close()
   if (bucket === 'maps') {
     const k = byTerm(norm(q), allText)[0]
-    resetSide()
-    $('narrow').value = q
-    sidebar()
-    location.hash = k
+    Navigatie.navigate('zoek', '#ruimtes/zoek/' + encodeURIComponent(q))
   } else if (bucket === 'source') {
-    clearCatalog(q)
-    location.hash = 'bronnen/' + encodeURIComponent(q)
+    Navigatie.navigate('zoek', '#bronnen/' + encodeURIComponent(q))
   } else {
-    $('dq').value = q
-    $('dg').value = ''
-    library()
-    location.hash = 'onderzoek'
+    Navigatie.navigate('zoek', '#onderzoek/zoek/' + encodeURIComponent(q))
   }
 }
 document.addEventListener('keydown', (e) => {
@@ -2138,22 +1120,4263 @@ document.addEventListener('click', (e) => {
   if (hit) media(hit.dataset.image)
   if (close) close.closest('dialog').close()
   if (a?.getAttribute('href')?.startsWith('#')) {
-    if (a.id === 'tabMap' && current === 'atlas') {
-      e.preventDefault()
-      unfold(true)
-      window.scrollTo(0, 0)
-      return
-    }
     const dlg = a.closest('dialog')
     if (dlg) dlg.close()
-    if (location.hash === a.getAttribute('href')) {
-      e.preventDefault()
-      route()
-    }
   }
 })
+
+function basisRoute(type, part, extra, restore) {
+  if (type !== 'reader') $('reader').replaceChildren()
+  current = type
+  $(type).hidden = false
+  if (window.scrollY) window.scrollTo(0, 0)
+  if (type === 'catalog') {
+    if (part && !restore) clearCatalog(part)
+    else catalog(sourcePage)
+  }
+  if (type === 'library') {
+    if (part === 'zoek') {
+      $('dq').value = extra
+      $('dg').value = ''
+    }
+    library()
+  }
+  if (type === 'reader') reader(part, extra)
+  document.title =
+    (type === 'reader' ? D[part]?.title : type === 'library' ? 'Onderzoek' : 'Foto’s en bronnen') +
+    ' · Station Nijmegen'
+}
+
+const gegevens = Object.fromEntries(
+  papers.filter((k) => D[k].rows).map((k) => [k, [null, D[k].rows.length - 1, D[k].rows[0].length]]),
+)
+
+// Coördinaten uit de uitgelijnde verdiepingsbladen van de gezamenlijke index.
+// Per vlak de begrenzing in meters (x, -y). Deze geeft een zoekgebied aan,
+// geen extra kamer in het reconstructiemodel. Zie START.md voor de herkomst.
+const bladvakken = {
+  ondergronds: {
+    'C4-07': [4.5, -26.7, 5.5, -24.3],
+    'C4-01': [-41.3, -28.1, 2, -24.1],
+    'C4-02': [-26.1, -24.1, -22.2, -21.5],
+    'C4-03': [-1, -24.1, 4.5, -19],
+    'C4-06': [6.25, -22, 11.2, -19.6],
+    'C5-02': [-57.8, -59.7, -0.5, -56.3],
+    'C5-03': [4.5, -59.7, 61.5, -56.3],
+    'C5-01': [-8.2, -60, -0.5, -56.3],
+    'C5-06': [5.41, -55.88, 11.91, -54.27],
+    'B3-08': [-47.5, -15.4, -41, -4.4],
+    'B3-06': [-53.6, -0.3, -49.6, 0.85],
+    'D2-19': [84.25, -15.71, 87.3, -13.85],
+  },
+  'begane-grond': {
+    'C2-01': [-58, -28.64, 55, -15.71],
+    'C4-01': [-41.3, -28.1, 2, -24.1],
+    'C4-02': [-26.1, -24.1, -22.2, -21.5],
+    'C4-03': [-1, -24.1, 4.5, -19],
+    'C4-06': [6.25, -22, 11.2, -19.6],
+    'C5-01': [-8.2, -60, -0.5, -56.3],
+    'C5-06': [5.41, -55.88, 11.91, -54.27],
+    'D2-19': [84.25, -15.71, 87.3, -13.85],
+    'Z-01': [-47.5, -4.4, -44.3, -0.4],
+    'B3-06': [-53.6, -0.3, -49.6, 0.85],
+    'B1-01': [-5.08, -1.1, -1.7, 1.7],
+    'B1-02': [-1.7, -2.05, 1.7, 1.7],
+    'B1-03': [1.7, -1.1, 5.08, 1.7],
+    'B7-03': [20.5, -7.8, 21.7, -3.7],
+  },
+  verdieping: {
+    'Z-07': [-54.5, -10, -50.5, -9.2],
+    'Z-02': [-46.5, -5.4, -45.35, -3.98],
+    'Z-01': [-47.6, -3.98, -44.15, -0.4],
+    'Z-18': [-40.85, -15.4, -37.4, -1.3],
+    'N-14': [40, -15.4, 44.3, -1.3],
+    'N-02': [50.7, -6.6, 55.95, -3.45],
+    'B1-09': [-15, -15.4, 15, -14.1],
+    'B1-10': [-15, -1, 15, 0],
+    'A4-02': [14.785, -1.965, 18.315, 1.565],
+  },
+  kap: {
+    'Z-18': [-40.85, -15.4, -15, -1.3],
+    'N-14': [15, -15.4, 44.3, -1.3],
+    'B1-11': [-15, -15.4, 15, 0],
+  },
+  voet: {
+    'Z-01': [-47.5, -4.4, -44.3, -0.4],
+    'A4-01': [14.785, -1.965, 18.315, 1.565],
+    'N-01': [51, -7.25, 56, -3.6],
+  },
+  bordes: {
+    'Z-02': [-47.496, -3.816, -44.244, -0.564],
+    'A4-02': [14.785, -1.965, 18.315, 1.565],
+    'N-02': [51.56, -7.34, 55.44, -3.46],
+  },
+  bovenbouw: {
+    'Z-03': [-47.496, -3.816, -44.244, -0.564],
+    'A4-03': [14.785, -1.965, 18.315, 1.565],
+    'N-03': [51.56, -7.34, 55.44, -3.46],
+  },
+  spits: {
+    'Z-04': [-47.496, -3.816, -44.244, -0.564],
+    'A4-04': [14.785, -1.965, 18.315, 1.565],
+    'N-04': [51.56, -7.34, 55.44, -3.46],
+  },
+}
+const zones = {
+  'B1-06': [
+    ['B1-04'],
+    'Uitgang aan de zuidkant van de hal. De precieze positie van de poortjes is onzeker.',
+  ],
+  'B1-08': [
+    ['B1-04', 'B7-01'],
+    'De bank is nog niet precies gelokaliseerd. Hal en garderobe zijn zoekgebieden.',
+  ],
+  'B9-03': [['B9-01', 'B9-02'], 'De plek binnen het postportaal is onzeker.'],
+  'B9-04': [['B9-01', 'B9-02'], 'De plek binnen het postportaal is onzeker.'],
+  'D2-20': [['D2-18', 'D2-19'], 'De markering toont de opgang. De omvang van de kelder is onbekend.'],
+  'D3-02': [
+    ['D3-01'],
+    'Alleen het ketelhuis is gemarkeerd. De vermoedelijke uitbouw ligt tussen de trap en de loodskelder.',
+  ],
+}
+const pleinpunten = {
+  LAAG: [56, 60],
+  LOODS: [61, 199],
+  REMISE: [913, 219],
+  BUREAU: [732, 394],
+  STOOM: [212, 326],
+}
+// Een aanbouw en het hoofdvolume leiden naar hetzelfde onderzoeksdossier.
+const pandCode = (code) =>
+  ({
+    achter: 'NOORD',
+    strook: 'D1',
+    pakketpost: 'D1',
+    aanbouw: 'D1',
+    laden: 'D2',
+    woning: 'D2',
+    accu: 'D3',
+    kolen: 'D3',
+  })[code] || code
+const pandenWiki = new Map()
+for (const g of Reiskaart.panden) {
+  const k = pandCode(g.code)
+  if (!pandenWiki.has(k)) pandenWiki.set(k, [])
+  pandenWiki.get(k).push(g)
+}
+const niveausWiki = ['ondergronds', 'begane-grond', 'verdieping', 'kap', 'torens']
+const torenLagen = Object.keys(stages)
+const torenCode = (k) => /^(?:A4|Z|N)-0[1-4]$/.test(k)
+// Omtrek van een bouwdeel in schermcoördinaten. Het plein en middenperron
+// leveren zelf een precieze Path2D voor klikken. Gebruik de omtrek voor
+// de aanwijzer en de overige, samengestelde dienstgebouwen.
+function buitenRand(g, vw, pos) {
+  const basis = Reiskaart.voetprint(g).map((q) => pos(...q))
+  if (!vw.kap) return basis
+  const lift = Math.sqrt(1 - vw.diepte ** 2) * vw.s
+  const rij = basis.concat(basis.map(([x, y]) => [x, y - lift * g.goot]))
+  const [u, v] = pos(g.x, g.z)
+  if (g.code === 'PIJP')
+    rij.push([u - 0.93 * vw.s, v - lift * g.nok], [u + 0.93 * vw.s, v - lift * g.nok])
+  else if (g.code === 'GTN') rij.push([u, v - lift * Reiskaart.maten.tram.spits])
+  else if (g.nok > g.goot)
+    for (const kant of [-1, 1]) {
+      const [x, y] =
+        g.aslijn === 'x' ? pos(g.x + (kant * g.w) / 2, g.z) : pos(g.x, g.z + (kant * g.d) / 2)
+      rij.push([x, y - lift * g.nok])
+    }
+  rij.sort(([x, y], [a, b]) => x - a || y - b)
+  const draai = ([x, y], [a, b], [u, v]) => (a - x) * (v - y) - (b - y) * (u - x)
+  function helft(punten) {
+    const rand = []
+    for (const p of punten) {
+      while (rand.length > 1 && draai(rand.at(-2), rand.at(-1), p) <= 0) rand.pop()
+      rand.push(p)
+    }
+    return rand.slice(0, -1)
+  }
+  return helft(rij).concat(helft(rij.reverse()))
+}
+function dienstDaken(vw, pos) {
+  const gebouwen = []
+  for (const g of Reiskaart.panden) {
+    if (g.z > 0 || g.code.startsWith('C5-')) continue
+    const [x, y] = pos(g.x, g.z)
+    if (x < -g.r * vw.s || x > vw.w + g.r * vw.s || y < -g.r * vw.s || y > vw.h + (g.r + g.nok) * vw.s)
+      continue
+    const vorm = new Path2D(),
+      rand = buitenRand(g, vw, pos),
+      ys = []
+    for (const [u, v] of rand) {
+      vorm.lineTo(u - vw.w / 2, v - vw.h / 2)
+      ys.push(v - vw.h / 2)
+    }
+    vorm.closePath()
+    gebouwen.push({
+      code: g.code,
+      vorm,
+      x: x - vw.w / 2,
+      hoog: Math.min(...ys),
+      laag: Math.max(...ys),
+      y,
+    })
+  }
+  gebouwen.sort((a, b) => a.y - b.y)
+  vw.daken.unshift(...gebouwen)
+}
+function atlasData(plan) {
+  const echt = new Map(plan.kamers.filter((k) => !k.kopie && has(C, k.code)).map((k) => [k.code, k]))
+  const nieuw = (code, [a, b, c, d], laag, extra = {}) => ({
+    code,
+    naam: C[code].title,
+    laag,
+    a,
+    b,
+    c,
+    d,
+    x: (a + c) / 2,
+    z: (b + d) / 2,
+    oppervlak: (c - a) * (d - b),
+    schets: true,
+    ...extra,
+  })
+  const lagen = new Map([...plan.lagen].map(([n, rooms]) => [n, rooms.filter((k) => has(C, k.code))]))
+  const plek = new Map(echt)
+  for (const [i, level] of niveausWiki.slice(0, 4).entries()) {
+    const set = lagen.get(i - 1)
+    for (const [id, box] of Object.entries(bladvakken[level])) {
+      if (set.some((x) => x.code === id)) continue
+      const p = nieuw(id, box, i - 1)
+      set.push(p)
+      if (!plek.has(id) || levelsFor(id)[0] === level) plek.set(id, p)
+    }
+  }
+  const torens = torenLagen.map((band) =>
+    Object.entries(bladvakken[band]).map(([code, box]) => {
+      const actual = echt.get(code)
+      const p = actual ? { ...actual, band, laag: 3 } : { ...nieuw(code, box, 3), band }
+      if (!plek.has(code)) plek.set(code, p)
+      return p
+    }),
+  )
+  for (const [code, panden] of pandenWiki) {
+    if (plek.has(code) || !has(C, code)) continue
+    const pand = panden.find((g) => g.code === code),
+      { x, z, w, d } = pand
+    const p = nieuw(code, [x - w / 2, z - d / 2, x + w / 2, z + d / 2], 0, {
+      gebouw: true,
+      schets: false,
+      pand,
+    })
+    plek.set(code, p)
+    echt.set(code, p)
+    lagen.get(0).push(p)
+  }
+  // Alignering van de schets van het plein op de hartlijn en de voorgevel
+  // van het hoofdgebouw (x 278–827 bij ca. 116 m). Geen historische maatvoering.
+  for (const [code, [u, v]] of Object.entries(pleinpunten)) {
+    const x = (u - 552) / 4.73,
+      z = (v - 160) / 4.73
+    const p = nieuw(code, [x - 2, z - 2, x + 2, z + 2], 0, {
+      indicatie: true,
+      historisch: C[code].phase === 'Eerder',
+    })
+    plek.set(code, p)
+    lagen.get(0).push(p)
+  }
+  const all = new Map(
+    order.map((code) => [code, plek.get(code) || { code, naam: C[code].title, laag: 9, los: true }]),
+  )
+  for (const groep of lagen.values()) groep.sort((a, b) => a.oppervlak - b.oppervlak)
+  return { echt, plek, all, lagen, torens }
+}
+// Presets delen hun assen met de maquette. Zelf zoomen en pannen blijft mogelijk.
+const gebieden = Object.fromEntries(
+  Object.entries(cuts).map(([k, [naam, x, y, w, h]]) => [k, [naam, x, -y, w, h]]),
+)
+// Vaste buitenaanzichten. De hoek blijft herkenbaar op een staand scherm.
+const gezichten = {
+  gevel: ['Pleinzijde', 0, -12, 128, 49, -0.155],
+  spoor: ['Spoorzijde', 0, -21, 128, 62, Math.PI - 0.155],
+  plein: ['Stationsplein', -16, 24, 148, 59, -0.13],
+  eiland: ['Noordeiland', 36, 22, 32, 31, -0.52],
+  huisjes: ['Perronhuisjes', 1, -59, 78, 24, -0.165],
+  dienst: ['Dienstgebouwen', 9, -22, 218, 58, -0.07],
+}
+Object.assign(gebieden, {
+  ...gezichten,
+  oud: ['Vroegere bijgebouwen', -4, 27, 191, 70],
+  kelderZ: ['Kelder bij het buffet', -48, -8, 26, 19],
+  kelderN: ['Kelders bij loods en ketelhuis', 89, -17, 27, 19],
+  kelders: ['Wachtkamer, loods en ketelhuis', 24, -13, 164, 34],
+  goods: ['Snelgoederenloods', 72, -20, 43, 33],
+  engine: ['Ketelhuis en werkplaatsen', 101, -19, 27, 32],
+  zuid: ['Restaurateurswoning', -48, -8, 28, 21],
+  noord: ['Beambtenwoning', 47, -8, 27, 21],
+  machinist: ['Machinistenwoning', 85, -13, 20, 17],
+  loodskap: ['Zolder van de loods', 72, -22, 43, 24],
+  tunnel: ['Onder de perrons', 4, -42, 132, 52],
+  hoofdperron: ['Hoofdperron', 0, -22, 125, 24],
+  middenperron: ['Middenperron', 2, -57, 136, 20],
+  torenZ: ['Zuidtoren', -46, -5, 20, 17],
+  torenA: ['Hoge traptoren', 16, -0.2, 20, 17],
+  torenN: ['Noordtoren', 53, -5, 20, 17],
+})
+const oudGebied = {
+  all: 'station',
+  ground: 'hoofdgebouw',
+  west: 'zuidvleugel',
+  east: 'noordvleugel',
+  customs: 'douanegebouw',
+  rail: 'perrons',
+  flat: 'machinist',
+  upper: 'hoofdgebouw',
+  towers: 'hoofdgebouw',
+  tunnels: 'tunnel',
+  galerij: 'hal',
+  vleugels: 'hoofdgebouw',
+  torenplan: 'hoofdgebouw',
+}
+const kleuren = { g: '#218564', b: '#4189bd', y: '#d89a28', r: '#bd5941', x: '#8661ad', n: '#8d9996' }
+function kaartStatus(p) {
+  if (!p) return ''
+  const id = p.code
+  if (id === 'HOK') return 'Los hokje tussen de coniferen. De functie is onbekend.'
+  if (zones[id]) return zones[id][1]
+  if (p.los)
+    return (
+      (phaseNames[C[id].phase] || 'Onderzoeksdossier') + ' · Geen afzonderlijke positie op de maquette.'
+    )
+  if (p.historisch)
+    return 'Eerdere aanleg · Zoekgebied uit de oude pleinschets. Geen onderdeel van het station in 1935–1939.'
+  if (p.indicatie)
+    return 'Zoekgebied op basis van de schets van het plein. De plaats is bij benadering aangegeven.'
+  if (p.band && !p.schets)
+    return 'Traptoren · ' + stages[p.band] + '. Een doorsnede bevestigt niet op elke hoogte een vloer.'
+  if (p.schets && !p.gebouw)
+    return 'Ligging volgens de schematische plattegrond. De stippellijn markeert het zoekgebied.'
+  return phaseNames[C[id].phase] || ''
+}
+function tekenBronlagen(c, set, a, vw, pos) {
+  const { mode, tint, id, area } = a
+  c.save()
+  for (const p of set.slice().reverse()) {
+    const { code } = p,
+      selected = code === id
+    if (p.historisch && area !== 'oud' && !selected) continue
+    const grade = has(facts, code) ? C[code].grades[mode] || 'n' : ''
+    const kleur = mode && grade && (!tint || grade === tint) ? kleuren[grade] : ''
+    if (!kleur && !selected && !p.band && !(p.schets && !p.gebouw && (vw.s > 6 || p.indicatie))) continue
+    if (p.gebouw && !selected) continue
+    if (vw.kap > 0.4 && !p.indicatie && !selected && !kleur) continue
+    const [u, v] = pos(p.x, p.z)
+    if (p.indicatie) {
+      c.setLineDash([3, 3])
+      c.strokeStyle = selected ? '#923e27' : '#83512f'
+      c.lineWidth = 1.6
+      c.beginPath()
+      c.arc(u, v, selected ? 15 : 9, 0, Math.PI * 2)
+      c.fillStyle = '#fffae8c9'
+      c.fill()
+      c.stroke()
+      c.setLineDash([])
+      c.fillStyle = '#603012'
+      c.font = 'bold 12px system-ui'
+      c.textAlign = 'center'
+      c.fillText('?', u, v + 4)
+      continue
+    }
+    if (!p.schets && !kleur && !zones[code] && !p.band && !(selected && p.pand && !vw.kap)) continue
+    c.beginPath()
+    const vormen = p.pand
+      ? pandenWiki.get(code).map(Reiskaart.voetprint)
+      : [
+          [
+            [p.a, p.b],
+            [p.c, p.b],
+            [p.c, p.d],
+            [p.a, p.d],
+          ],
+        ]
+    for (const vorm of vormen) {
+      c.moveTo(...pos(...vorm[0]))
+      for (const [x, z] of vorm.slice(1)) c.lineTo(...pos(x, z))
+      c.closePath()
+    }
+    c.setLineDash(p.schets || zones[code] ? [4, 3] : [])
+    c.fillStyle = kleur ? kleur + (tint ? 'b0' : '86') : selected ? '#b3482730' : '#fffae11a'
+    c.strokeStyle = selected ? '#8a3820' : kleur || '#7c583cbf'
+    c.lineWidth = selected ? 2 : 1
+    c.fill()
+    c.stroke()
+  }
+  c.restore()
+}
+function bouwFilter() {
+  const select = $('scope')
+  select.replaceChildren(
+    ...[
+      ['', 'Alles op deze laag'],
+      ['all', 'Alle dossiers'],
+      ['Binnenruimtes', 'Binnenruimtes'],
+      ['Bijgebouwen', 'Bijgebouwen'],
+      ['Eerder', 'Eerdere indelingen'],
+      ['Zoekpost', 'Ligging onzeker'],
+      ['los', 'Zonder vaste positie'],
+    ].map(([v, n]) => new Option(n, v)),
+  )
+  select.options[1].text = 'Alle ' + keys.length + ' dossiers'
+  const groep = document.createElement('optgroup')
+  groep.label = 'Gebouwdeel'
+  for (const g of groupNames) groep.append(new Option(g, g))
+  select.append(groep)
+  const opties = Object.entries(gebieden).filter(([k]) => k !== 'station')
+  const secties = ['Buitenkant', 'Doorsneden'].map((label, i) => {
+    const deel = document.createElement('optgroup')
+    deel.label = label
+    for (const [key, [naam]] of opties)
+      if (has(gezichten, key) === !i) deel.append(new Option(naam, key))
+    return deel
+  })
+  $('region').replaceChildren(
+    new Option(gebieden.station[0], 'station'),
+    ...secties,
+    new Option('Eigen uitsnede', 'custom'),
+  )
+  $('region').lastElementChild.disabled = true
+  $('stages').innerHTML = torenLagen
+    .map((key) => `<button data-stage="${key}">${esc(stages[key])}</button>`)
+    .join('')
+}
+function valtBinnen(k, scope, opLaag) {
+  const d = C[k]
+  if (!scope) return opLaag
+  if (scope === 'all') return true
+
+  if (scope === 'los') return !K.find(k)
+  if (scope === 'Zoekpost') return !!zones[k] || ['Onderzoeksgebied', 'Zoekpost'].includes(d.phase)
+  if (scope === 'Bijgebouwen') return isFront(k)
+  if (scope === 'Binnenruimtes') return !isFront(k)
+  return [d.group, d.phase, d.part].includes(scope)
+}
+
+// De wiki tekent de maquette lokaal met dezelfde kaartmodules als de wandeling.
+const K = (() => {
+  const R = Reiskaart,
+    data = R.plattegrond,
+    plan = R.indeling(R.ruimten)
+  const druk = R.drukker(data, plan),
+    relief = R.maquette(data)
+  const { echt, plek, all, lagen, torens } = atlasData(plan)
+  const find = (code) => plek.get(code),
+    ids = [...plek.keys()]
+  const names = ['Kelders en tunnels', 'Begane grond', 'Eerste verdieping', 'Daken en zolders', 'Torens']
+  bouwFilter()
+  const clamp = R.grens,
+    board = $('planCanvas'),
+    views = new Map()
+  const a = {
+    id: '',
+    x: 0,
+    z: -10,
+    laag: 0,
+    ratio: 0,
+    angle: 0,
+    cut: false,
+    stage: 'spits',
+    mode: '',
+    tint: '',
+    scope: '',
+    area: 'station',
+  }
+  let vw,
+    frame = 0,
+    last = '',
+    keep = '',
+    hover = '',
+    touches = new Map(),
+    moving = false,
+    pinch = null,
+    origin
+  const context = (canvas) => {
+    let w = canvas.clientWidth,
+      h = canvas.clientHeight
+    if (!w || !h) return null
+    const d = Math.min(devicePixelRatio || 1, 2.2, 2400 / Math.max(w, h))
+    if (canvas.width !== Math.round(w * d) || canvas.height !== Math.round(h * d)) {
+      canvas.width = Math.round(w * d)
+      canvas.height = Math.round(h * d)
+    }
+    const c = canvas.getContext('2d', { alpha: false })
+    c.setTransform(d, 0, 0, d, 0, 0)
+    return { w, h, c, d }
+  }
+  const kwart = Math.PI / 2
+  const starthoek = (w, h) => (w < h * 0.95 ? -kwart : 0) - 0.18
+  const draaihoek = (hoek, w, h) => ((((hoek - starthoek(w, h)) / kwart) % 4) + 4) % 4
+  const snijmaat = (w, h, dx, dz, hoek) => {
+    const co = Math.abs(Math.cos(hoek)),
+      si = Math.abs(Math.sin(hoek))
+    return Math.min(w / (dx * co + dz * si), h / ((dx * si + dz * co) * R.samenpersing))
+  }
+  // Kader de opgetilde daken mee in. Zo blijven ook de schoorsteen en
+  // de klokken van het tramhuisje op een klein kaartje helemaal zichtbaar.
+  function pandBeeld(id, w, h, hoek) {
+    const panden = pandenWiki.get(id)
+    const top =
+      Math.max(...panden.map((g) => g.nok), id === 'GTN' ? R.maten.tram.spits : 0) *
+      Math.sqrt(1 - R.samenpersing ** 2)
+    const punten = panden.flatMap(R.voetprint).map(([x, z]) => R.projecteer(x, z, hoek, R.samenpersing))
+    const ax = punten.map((p) => p[0]),
+      ay = punten.map((p) => p[1])
+    const l = Math.min(...ax),
+      r = Math.max(...ax),
+      b = Math.max(...ay),
+      t = Math.min(...ay) - top
+    const [x, z] = R.opVloer((l + r) / 2, (t + b) / 2, hoek, R.samenpersing)
+    return { x, z, s: Math.min(w / Math.max(r - l, 7), h / Math.max(b - t, 5), 58) }
+  }
+  // Dezelfde uitsnede voor een gebouwdeel, het register en de grote kaart.
+  function regio(key, w, h, hoek) {
+    const [, x, z, dx, dz, vast] = gebieden[key]
+    hoek = vast ?? hoek
+    return { x, z, hoek, s: snijmaat(w, h, dx, dz, hoek), kap: has(gezichten, key) ? 1 : 0 }
+  }
+  function mini(canvas, k) {
+    if (!canvas) return
+    const box = context(canvas)
+    if (!box) return
+    const { w, h, c } = box,
+      p = find(k)
+    const { regio: deel, laag, panorama, stand } = canvas.dataset
+    const detail = k && canvas.closest('.plekZij') && document.body.classList.contains('plek')
+    const stamp = [
+      k,
+      deel,
+      laag,
+      panorama,
+      detail && stand,
+      !!detail,
+      w,
+      h,
+      canvas.width,
+      canvas.height,
+    ].join('/')
+    if (canvas.dataset.geschilderd === stamp) return
+    canvas.dataset.geschilderd = stamp
+    const s = p
+      ? Math.min(
+          22,
+          Math.max(
+            3,
+            Math.min(w / Math.max(24, (p.c - p.a) * 1.5), h / Math.max(14, (p.d - p.b) * 1.12)),
+          ),
+        )
+      : Math.min(w / 129, h / 47)
+    const q = {
+      x: p?.x || 0,
+      z: p?.z ?? -7,
+      w,
+      h,
+      s,
+      laag: p?.laag ?? 0,
+      actief: p?.code,
+      hoek: p ? -0.1 : -0.14,
+      diepte: R.samenpersing,
+      kap: p ? 0 : 1,
+      meubels: [],
+      minuut: 610,
+    }
+    if (deel && has(gebieden, deel)) {
+      Object.assign(q, regio(deel, w, h, -0.14), { laag: Number(laag) || 0 })
+      if (panorama) {
+        const hal = deel === 'hal'
+        q.s = clamp(w / (hal ? 53 : 137), h / (hal ? 27 : 51), h / (hal ? 18 : 35))
+        if (deel === 'gevel') {
+          q.hoek = -0.115
+          q.z = w < 600 ? -9.2 : -15
+        }
+      }
+    } else if (pandenWiki.has(k)) {
+      q.hoek = -0.24
+      Object.assign(q, pandBeeld(k, w * 0.78, h * 0.74, q.hoek), { kap: 1 })
+    }
+    if (detail) {
+      if (!p) Object.assign(q, regio('gevel', w * 0.96, h, -0.14))
+      else if (stand === 'omgeving') {
+        // Houd dezelfde verdieping en dezelfde markering bij het uitzoomen.
+        q.s = Math.min(q.s * 0.38, w / (p.indicatie ? 164 : 76))
+        if (q.kap) q.z -= 4
+      } else if (p.pand || pandenWiki.has(k)) {
+        q.hoek = -0.38
+        Object.assign(q, pandBeeld(k, w * 0.78, h * 0.65, q.hoek))
+      } else if (p.indicatie) {
+        q.s = w / 49
+      } else {
+        q.s = Math.min(
+          28,
+          snijmaat(
+            w * 0.93,
+            h * 0.88,
+            Math.max(18, 1.28 * (p.c - p.a)),
+            Math.max(12, 1.34 * (p.d - p.b)),
+            q.hoek,
+          ),
+        )
+      }
+    }
+    druk(c, q)
+    relief(c, q)
+    if (deel) {
+      views.set(canvas, q)
+      const stip = canvas.parentElement.querySelector('.deelStip')
+      if (stip && !stip.hidden) aanwijzen(canvas, stip.textContent)
+    }
+    if (p) {
+      const [u, v] = R.projecteer((p.x - q.x) * q.s, (p.z - q.z) * q.s, q.hoek, q.diepte)
+      const g = detail && q.kap && pandenWiki.get(k)?.find((g) => g.code === k)
+      const x = w / 2 + u,
+        y = h / 2 + v - (g ? g.goot * q.s * Math.sqrt(1 - q.diepte ** 2) : 0)
+      const vaag = p.schets || zones[k]
+      if (vaag) {
+        c.setLineDash([3, 3])
+        c.strokeStyle = '#8c4228'
+        c.lineWidth = 1.6
+        c.beginPath()
+        c.arc(x, y, detail ? 17 : 13, 0, Math.PI * 2)
+        c.stroke()
+        c.setLineDash([])
+      }
+      if (detail) {
+        c.save()
+        c.fillStyle = '#9637192e'
+        c.beginPath()
+        c.arc(x, y, 12, 0, Math.PI * 2)
+        c.fill()
+        const tekst = p.indicatie ? '?' : k
+        c.font = '600 11px system-ui'
+        c.textAlign = 'center'
+        c.textBaseline = 'middle'
+        const l = c.measureText(tekst).width + 14,
+          dy = Math.max(2, y - (vaag ? 46 : 37))
+        c.fillStyle = '#752e19'
+        c.beginPath()
+        c.roundRect(x - l / 2, dy, l, 21, 6)
+        c.fill()
+        c.fillStyle = '#fff'
+        c.fillText(tekst, x, dy + 11)
+        c.restore()
+      }
+      c.beginPath()
+      c.arc(x, y, detail ? 6 : 4.7, 0, Math.PI * 2)
+      c.fillStyle = '#9b3b22'
+      c.fill()
+      c.strokeStyle = '#fffae9'
+      c.lineWidth = 2
+      c.stroke()
+    }
+  }
+  // Het gebouwdeel gebruikt de projectie van het getekende blad. Alleen
+  // een bekende plek op deze verdieping krijgt een marker bij het lezen.
+  function aanwijzen(canvas, id) {
+    const stip = canvas?.parentElement.querySelector('.deelStip')
+    if (!stip) return
+    const q = views.get(canvas),
+      p = echt.get(id)
+    if (!q?.s || !p || zones[id] || p.laag !== q.laag) {
+      stip.hidden = true
+      return
+    }
+    const pand = q.kap && pandenWiki.get(id)?.find((g) => g.code === id)
+    if (q.kap && !pand) {
+      stip.hidden = true
+      return
+    }
+    const punt = pand || p
+    const [u, v] = R.projecteer((punt.x - q.x) * q.s, (punt.z - q.z) * q.s, q.hoek, q.diepte)
+    const x = q.w / 2 + u,
+      y = q.h / 2 + v - (pand ? pand.goot * q.s * Math.sqrt(1 - q.diepte ** 2) : 0)
+    if (x < 8 || x > q.w - 8 || y < 8 || y > q.h - 8) {
+      stip.hidden = true
+      return
+    }
+    stip.style.left = x + 'px'
+    stip.style.top = y + 'px'
+    stip.style.setProperty('--verschuif', clamp(x, 35, q.w - 35) - x + 'px')
+    stip.classList.toggle('onder', y < 38)
+    stip.textContent = id
+    stip.hidden = false
+  }
+  const observer = new ResizeObserver((items) => {
+    for (const t of items) {
+      if (t.target === board) {
+        if (t.contentRect.width && (board.clientWidth !== vw?.w || board.clientHeight !== vw?.h))
+          schedule()
+      } else if (t.contentRect.width) mini(t.target, t.target.dataset.locator)
+    }
+  })
+  observer.observe(board)
+  function locators() {
+    for (const el of views.keys())
+      if (!el.isConnected) {
+        observer.unobserve(el)
+        views.delete(el)
+      }
+    for (const el of document.querySelectorAll('canvas[data-locator],canvas[data-regio],#dirCanvas')) {
+      if (!views.has(el)) {
+        views.set(el, 1)
+        observer.observe(el)
+      } else if (el.dataset.regio) mini(el, el.dataset.locator)
+    }
+  }
+  // Vaste richting op de kleine kaart. De omtrek volgt het zichtbare gebied.
+  const inset = $('inset'),
+    plaat = document.createElement('canvas'),
+    stil = matchMedia('(prefers-reduced-motion: reduce)')
+  let schets, lichtbak
+  function overzicht(bezet) {
+    inset.hidden = a.ratio < 2.1 || vw.h < 344
+    if (inset.hidden) return
+    const box = context($('overview'))
+    if (!box) return
+    const { w, h, c } = box,
+      s = w / 228
+    if (!schets || schets.w !== w || schets.h !== h) {
+      plaat.width = Math.round(w * 2)
+      plaat.height = Math.round(h * 2)
+      const pen = plaat.getContext('2d')
+      pen.scale(2, 2)
+      schets = {
+        x: 9,
+        z: -12,
+        w,
+        h,
+        s,
+        laag: 0,
+        hoek: 0,
+        diepte: R.samenpersing,
+        kap: 1,
+        meubels: [],
+        minuut: 610,
+      }
+      druk(pen, schets)
+      relief(pen, schets)
+    }
+    c.drawImage(plaat, 0, 0, w, h)
+    const xy = (x, z) => [w / 2 + (x - schets.x) * s, h / 2 + (z - schets.z) * s * schets.diepte]
+    c.beginPath()
+    for (const [u, v] of [
+      [0, 0],
+      [vw.w, 0],
+      [vw.w, vw.h],
+      [0, vw.h],
+    ])
+      c.lineTo(...xy(...world(u, v)))
+    c.closePath()
+    c.fillStyle = '#fffbda42'
+    c.fill()
+    c.lineWidth = 3.5
+    c.strokeStyle = '#fffae7d9'
+    c.stroke()
+    c.lineWidth = 1.6
+    c.strokeStyle = '#963821'
+    c.stroke()
+    c.beginPath()
+    c.arc(...xy(a.x, a.z), 2.6, 0, Math.PI * 2)
+    c.fillStyle = '#963821'
+    c.fill()
+    bezet.push([vw.w - w - 24, 0, vw.w, h + 22])
+  }
+  inset.onclick = (e) => {
+    if (!e.detail) {
+      $('stationFit').click()
+      return
+    }
+    const r = $('overview').getBoundingClientRect()
+    a.area = 'custom'
+    $('region').value = a.area
+    a.x = schets.x + (e.clientX - r.left - r.width / 2) / schets.s
+    a.z = schets.z + (e.clientY - r.top - r.height / 2) / schets.s / schets.diepte
+    bound()
+    suppress()
+    paint()
+    save()
+  }
+  function vervaag() {
+    lichtbak?.remove()
+    if (
+      !stil.matches &&
+      document.documentElement.dataset.input !== 'keyboard' &&
+      board.animate &&
+      board.width > 0
+    ) {
+      const old = document.createElement('canvas')
+      old.width = board.width
+      old.height = board.height
+      old.className = 'former'
+      old.getContext('2d').drawImage(board, 0, 0)
+      board.after(old)
+      lichtbak = old
+      const prev = old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: 'ease-out' })
+      prev.onfinish = () => {
+        old.remove()
+        if (lichtbak === old) lichtbak = null
+      }
+    }
+  }
+  function wissel() {
+    vervaag()
+    a.laag = +$('storey').value
+    locate.value = ''
+    a.scope = ''
+    a.tint = ''
+    a.cut = true
+    if (has(gezichten, a.area)) a.area = 'custom'
+    if (a.laag === 3 && torenCode(a.id)) a.stage = towerStage(a.id)
+    if (!byLayer(a.id)) a.id = ''
+    if (a.laag === 3 && a.area === 'station' && a.ratio === 1) gebied('hoofdgebouw')
+  }
+  // De muisrand is een losse SVG. Het station wordt alleen bij een
+  // wijziging van positie, laag of selectie opnieuw geschilderd.
+  board.insertAdjacentHTML('afterend', '<svg aria-hidden="true" id="mapHover"><path/></svg>')
+  const rand = $('mapHover').firstElementChild
+  function mark(id) {
+    hover = id
+    const k = byLayer(id)
+    if (!k || !vw) {
+      rand.removeAttribute('d')
+      return
+    }
+    const panden = (vw.kap || k.pand) && pandenWiki.get(id)
+    const vormen = panden
+      ? panden.map((g) => buitenRand(g, vw, pos))
+      : [
+          [
+            [k.a, k.b],
+            [k.c, k.b],
+            [k.c, k.d],
+            [k.a, k.d],
+          ].map((p) => pos(...p)),
+        ]
+    rand.setAttribute('d', vormen.map((p) => 'M' + p.map((q) => q.join(',')).join('L') + 'Z').join(''))
+  }
+  function paint(measureOnly = false) {
+    if (frame) cancelAnimationFrame(frame)
+    frame = 0
+    if ($('spatial').hidden || $('plot').hidden) return
+    const box = context(board)
+    if (!box) return
+    const { w, h, c, d } = box
+    const diepte = R.samenpersing
+    const hoek = starthoek(w, h) + a.angle * kwart
+    const fit = schaal(w, h, hoek)
+    const s = clamp(fit * (a.ratio || 1), fit * 0.73, 68)
+    const kap = a.laag === 0 && !a.mode && !a.cut ? 1 : 0
+    const snede = a.laag === 3 ? torenLagen.indexOf(a.stage) : a.laag
+    vw = {
+      x: a.x,
+      z: a.z,
+      actief: a.id,
+      w,
+      h,
+      hoek,
+      s,
+      laag: snede,
+      diepte,
+      kap,
+      meubels: kap ? null : [],
+      minuut: 610,
+      fit,
+      daken: kap ? [] : null,
+      d,
+      c,
+    }
+    if (measureOnly === true) return
+    board.dataset.zicht = kap ? 'buiten' : 'binnen'
+    druk(c, a.laag !== 0 ? { ...vw, klein: s < 8.5 } : vw)
+    relief(c, vw)
+    tekenBronlagen(c, laag(), a, vw, pos)
+    const busy = [
+      [0, 0, 61, 64],
+      [w - 64, h - 202, w, h],
+      [0, h - 42, 108, h],
+    ]
+    overzicht(busy)
+    if (kap) dienstDaken(vw, pos)
+    const p = byLayer(a.id)
+    if (p) {
+      const dak = vw.daken?.find((g) => g.code === p.code)
+      let [u, v] = pos(p.x, p.z)
+      if (dak) {
+        u = w / 2 + dak.x
+        const boven = h / 2 + dak.hoog,
+          onder = h / 2 + dak.laag
+        const omgekeerd = boven < 32 && onder < h - 32
+        v = omgekeerd ? onder + 18 : boven - 18
+        if (v < 9 && onder > 20) v = 16
+        c.beginPath()
+        c.moveTo(u, v)
+        c.lineTo(u, omgekeerd ? onder : boven)
+        c.lineWidth = 3.5
+        c.strokeStyle = '#fffae7'
+        c.stroke()
+        c.lineWidth = 1.5
+        c.strokeStyle = '#973a22'
+        c.stroke()
+        vw.prik = [u, v]
+      }
+      if (!p.indicatie && (p.schets || kap || s * Math.min(p.c - p.a, p.d - p.b) < 20)) {
+        c.beginPath()
+        c.arc(u, v, 6, 0, Math.PI * 2)
+        c.fillStyle = '#973a22'
+        c.fill()
+        c.strokeStyle = '#fff9ee'
+        c.lineWidth = 2
+        c.stroke()
+        busy.push([u - 9, v - 9, u + 9, v + 9])
+      }
+    }
+    if (hover) mark(hover)
+    if (a.laag !== 3) R.opschriften(c, plan, vw, busy)
+    for (const k of laag()) {
+      if ((!k.schets && !k.band) || k.gebouw || (k.historisch && a.area !== 'oud' && k.code !== a.id))
+        continue
+      const [u, v] = pos(k.x, k.z)
+      if (!k.band && !k.indicatie && k.code !== a.id && s < 10) continue
+      const t = k.band
+        ? { A4: 'Hoge traptoren', Z: 'Zuidtoren', N: 'Noordtoren' }[k.code.split('-')[0]]
+        : k.indicatie
+          ? k.naam
+          : k.code
+      c.font = '550 12px system-ui'
+      const width = c.measureText(t).width + 10,
+        top = v + (k.indicatie ? 14 : -27)
+      if (
+        u < width / 2 ||
+        u > w - width / 2 ||
+        top < 0 ||
+        top > h - 20 ||
+        busy.some(
+          ([x, y, x2, y2]) => x < u + width / 2 && x2 > u - width / 2 && y < top + 18 && y2 > top,
+        )
+      )
+        continue
+      c.fillStyle = '#fffbf0ee'
+      c.fillRect(u - width / 2, top, width, 18)
+      c.textAlign = 'center'
+      c.fillStyle = '#694425'
+      c.fillText(t, u, top + 13)
+      busy.push([u - width / 2, top, u + width / 2, top + 18])
+    }
+    c.save()
+    c.translate(32, 34)
+    const north = R.richting(hoek - (data.noord * Math.PI) / 180, diepte)
+    c.fillStyle = '#fffaebec'
+    c.strokeStyle = '#756449'
+    c.lineWidth = 1
+    c.beginPath()
+    c.arc(0, 0, 16, 0, Math.PI * 2)
+    c.fill()
+    c.stroke()
+    c.rotate(north)
+    c.beginPath()
+    c.moveTo(13, 0)
+    c.lineTo(-8, -4)
+    c.lineTo(-4, 0)
+    c.lineTo(-8, 4)
+    c.closePath()
+    c.fillStyle = '#993b22'
+    c.fill()
+    c.rotate(-north)
+    c.textAlign = 'center'
+    c.font = 'bold 12px Georgia'
+    c.fillText('N', Math.cos(north) * 23, Math.sin(north) * 23 + 4)
+    c.restore()
+    const m = [0.5, 1, 2, 5, 10, 20, 50, 100].filter((i) => i * s < 75).at(-1) || 0.5
+    c.textAlign = 'left'
+    c.fillStyle = '#fff7e2e8'
+    c.fillRect(10, h - 37, m * s + 18, 29)
+    c.fillStyle = '#514633'
+    c.font = '12px system-ui'
+    c.fillText(m + ' m', 19, h - 20)
+    c.fillRect(19, h - 16, m * s, 1.5)
+    $('modelPlus').disabled = s >= 67.99
+    $('modelMinus').disabled = s <= fit * 0.731
+    const label = kap ? 'Naar binnen' : 'Buitenkant'
+    if ($('cutaway').textContent !== label) $('cutaway').textContent = label
+  }
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(paint)
+  }
+  const pos = (x, z) => {
+    const { w, h, s, hoek, diepte } = vw,
+      [u, v] = R.projecteer((x - a.x) * s, (z - a.z) * s, hoek, diepte)
+    return [w / 2 + u, h / 2 + v]
+  }
+  const world = (u, v) => {
+    const { w, h, s, hoek, diepte } = vw,
+      [x, z] = R.opVloer((u - w / 2) / s, (v - h / 2) / s, hoek, diepte)
+    return [a.x + x, a.z + z]
+  }
+  const laag = () => (a.laag === 3 ? torens[torenLagen.indexOf(a.stage)] : lagen.get(a.laag))
+  const byLayer = (id) => laag().find((k) => k.code === id)
+  function detect(u, v) {
+    const [x, z] = world(u, v)
+    if (vw.kap) {
+      if (vw.prik && Math.hypot(u - vw.prik[0], v - vw.prik[1]) < 11) return a.id
+      // De paden van de minimap liggen rond het midden van het tekenvlak.
+      // isPointInPath verwacht daarentegen de fysieke pixels van het canvas.
+      const dak = vw.daken.findLast((p) =>
+        vw.c.isPointInPath(p.vorm, (u - vw.w / 2) * vw.d, (v - vw.h / 2) * vw.d),
+      )
+      if (dak) return pandCode(dak.code)
+    }
+    const hit = (k) => !k.historisch || a.area === 'oud' || k.code === a.id
+    const match = laag().find((k) => hit(k) && R.binnen(k, x, z))
+    if (match) return match.code
+    if (vw.kap) {
+      // Controleer ook de bovenkant van het hoofdgebouw, in de kijkrichting.
+      for (const hoogte of [5, 10, 15, 20]) {
+        const [a, b] = world(u, v + hoogte * vw.s * Math.sqrt(1 - vw.diepte ** 2))
+        if (Math.abs(a) <= R.maten.hal.breed / 2 && b >= -15.5 && b <= 2.25) return 'B1-04'
+        const vleugel = R.maten.vleugels.find(
+          (g) =>
+            a >= g.links && a <= g.rechts && b >= -g.voor - g.diep && b <= -g.voor && hoogte <= g.nok,
+        )
+        if (vleugel) return a < 0 ? 'B2-01' : 'B8-01'
+      }
+    }
+    if (a.laag === 0) {
+      const pand = R.panden.find((g) => !g.code.startsWith('C5-') && R.inPand(g, x, z))
+      if (pand) return pandCode(pand.code)
+    }
+    let limit = (6 / vw.s) ** 2,
+      nearest = ''
+    for (const k of laag()) {
+      if (!hit(k)) continue
+      const d = (x - clamp(x, k.a, k.c)) ** 2 + (z - clamp(z, k.b, k.d)) ** 2
+      if (d < limit) {
+        nearest = k.code
+        limit = d
+      }
+    }
+    return nearest
+  }
+  function zoom(factor, cx = vw.w / 2, cy = vw.h / 2) {
+    a.area = 'custom'
+    $('region').value = a.area
+    const oud = clamp(a.ratio * vw.fit, vw.fit * 0.73, 68),
+      s = clamp(oud * factor, vw.fit * 0.73, 68)
+    const [x, z] = R.opVloer(cx - vw.w / 2, cy - vw.h / 2, vw.hoek, vw.diepte)
+    const delta = 1 / oud - 1 / s
+    a.x += x * delta
+    a.z += z * delta
+    a.ratio = s / vw.fit
+    suppress()
+    lichtbak?.remove()
+    bound()
+    schedule()
+    save()
+  }
+  function bound() {
+    a.x = clamp(a.x, -120, 132)
+    a.z = clamp(a.z, -82, 62)
+  }
+  // Een vaste schaal voor alle doorsneden maakt verticaal vergelijken mogelijk.
+  function schaal(w, h, hoek) {
+    const si = Math.abs(Math.sin(hoek)),
+      co = Math.abs(Math.cos(hoek))
+    return Math.min(
+      (w - 32) / (217 * co + 122 * si + 12),
+      (h - 30) / ((217 * si + 122 * co) * R.samenpersing + 15),
+    )
+  }
+  function draai(hoek, s = vw.s) {
+    a.angle = draaihoek(hoek, vw.w, vw.h)
+    a.ratio = Math.max(0.73, s / schaal(vw.w, vw.h, hoek))
+    a.area = 'custom'
+    $('region').value = a.area
+  }
+  function fit() {
+    a.ratio = 1
+    a.x = 9
+    a.z = -13
+    a.angle = 0
+    a.cut = false
+    a.area = 'station'
+    paint(true)
+  }
+  function gebied(key) {
+    if (!has(gebieden, key) || key === 'station') {
+      fit()
+      return
+    }
+    const { w, h } = vw
+    const { x, z, hoek, s, kap } = regio(key, w - 36, h - 35, vw.hoek)
+    if (kap) {
+      a.laag = 0
+      a.angle = draaihoek(hoek, w, h)
+      paint(true)
+    }
+    a.x = x
+    a.z = z
+    a.area = key
+    a.ratio = clamp(s / vw.fit, 0.73, 68 / vw.fit)
+    a.cut = !kap && key !== 'oud'
+  }
+  function focus(id) {
+    const p = byLayer(id) || find(id)
+    if (!p) return
+    const { w, h, fit, hoek, diepte } = vw
+    a.x = p.x
+    a.z = p.z
+    a.laag = p.laag
+    a.id = id
+    a.area = p.historisch ? 'oud' : 'custom'
+    if (pandenWiki.has(id) && !a.mode && p.laag === 0) {
+      const buiten = pandBeeld(id, w * 0.73, h * 0.63, hoek)
+      a.x = buiten.x
+      a.z = buiten.z
+      a.cut = false
+      a.ratio = clamp(buiten.s / fit, 0.73, 68 / fit)
+      return
+    }
+    const w0 = Math.max(p.c - p.a, 10),
+      h0 = Math.max(p.d - p.b, 9)
+    const si = Math.abs(Math.sin(hoek)),
+      co = Math.abs(Math.cos(hoek))
+    const s = clamp(
+      Math.min((w - 68) / (co * w0 + si * h0), (h - 64) / ((si * w0 + co * h0) * diepte)),
+      fit,
+      36,
+    )
+    a.ratio = s / fit
+    a.cut = !p.indicatie
+  }
+  const locate = $('locate'),
+    results = $('mapLocations'),
+    menu = $('mapSelect'),
+    toggle = $('mapSearch'),
+    pane = locate.parentElement
+  const kamers = [...all.values()].sort((a, b) => a.code.localeCompare(b.code, 'nl', { numeric: true }))
+  const naamIndex = new Map(kamers.map((k) => [k.code, compact(k.naam + ' ' + C[k.code].title)]))
+  const klas = (k) => (has(facts, k) ? C[k].grades[a.mode] || 'n' : '')
+  const geldig = (k) => !k.historisch || a.area === 'oud' || a.scope === 'Eerder' || k.code === a.id
+  function lijstInfo() {
+    const subset = new Set(
+      laag()
+        .filter(geldig)
+        .map((k) => k.code),
+    )
+    const term = norm(locate.value)
+    const hier = (k) => subset.has(k.code)
+    let base = kamers.filter((k) => valtBinnen(k.code, a.scope, hier(k) || !!term))
+    if (term) {
+      const score = (k) =>
+        compact(k.code) === compact(term) ? 0 : naamIndex.get(k.code).includes(compact(term)) ? 1 : 2
+      const matches = new Set(byTerm(term, allText))
+      base = base
+        .filter((k) => matches.has(k.code) || naamIndex.get(k.code).includes(compact(term)))
+        .sort((x, y) => score(x) - score(y) || hier(y) - hier(x))
+    }
+    return { base, term, hier, matching: a.tint ? base.filter((k) => klas(k.code) === a.tint) : base }
+  }
+  function naam(k) {
+    return k.los ? 'Zonder vaste positie' : k.historisch ? 'Eerdere aanleg' : names[k.laag + 1]
+  }
+  function list() {
+    const { base, term, hier, matching } = lijstInfo()
+    const indexKey = [a.laag, a.stage, a.mode, a.scope, a.tint, a.area === 'oud', term].join('/')
+    const teller = $('mapCount')
+    if (results.dataset.list !== indexKey) {
+      results.dataset.list = indexKey
+      teller.textContent = matching.length
+      results.innerHTML =
+        matching
+          .map(
+            (k) =>
+              `<button data-pin="${k.code}" data-grade="${a.mode ? klas(k.code) : ''}"><span>${k.code}</span>${esc(k.naam)}${term || !hier(k) ? '<small>' + esc(naam(k)) + '</small>' : ''}</button>`,
+          )
+          .join('') ||
+        '<p class="hint" role="status">Geen locaties gevonden. Probeer minder filters.</p>'
+      results.scrollTop = 0
+      if (a.mode) {
+        $('legendTitle').textContent = legendTitles[a.mode]
+        $('legend').innerHTML = Object.entries(gradesByMode[a.mode])
+          .map(([v, text]) => {
+            const n = base.filter((k) => klas(k.code) === v).length
+            return `<button data-tint="${v}" data-grade="${v}" aria-pressed="${v === a.tint}" ${!n && a.tint !== v ? 'disabled' : ''}><i class="mapDot"></i>${esc(text)} <b>${n}</b></button>`
+          })
+          .join('')
+      }
+      const options = a.scope || a.tint ? matching : kamers
+      if (!term) {
+        const prompt =
+          a.scope || a.tint ? matching.length + ' locaties in selectie' : 'Kies een ruimte of gebouw'
+        menu.replaceChildren(new Option(prompt, ''))
+        for (const i of [a.laag, ...[-1, 0, 1, 2, 3, 9].filter((i) => i !== a.laag)]) {
+          const groep = document.createElement('optgroup')
+          groep.label = i === 9 ? 'Zonder vaste positie' : names[i + 1]
+          for (const k of options)
+            if ((hier(k) ? a.laag : k.laag) === i)
+              groep.append(new Option(k.code + ' · ' + k.naam, k.code))
+          if (groep.children.length) menu.append(groep)
+        }
+      }
+      if (!term) {
+        $('planTitle').textContent =
+          matching.length +
+          ' ' +
+          (matching.length === 1 ? 'locatie' : 'locaties') +
+          ' · ' +
+          names[a.laag + 1]
+        const groupNames = uniq(matching.map((k) => C[k.code].group))
+        $('areaList').innerHTML = groupNames
+          .map(
+            (name) =>
+              `<div><strong>${esc(name)}</strong>${matching
+                .filter((k) => C[k.code].group === name)
+                .map((k) => `<a href="#${k.code}"><small>${k.code}</small>${esc(C[k.code].title)}</a>`)
+                .join('')}</div>`,
+          )
+          .join('')
+      }
+    }
+    const old = results.querySelector('[aria-current]')
+    if (old?.dataset.pin !== a.id) {
+      old?.removeAttribute('aria-current')
+      const el = a.id && results.querySelector('[data-pin="' + a.id + '"]')
+      if (el) {
+        el.setAttribute('aria-current', 'true')
+        if (
+          !term &&
+          (el.offsetTop < results.scrollTop ||
+            el.offsetTop + el.offsetHeight > results.scrollTop + results.clientHeight)
+        )
+          results.scrollTop = el.offsetTop - results.clientHeight / 2
+      }
+    }
+    menu.value = a.id
+  }
+  function bladen(level, id) {
+    const code = id?.split('-')[0]
+    const favoriet = id === 'B1-04' ? '3210' : { D1: '3214', D2: '3213', D3: '3215', C4: '3219' }[code]
+    const volgorde = uniq([favoriet, ...floors[level].sources].filter((k) => S[k]?.img))
+    const labels = {
+      3201: 'Station, plein en perron',
+      3202: 'Fundering',
+      3203: 'Hoofdgebouw',
+      3204: 'Kapplan',
+      3205: 'Voorgevel',
+      3208: 'Woningen en doorsneden',
+      3209: 'Doorsnede GH',
+      3210: 'Vestibule',
+      3211: 'Gaanderij en gewelf',
+      3213: 'Bestelgoederengebouw',
+      3214: 'Douanegebouw',
+      3215: 'Machine- en ketelgebouw',
+      3217: 'Perrons',
+      3219: 'Tunnels en toegang · 4',
+      3220: 'Tunnels en toegang · 5',
+      N1: 'Goederenloods · gevels',
+      N2: 'Snelgoederenloods',
+    }
+    collection = volgorde.map((ref) => ({ ref }))
+    const shelf = $('drawingShelf')
+    if (shelf.dataset.current === volgorde.join()) return
+    shelf.dataset.current = volgorde.join()
+    shelf.innerHTML = volgorde
+      .map(
+        (k) =>
+          '<div><button data-image="@' +
+          k +
+          '" aria-label="Vergroot ' +
+          esc(S[k].title) +
+          '">' +
+          (location.protocol === 'file:'
+            ? ico('expand') + ' Open origineel'
+            : med({ ref: k }, false, true)) +
+          '</button><a href="#bronnen/' +
+          k +
+          '"><b>' +
+          esc(labels[k] || S[k].title) +
+          '</b><small>' +
+          esc(S[k].title) +
+          ' ↗</small></a></div>',
+      )
+      .join('')
+  }
+  function panel() {
+    const p = byLayer(a.id) || all.get(a.id),
+      d = C[a.id]
+    $('priorFrame').hidden = !vorig
+    $('heightMatrix').hidden = a.laag !== 3
+    if (a.laag === 3) {
+      $('heightMatrix').innerHTML =
+        '<b>Alle torenhoogtes</b><div class="towerRow"><span></span><b>Zuidtoren</b><b>Hoge toren</b><b>Noordtoren</b></div>' +
+        torenLagen
+          .map(
+            (stage, i) =>
+              '<div class="towerRow"><span>' +
+              stages[stage] +
+              '</span>' +
+              ['Z', 'A4', 'N']
+                .map((t) => {
+                  const id = t + '-0' + (i + 1)
+                  return (
+                    '<button class="plain" data-tower="' +
+                    id +
+                    '" aria-pressed="' +
+                    (a.id === id) +
+                    '">' +
+                    id +
+                    '</button>'
+                  )
+                })
+                .join('') +
+              '</div>',
+          )
+          .join('')
+    }
+    $('homePos').disabled = !p || !!p.los
+    $('cutaway').hidden = a.laag !== 0 || !!a.mode
+    const level = niveausWiki[a.laag + 1]
+    bladen(level, a.id)
+    $('storey').value = String(a.laag)
+    $('region').value = a.area
+    $('mode').value = a.mode
+    $('scope').value = a.scope
+    $('evidence').classList.toggle('using', !!(a.mode || a.scope))
+    $('legendBlock').hidden = !a.mode
+    $('stages').hidden = a.laag !== 3
+    for (const b of $('stages').children)
+      b.setAttribute('aria-pressed', String(b.dataset.stage === a.stage))
+    const text = kaartStatus(p)
+    const status = $('statusPlan')
+    const grade = d && a.mode ? gradesByMode[a.mode][klas(d.id)] : ''
+    status.hidden = !text && !grade
+    status.innerHTML =
+      (grade ? `<span data-grade="${klas(d.id)}"><i class="mapDot"></i>${esc(grade)}</span>` : '') +
+      esc(text)
+    const deel = Gebouwdelen.delen.get(a.scope)
+    $('selection').innerHTML = d
+      ? `<a class="pickRoom" href="#${d.id}">${thumb(d)}<span><small>${d.id} · ${esc(d.group)}</small><b>${esc(d.title)}</b></span><i>Open dossier ${ico('arrow')}</i></a>`
+      : deel
+        ? `<a class="pickRoom" href="${Gebouwdelen.link(deel.naam)}"><span><small>${deel.codes.length} dossiers · ${deel.refs.length} bronnen</small><b>${esc(deel.naam)}</b></span><i>Bekijk gebouwdeel ${ico('arrow')}</i></a>`
+        : `<span><b>${names[a.laag + 1]}</b><small>Kies een ruimte op de kaart of in de lijst.</small></span><a href="#ruimtes">Alle ruimtes →</a>`
+    const f = floors[level]
+    $('planNote').innerHTML =
+      esc(f.description) +
+      (f.extra?.length ? '<br>Ligging onzeker · ' + f.extra.map((k) => keyLink(k)).join(', ') : '')
+    list()
+  }
+  function save() {
+    if ($('spatial').hidden) return
+    const options = new URLSearchParams()
+    if (a.mode) options.set('bron', a.mode)
+    if (a.tint) options.set('kleur', a.tint)
+    if (a.stage !== 'spits') options.set('toren', a.stage)
+    if (a.scope) options.set('lijst', a.scope)
+    if (!['station', 'custom'].includes(a.area)) options.set('gebied', a.area)
+    if (!$('mapFilters').hidden) options.set('filter', '1')
+    if ($('plot').hidden) options.set('lijstweergave', '1')
+    last =
+      '#kaart/' +
+      (a.id || 'alles') +
+      '/' +
+      [
+        a.laag,
+        3,
+        +a.cut,
+        +a.angle.toFixed(6),
+        +a.ratio.toFixed(5),
+        +a.x.toFixed(3),
+        +a.z.toFixed(3),
+      ].join(',') +
+      (options.size ? '/' + encodeURIComponent(options.toString()) : '')
+    if (location.hash !== last) history.replaceState(history.state, '', last)
+    keep = a.id
+    $('tabPlan').href = last
+    document.querySelector('[data-tab="tabPlan"]').href = last
+  }
+  let vorig = null
+  function bewaar() {
+    vorig = { ...a }
+  }
+  $('priorFrame').onclick = () => {
+    if (!vorig) return
+    Object.assign(a, vorig)
+    vorig = null
+    locate.value = ''
+    suppress()
+    panel()
+    paint()
+    save()
+  }
+  $('heightMatrix').onclick = (e) => {
+    const k = e.target.closest('button')?.dataset.tower
+    if (!k) return
+    bewaar()
+    a.stage = towerStage(k)
+    pin(k)
+    board.scrollIntoView({ block: 'center' })
+    board.focus({ preventScroll: true })
+  }
+  function action(fn) {
+    return () => {
+      fn()
+      suppress()
+      paint()
+      panel()
+      save()
+    }
+  }
+  function pin(id) {
+    const f = all.get(id)
+    if (!f) return
+    if (!f.los) {
+      if (groupNames.includes(a.scope) && a.scope !== C[id].group) {
+        a.scope = ''
+        a.tint = ''
+      }
+      if (f.historisch) {
+        a.scope = 'Eerder'
+        a.mode = ''
+        a.tint = ''
+      }
+      if (!byLayer(id)) {
+        vervaag()
+        a.laag = f.laag
+        if (a.laag === 3) a.stage = towerStage(id)
+        if (a.tint && klas(id) !== a.tint) a.tint = ''
+      }
+      if ($('plot').hidden) {
+        toonKaart(true)
+        paint(true)
+      }
+      focus(id)
+    } else {
+      a.scope = 'all'
+      a.mode = ''
+      a.tint = ''
+      fit()
+    }
+    a.id = id
+    suppress()
+    paint()
+    panel()
+    save()
+  }
+  function toonKaart(toon) {
+    $('plot').hidden = !toon
+    $('hideMap').textContent = toon ? 'Verberg kaart' : 'Toon kaart'
+    $('hideMap').setAttribute('aria-expanded', String(toon))
+  }
+  function filters(visible) {
+    $('mapFilters').hidden = !visible
+    $('evidence').setAttribute('aria-expanded', String(visible))
+  }
+  function open(id, coords, options, legacy = false) {
+    vorig = null
+    suppress()
+    search(false)
+    toonKaart(true)
+    $('planInfo').open = false
+    const fromLevel = legacy ? niveausWiki.indexOf(id) - 1 : -2
+    const detail = legacy ? coords : ''
+    const args = new URLSearchParams(legacy ? '' : options || '')
+    const bits = legacy ? null : coords?.split(',').map(Number)
+    a.id = has(C, legacy ? options : id) ? (legacy ? options : id) : ''
+    const f = all.get(a.id)
+    a.mode = legacy ? 'recon' : has(gradesByMode, args.get('bron')) ? args.get('bron') : ''
+    a.tint = a.mode && has(gradesByMode[a.mode], args.get('kleur')) ? args.get('kleur') : ''
+    a.scope =
+      legacy && id === 'overzicht'
+        ? 'all'
+        : Array.from($('scope').options).find((o) => o.value === args.get('lijst'))?.value || ''
+    a.stage = has(stages, args.get('toren'))
+      ? args.get('toren')
+      : has(stages, detail)
+        ? detail
+        : torenCode(a.id)
+          ? towerStage(a.id)
+          : 'spits'
+    a.area = has(gebieden, args.get('gebied')) ? args.get('gebied') : 'station'
+    locate.value = ''
+    filters(legacy || args.has('filter'))
+    if (
+      bits?.length === 7 &&
+      bits.every(Number.isFinite) &&
+      Number.isInteger(bits[0]) &&
+      bits[0] >= -1 &&
+      bits[0] <= 3
+    ) {
+      a.laag = bits[0]
+      a.cut = !!bits[2]
+      a.angle = clamp(bits[3], 0, 4)
+      a.ratio = clamp(bits[4], 0.73, 160)
+      a.x = bits[5]
+      a.z = bits[6]
+      bound()
+      if (a.area === 'station' && a.ratio !== 1) a.area = 'custom'
+    } else {
+      a.laag = fromLevel >= -1 ? fromLevel : f && !f.los ? f.laag : 0
+      if (detail === 'flat' || detail === 'upper') a.laag = 1
+      if (detail === 'towers') a.laag = 3
+      if (f && !f.los && !byLayer(a.id)) a.laag = f.laag
+      if (f?.los) {
+        a.scope = 'all'
+        a.mode = ''
+      }
+      if (f?.historisch) {
+        a.scope = 'Eerder'
+        a.mode = ''
+      }
+      if (legacy && detail === 'oud') {
+        a.scope = 'Eerder'
+        a.mode = ''
+      }
+      const regioKeuze = a.area
+      fit()
+      if (f && !f.los) focus(f.code)
+      else if (!legacy && regioKeuze !== 'station') {
+        const verdieping = Number(args.get('laag'))
+        if (Number.isInteger(verdieping) && verdieping >= -1 && verdieping <= 3) a.laag = verdieping
+        gebied(regioKeuze)
+      } else if (legacy) {
+        gebied(oudGebied[detail] || detail || (a.laag === 3 ? 'hoofdgebouw' : 'station'))
+        if (detail === 'oud') {
+          a.scope = 'Eerder'
+          a.mode = ''
+        }
+        if (detail === 'plein') {
+          a.scope = 'Bijgebouwen'
+          a.mode = ''
+        }
+      }
+    }
+    if (a.area === 'oud' && legacy) a.mode = ''
+    panel()
+    paint()
+    if (args.has('lijstweergave')) {
+      toonKaart(false)
+      $('planInfo').open = true
+    }
+    save()
+  }
+  function path(id) {
+    return last && keep === id ? last : '#kaart/' + id
+  }
+  function suppress() {
+    if (hover) mark('')
+    $('mapLabel').hidden = true
+    board.style.cursor = ''
+  }
+  function pointers(e) {
+    const r = board.getBoundingClientRect()
+    return [e.clientX - r.left, e.clientY - r.top]
+  }
+  function startMove(draaien = false) {
+    const [p, q] = touches.values()
+    origin = { s: vw.s, x: a.x, z: a.z, u: p[0], v: p[1], hoek: vw.hoek, draaien }
+    pinch = q
+      ? {
+          cx: (p[0] + q[0]) / 2,
+          cy: (p[1] + q[1]) / 2,
+          length: Math.max(1, Math.hypot(p[0] - q[0], p[1] - q[1])),
+          hoek: Math.atan2(q[1] - p[1], q[0] - p[0]),
+        }
+      : null
+    if (q || draaien) moving = true
+  }
+  // Pas navigeren bij click. Een tap op het canvas bevat na pointerup nog
+  // een klik die anders op de inmiddels geopende foto terecht kan komen.
+  let openOpKlik = ''
+  board.onclick = () => {
+    if (!openOpKlik) return
+    const target = openOpKlik
+    openOpKlik = ''
+    Navigatie.navigate('kaart', '#' + target)
+  }
+  board.oncontextmenu = (e) => e.preventDefault()
+  board.onpointerdown = (e) => {
+    openOpKlik = ''
+    if (![0, 2].includes(e.button) || touches.size >= 2) return
+    suppress()
+    board.setPointerCapture(e.pointerId)
+    lichtbak?.remove()
+    if (!touches.size) moving = false
+    touches.set(e.pointerId, pointers(e))
+    startMove(e.button === 2 || e.shiftKey)
+  }
+  board.onpointermove = (e) => {
+    const [u, v] = pointers(e)
+    if (!touches.has(e.pointerId)) {
+      if (e.pointerType !== 'mouse' || touches.size) return
+      const id = detect(u, v),
+        tag = $('mapLabel')
+      if (id !== hover) {
+        mark(id)
+        if (id) tag.textContent = id + ' · ' + C[id].title
+      }
+      tag.hidden = !id
+      board.style.cursor = id ? 'pointer' : 'grab'
+      if (id) {
+        tag.style.transform = `translate(${clamp(u + 12, 8, vw.w - tag.offsetWidth - 8)}px,${v > tag.offsetHeight + 16 ? v - tag.offsetHeight - 12 : v + 20}px)`
+      }
+      return
+    }
+    touches.set(e.pointerId, [u, v])
+    if (!moving && Math.hypot(u - origin.u, v - origin.v) < 5) return
+    moving = true
+    a.area = 'custom'
+    $('region').value = a.area
+    board.style.cursor = 'grabbing'
+    if (origin.draaien) {
+      draai(origin.hoek + ((u - origin.u) * Math.PI) / Math.max(240, vw.w * 0.44), origin.s)
+      schedule()
+      return
+    }
+    const [p, q] = touches.values()
+    const x = q ? (p[0] + q[0]) / 2 : p[0],
+      y = q ? (p[1] + q[1]) / 2 : p[1]
+    const hoek = q ? origin.hoek + Math.atan2(q[1] - p[1], q[0] - p[0]) - pinch.hoek : origin.hoek
+    const s = q
+      ? clamp(
+          (origin.s * Math.hypot(p[0] - q[0], p[1] - q[1])) / pinch.length,
+          schaal(vw.w, vw.h, hoek) * 0.73,
+          68,
+        )
+      : origin.s
+    const vlak = (u, v, s, r) => R.opVloer((u - vw.w / 2) / s, (v - vw.h / 2) / s, r, vw.diepte)
+    const [x0, z0] = vlak(pinch?.cx ?? origin.u, pinch?.cy ?? origin.v, origin.s, origin.hoek)
+    const [x1, z1] = vlak(x, y, s, hoek)
+    if (q) draai(hoek, s)
+    a.x = origin.x + x0 - x1
+    a.z = origin.z + z0 - z1
+    bound()
+    schedule()
+  }
+  board.onpointerleave = suppress
+  board.onpointerup =
+    board.onpointercancel =
+    board.onlostpointercapture =
+      (e) => {
+        if (!touches.delete(e.pointerId)) return
+        if (moving && frame) paint()
+        if (touches.size) {
+          startMove()
+          return
+        }
+        board.style.cursor = ''
+        if (!moving && e.type === 'pointerup') {
+          const [u, v] = pointers(e),
+            hit = detect(u, v)
+          if (find(hit)) {
+            if (a.id === hit) {
+              openOpKlik = hit
+              return
+            } else {
+              bewaar()
+              pin(hit)
+            }
+          } else if (hit && has(C, hit)) {
+            openOpKlik = hit
+            return
+          } else {
+            a.id = ''
+            panel()
+            paint()
+          }
+        }
+        save()
+      }
+  board.onwheel = (e) => {
+    if (!vw) return
+    e.preventDefault()
+    zoom(Math.exp(-clamp(e.deltaY * (e.deltaMode ? 12 : 1), -150, 150) / 330), ...pointers(e))
+  }
+  board.onkeydown = (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return
+    suppress()
+    const steps = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
+    if (steps[e.key]) {
+      const [u, v] = steps[e.key],
+        [x, z] = world(vw.w / 2 + u * 50, vw.h / 2 + v * 50)
+      a.x = x
+      a.z = z
+      a.area = 'custom'
+      $('region').value = a.area
+      bound()
+      schedule()
+    } else if (['+', '=', '-'].includes(e.key)) {
+      e.preventDefault()
+      return zoom(e.key === '-' ? 1 / 1.52 : 1.52)
+    } else if (['q', 'e'].includes(e.key.toLowerCase())) {
+      draai(vw.hoek + ((e.key.toLowerCase() === 'q' ? -1 : 1) * Math.PI) / 24)
+      paint()
+    } else if (e.key.toLowerCase() === 'd' && !$('cutaway').hidden) {
+      e.preventDefault()
+      if (!e.repeat) $('cutaway').click()
+      return
+    } else if (e.key === 'Home') {
+      e.preventDefault()
+      $('stationFit').click()
+      return
+    } else if (e.key === 'Enter' && a.id) location.hash = a.id
+    else return
+    e.preventDefault()
+    save()
+  }
+  $('storey').replaceChildren(...names.map((n, i) => new Option(n, String(i - 1))))
+  $('storey').onchange = action(wissel)
+  $('stationFit').onclick = action(() => {
+    bewaar()
+    a.id = ''
+    if (groupNames.includes(a.scope)) {
+      a.scope = ''
+      a.tint = ''
+      locate.value = ''
+    }
+    fit()
+  })
+  $('region').onchange = action(() => {
+    bewaar()
+    a.id = ''
+    const key = $('region').value
+    if (has(gezichten, key) || key === 'oud') {
+      a.laag = 0
+      a.scope = key === 'oud' ? 'Eerder' : key === 'plein' || key === 'eiland' ? 'Stationsplein' : ''
+      a.tint = ''
+      a.mode = ''
+      filters(false)
+    } else if (['Eerder', 'Bijgebouwen'].includes(a.scope)) a.scope = ''
+    else if (groupNames.includes(a.scope)) a.scope = ''
+    if (key === 'machinist' || key === 'zuid' || key === 'noord') a.laag = 1
+    if (key === 'loodskap') a.laag = 2
+    if (key.startsWith('kelder') || key === 'tunnel') a.laag = -1
+    gebied(key)
+  })
+  $('evidence').onclick = () => {
+    const visible = $('mapFilters').hidden
+    filters(visible)
+    if (visible && !a.mode && !a.scope) {
+      a.mode = 'recon'
+      panel()
+      paint()
+    }
+    if (visible) Finesse.enter($('mapFilters'))
+    save()
+  }
+  $('mode').onchange = action(() => {
+    a.mode = $('mode').value
+    a.tint = ''
+  })
+  $('scope').onchange = action(() => {
+    a.scope = $('scope').value
+    a.tint = ''
+    locate.value = ''
+  })
+  $('resetMap').onclick = action(() => {
+    a.mode = ''
+    a.tint = ''
+    a.scope = ''
+    locate.value = ''
+  })
+  $('legend').onclick = (e) => {
+    const k = e.target.closest('[data-tint]')?.dataset.tint
+    if (!k) return
+    a.tint = a.tint === k ? '' : k
+    list()
+    paint()
+    save()
+    $('legend')
+      .querySelector('[data-tint="' + k + '"]')
+      ?.focus({ preventScroll: true })
+  }
+  $('stages').onclick = (e) => {
+    const band = e.target.closest('button')?.dataset.stage
+    if (!band) return
+    a.stage = band
+    a.tint = ''
+    if (torenCode(a.id)) a.id = a.id.split('-')[0] + '-0' + (torenLagen.indexOf(band) + 1)
+    panel()
+    paint()
+    save()
+  }
+  $('howMap').onclick = () => $('mapHelp').showModal()
+  $('hideMap').onclick = () => {
+    toonKaart($('plot').hidden)
+    if ($('plot').hidden) $('planInfo').open = true
+    else paint()
+    save()
+  }
+  $('jumpIndex').onclick = () => {
+    $('planInfo').open = true
+    $('planInfo').scrollIntoView()
+    $('planTitle').focus({ preventScroll: true })
+  }
+  $('drawLink').onclick = (e) => {
+    e.preventDefault()
+    const first = $('drawingShelf').querySelector('button')
+    $('spatial').querySelector('.drawers').scrollIntoView()
+    first?.focus({ preventScroll: true })
+  }
+  $('turn').onclick = action(() => draai(vw.hoek + kwart))
+  $('northReset').onclick = action(() => draai(starthoek(vw.w, vw.h)))
+  $('homePos').onclick = () => pin(a.id)
+  $('modelPlus').onclick = () => zoom(1.52)
+  $('modelMinus').onclick = () => zoom(1 / 1.52)
+  $('cutaway').onclick = action(() => {
+    bewaar()
+    vervaag()
+    a.cut = !!vw.kap
+    if (!a.cut && pandenWiki.has(a.id)) focus(a.id)
+    else if (!a.cut && a.id && vw.s > 15) {
+      const p = byLayer(a.id)
+      if (p) {
+        a.x = p.x
+        a.z = p.z - 6
+        a.ratio = Math.min(vw.s, vw.h / 36, vw.w / 34) / vw.fit
+      }
+    } else if (a.cut && pandenWiki.has(a.id)) {
+      const p = byLayer(a.id)
+      a.x = p.x
+      a.z = p.z
+    }
+    a.area = 'custom'
+  })
+  function search(open) {
+    pane.classList.toggle('searching', open)
+    toggle.setAttribute('aria-expanded', String(open))
+    toggle.ariaLabel = open ? 'Zoeken sluiten' : 'Zoek op alle lagen'
+    if (open) {
+      list()
+      locate.focus()
+    } else if (locate.value) {
+      locate.value = ''
+      list()
+    }
+  }
+  toggle.onclick = () => search(!pane.classList.contains('searching'))
+  document.addEventListener('pointerdown', (e) => {
+    if (pane.classList.contains('searching') && !pane.contains(e.target)) search(false)
+  })
+  locate.oninput = list
+  pane.onkeydown = (e) => {
+    if (e.key === 'Escape') {
+      const mobile = pane.classList.contains('searching')
+      search(false)
+      ;(mobile ? toggle : locate).focus()
+    } else if (e.target === locate && e.key === 'Enter') results.querySelector('button')?.click()
+    else if (e.target === locate && e.key === 'ArrowDown') {
+      e.preventDefault()
+      results.querySelector('button')?.focus()
+    } else if (results.contains(e.target) && ['ArrowDown', 'ArrowUp'].includes(e.key)) {
+      e.preventDefault()
+      const target =
+        e.key === 'ArrowDown' ? e.target.nextElementSibling : e.target.previousElementSibling || locate
+      target?.focus()
+    }
+  }
+  function highlight(e) {
+    const id = e.target.closest('[data-pin]')?.dataset.pin || ''
+    if (id !== hover) {
+      mark(id)
+    }
+  }
+  results.onpointerover = (e) => {
+    if (e.pointerType === 'mouse') highlight(e)
+  }
+  results.onfocusin = highlight
+  results.onpointerleave = results.onfocusout = () => suppress()
+  results.onclick = (e) => {
+    const id = e.target.closest('[data-pin]')?.dataset.pin
+    if (!id) return
+    const mobile = pane.classList.contains('searching')
+    bewaar()
+    search(false)
+    pin(id)
+    if (mobile) menu.focus({ preventScroll: true })
+    else if (!e.detail) results.querySelector('[aria-current]')?.focus({ preventScroll: true })
+  }
+  menu.onchange = () => {
+    if (menu.value) {
+      bewaar()
+      pin(menu.value)
+    } else $('stationFit').click()
+  }
+  return {
+    open,
+    path,
+    find,
+    locators,
+    aanwijzen,
+    ververs: (el) => mini(el, el.dataset.locator),
+    ids,
+    echt: (k) => echt.has(k),
+    remember: () => last || '#kaart',
+  }
+})()
+
+// Het register, de ruimtelezer en de vrije beeldvergelijker gebruiken dezelfde bronverwijzingen.
+const emblemen = {
+  rooms: 'M3 19V5h7v7h9v7H3Zm0-7h4m3-7h9v4M10 15v4',
+  map: 'M2 5l6-2 6 2 6-2v14l-6 2-6-2-6 2Zm6-2v14m6 2V5',
+  images: 'M2 4h18v14H2zM2 15l5-5 5 5 3-3 5 5M15 7a1.4 1.4 0 1 1-.01 0',
+  book: 'M11 6q-4-3-9-2v13q5-1 9 2 4-3 9-2V4q-5-1-9 2v13',
+  tram: 'M5 15V6q0-2 2-2h8q2 0 2 2v9q0 2-2 2H7q-2 0-2-2ZM5 11h12M11 4v7M7 17l-3 3m11-3 3 3M8 14h.1m5.9 0h.1M8 2h6',
+  arrow: 'M3 11h16m-6-6 6 6-6 6',
+  right: 'M8 5l6 6-6 6',
+  left: 'M14 5l-6 6 6 6',
+  link: 'M8 9l-3 3a4 4 0 1 0 5 6l3-3m-4-8 3-3a4 4 0 1 1 6 6l-3 3M8 14l6-6',
+  plus: 'M4 11h14m-7-7v14',
+  minus: 'M4 11h14',
+  rotate: 'M19 11a8 8 0 1 1-3-6l3 3m0-6v6h-6',
+  target: 'M11 4a7 7 0 1 0 .01 0M11 1v5m0 10v5M1 11h5m10 0h5M11 10a1 1 0 1 0 .01 0',
+  expand: 'M3 9V3h6m4 0h6v6m0 4v6h-6M9 19H3v-6',
+  compare: 'M8 4H2v14h6m6 0h6V4h-6m-3-2v18',
+  zoom: 'M9 2a7 7 0 1 0 .01 0M14 14l6 6M6 9h6M9 6v6',
+}
+function ico(key) {
+  return `<svg aria-hidden="true" class="ic" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${emblemen[key]}"/></svg>`
+}
+const schema = (id) => '#kaart/' + id
+const imgSlots = (d) => d.uses.flatMap((u, i) => (S[u.ref].img ? [i] : []))
+function eerste(d) {
+  const imgs = imgSlots(d),
+    uses = d.uses
+  return (
+    imgs.find(
+      (i) =>
+        isPhoto(uses[i]) &&
+        uses[i].origin === 'Nijmegen' &&
+        ['Binnenfoto', 'Route', 'Deel in beeld'].includes(uses[i].role),
+    ) ??
+    imgs.find((i) => uses[i].origin === 'Nijmegen' && (d.outside || !isPhoto(uses[i]))) ??
+    imgs[0]
+  )
+}
+function thumb(d) {
+  const u = d.uses[eerste(d)]
+  return u
+    ? `<span class="thumbnail">${med(u, false, true)}</span>`
+    : `<span class="thumbnail">${ico('book')}</span>`
+}
+const halpunten = [
+  {
+    kop: 'De loketten',
+    naam: 'Loketten',
+    x: 63,
+    y: 47,
+    f: [65, 63, 38, 19],
+    p: [49, 27, 34, 8],
+    z: [73, 51, 2.1],
+    tekst:
+      'Het Algemeen Handelsblad beschreef in 1894 het eikenhout en de gesneden kroonlijst van het loketfront.',
+    dubbel:
+      'Op de tekening zie je de gebogen hoeken van de balie. De foto laat de houten kap erboven zien.',
+  },
+  {
+    kop: 'De wachthekken',
+    naam: 'Wachthekken',
+    x: 44,
+    y: 78,
+    f: [44, 78, 13, 12],
+    p: [49, 35, 27, 8],
+    z: [43, 82, 3],
+    tekst:
+      'Lage hekjes leidden de reizigers naar de balie. Op de bouwtekening van 1892 kun je de rijen van bovenaf bekijken.',
+    dubbel:
+      'Op de foto vallen de hekjes achter elkaar weg. De tekening laat zien hoe de korte rijen voor de loketten naast elkaar staan.',
+  },
+  {
+    kop: 'De bagageweegschaal',
+    naam: 'Weegschaal',
+    x: 87,
+    y: 63,
+    f: [92.5, 65, 6, 9],
+    p: null,
+    z: [100, 90, 2.45],
+    tekst:
+      'Rechts van de zuil zie je de ronde wijzerplaat. Het plateau voor de bagage staat onderaan de zuil.',
+    dubbel:
+      'De wijzerplaat is op de foto herkenbaar. Op deze uitsnede van de tekening is de weegschaal niet met zekerheid aan te wijzen.',
+  },
+]
+const isLoket = (u) => u?.ref === 'F65730' && !u.crop?.length
+const isBlad = (u) => u?.ref === '3210' && u.crop?.join() === '2210,2150,3570,2170'
+const bronLink = (u) =>
+  `<a class="broncode" href="#bronnen/${encodeURIComponent(u.ref.split('~')[0])}">${esc(S[u.ref].code)} ↗</a>`
+const oneLine = (u) =>
+  [originLabel(u.origin || S[u.ref].origin), u.role, S[u.ref].date].filter(Boolean).join(' · ')
+const handvat = (d, k) => d.uses[k]?.ref
+function onderweg(d) {
+  const p = K.find(d.id)
+  const niveau =
+    phaseNames[d.phase] ||
+    levelsFor(d.id)
+      .map((l) => floors[l].short)
+      .join(' · ') ||
+    d.group
+  const positie = !p
+    ? 'Zonder vaste positie'
+    : zones[d.id] || p.indicatie
+      ? 'Zoekgebied'
+      : p.schets
+        ? 'Schematisch'
+        : ''
+  const bijschrift =
+    !p && d.phase === 'Zoekpost' ? positie : uniq([positie, niveau].filter(Boolean)).join(' · ')
+  const actie = p ? 'Open kaart' : 'Open kaartlijst'
+  return (
+    `<a class="locator" href="${K.path(d.id)}" aria-label="${actie} · ${esc(bijschrift)}">
+   <canvas aria-hidden="true" data-locator="${d.id}" data-stand="detail"></canvas><span><small>${esc(bijschrift)}</small>
+   <b>${ico('map')}${actie}</b></span>${ico('arrow')}</a>` +
+    (p
+      ? `<button type="button" class="kaartSchakel" aria-pressed="false" aria-label="Toon de omgeving op de kleine kaart">${ico('minus')}Omgeving</button>`
+      : '')
+  )
+}
+function roomLink(d, i, detail = 0) {
+  return '#' + d.id + '/' + d.uses[i].slot + (isLoket(d.uses[i]) ? '/' + (detail + 1) : '')
+}
+function slotMenu(d, n, label) {
+  return `<select aria-label="${label}" data-image-slot="${label}">${Plek.beelden(d)
+    .map((i) => {
+      const u = d.uses[i],
+        s = S[u.ref]
+      return `<option value="${i}" ${i === n ? 'selected' : ''}>${u.slot} · ${esc(s.code + '　' + sourceTitle(s) + (u.crop?.length ? ' · uitsnede' : ''))}</option>`
+    })
+    .join('')}</select>`
+}
+function gestapeld(d, base) {
+  return d.summary.map((s, n) => {
+    const m = s.match(/^\*\*([^*]+)\*\*\s*(?:—|–|-)?\s*([\s\S]*)$/)
+    return { naam: m?.[1] || '', txt: m?.[2] || s, n }
+  })
+}
+function tekstdeel(s, base) {
+  if (s.naam === 'Controle ter plekke' || s.naam === 'Controle') {
+    const steps = s.txt.split(
+      /(?<=[.!?])\s+(?=(?:Bekijk|Controleer|Vergelijk|Loop|Meet|Leg|Kijk|Houd|Kies|Lees|Ga|Toets|Zet|Volg|Gebruik|Zoek|Plaats|Beoordeel|Open|Bepaal|Tel|Begin)\b)/,
+    )
+    if (steps.length > 1)
+      return (
+        '<ul class="checks">' + steps.map((x) => '<li>' + inline(x, base) + '</li>').join('') + '</ul>'
+      )
+  }
+  return '<p>' + inline(s.txt, base) + '</p>'
+}
+function blok(kop, inner, cl = '') {
+  return inner ? `<section class="chapterBlock ${cl}"><h2>${esc(kop)}</h2>${inner}</section>` : ''
+}
+function verhaal(d, i, other, num, guides, base) {
+  const first = d.uses[num] && !S[d.uses[num].ref].img ? sourceRow(d.uses[num], num) : ''
+  const focus =
+    d.id === 'NOORD'
+      ? '<div class="tags">' +
+        [
+          ['PG21977', 'Opschrift'],
+          ['GL230321', 'Rood dak'],
+          ['PG20754', 'Ligging'],
+          ['PG21990', 'Advertentie'],
+        ]
+          .map(([ref, t]) => `<a href="#NOORD/${d.uses.find((u) => u.ref === ref).slot}">${t}</a>`)
+          .join('') +
+        '</div>'
+      : ''
+  const verder = `<div class="refRows">${guides}<a href="#bronnen/${d.id}">Bronnen voor deze plek</a></div>`
+  const toelichting = details(d).replaceAll('<details open>', '<details>')
+  return (
+    first +
+    (d.uses[i] ? Plek.foto(d, i) : '') +
+    `<div class="leesVerder">${d.uses[i] ? Plek.beschrijf(d, i, other) : ''}${focus}
+   ${Plek.bewijs(d, base)}
+   ${blok(
+     'Mogelijke reconstructie',
+     gestapeld(d, base)
+       .filter((x) => ['Werkvoorstel', 'Gebruik'].includes(x.naam))
+       .map((x) => tekstdeel(x, base))
+       .join(''),
+   )}
+   ${blok('Toelichting', toelichting, 'dossiers')}
+   ${blok('Verder lezen', verder)}</div>`
+  )
+}
+function halKeuze(detail, zoomed = false) {
+  const p = halpunten[Math.max(0, detail)]
+  for (const el of document.querySelectorAll('#place [data-detail]')) {
+    const active = +el.dataset.detail === detail,
+      marker = el.classList.contains('pin')
+    if (marker) el.setAttribute('aria-pressed', active)
+    else {
+      const text = $(el.getAttribute('aria-controls')),
+        show = active && text.hidden && el.hasAttribute('aria-expanded')
+      el.setAttribute('aria-expanded', active)
+      text.hidden = !active
+      if (show) Finesse.enter(text)
+      el.querySelector('svg').outerHTML = ico(active ? 'minus' : 'plus')
+    }
+  }
+  const btn = $('enlarge'),
+    holder = btn.parentNode
+  btn.setAttribute('aria-pressed', zoomed)
+  btn.innerHTML = ico(zoomed ? 'minus' : 'zoom') + (zoomed ? ' Hele foto' : ' Bekijk detail')
+  holder.classList.toggle('zoomed', zoomed)
+  holder.style.setProperty('--pos', p.z[0] + '% ' + p.z[1] + '%')
+  holder.style.setProperty('--z', p.z[2])
+  const pair = $('sideBySide')
+  if (pair)
+    pair.setAttribute(
+      'href',
+      pair.getAttribute('href').split('/').slice(0, 4).join('/') + '/' + (detail + 1),
+    )
+  const tab = $('place').querySelector('[data-pair]')
+  if (tab && pair) tab.href = pair.href
+}
+function vergelijk(d, i, j, detail, side) {
+  const items = [i, j],
+    punten =
+      d.id === 'B1-04' && items.some((n) => isBlad(d.uses[n])) && items.some((n) => isLoket(d.uses[n]))
+  const title = (n) =>
+    isBlad(d.uses[n]) ? 'Tekening' : isLoket(d.uses[n]) ? 'Foto' : S[d.uses[n].ref].code
+  const p = halpunten[Math.max(0, detail)]
+  const frames = items
+    .map((n, l) => {
+      const u = d.uses[n],
+        s = S[u.ref],
+        r = afmeting(u),
+        box = punten && detail >= 0 && (isLoket(u) ? p.f : p.p)
+      return `<figure data-frame="${l}" class="${side === l ? 'front' : ''}">
+   ${slotMenu(d, n, 'Beeld ' + (l ? 'B' : 'A'))}
+   <div class="mount"><button data-image="${n}" aria-label="Vergroot ${esc(s.code)}" class="print" style="--ratio:${r[0] / r[1]}">${med(u)}
+   ${box ? `<span class="ring" style="left:${box[0]}%;top:${box[1]}%;width:${box[2]}%;height:${box[3]}%"></span>` : ''}</button><button class="fullscreen" data-image="${n}" aria-label="Vergroot beeld ${l ? 'B' : 'A'}">${ico('expand')}</button></div>
+   <figcaption><span>${esc(sourceTitle(s))}</span>${bronLink(u)}</figcaption>
+   <div class="beeldinfo"><small>${esc(oneLine(u))}</small><p>${esc(u.text || s.info)}</p><div class="links">${refLinks(s)}</div></div></figure>`
+    })
+    .join('')
+  return `<div id="pairing">
+ ${punten ? `<div class="compareNotes"><div class="switches">${halpunten.map((x, n) => `<button data-compare="${n}" aria-pressed="${detail === n}">${x.naam}</button>`).join('')}</div><p aria-live="polite">${detail >= 0 ? p.dubbel : 'Kies een detail om het op beide beelden aan te wijzen.'}</p></div>` : ''}
+ <div class="phonePair switches">${items.map((n, l) => `<button data-swap="${l}" aria-pressed="${l === side}">${l ? 'B' : 'A'} · ${esc(title(n))}</button>`).join('')}</div>
+ <div class="duet">${frames}</div></div>`
+}
+function ruimte(d, parts) {
+  const uses = d.uses,
+    imgs = Plek.beelden(d),
+    base = '',
+    indexVan = (nr) => uses.findIndex((u) => u.slot === Number(nr)),
+    num = indexVan(section)
+  const first = imgs.includes(num) ? num : imgs[0]
+  const other =
+    imgs.find((i) => i !== first && isLoket(uses[first]) && isBlad(uses[i])) ??
+    imgs.find(
+      (i) =>
+        i !== first &&
+        uses[i].origin === 'Nijmegen' &&
+        (isPhoto(uses[first]) ? S[uses[i].ref].kind === 'Tekening' : isPhoto(uses[i])),
+    ) ??
+    imgs.find((i) => i !== first && handvat(d, i) !== handvat(d, first)) ??
+    imgs.find((i) => i !== first)
+  const photos = uses.filter(isPhoto).length
+  const tabs = [
+    ['', 'Verhaal'],
+    ['foto', 'Foto’s', photos],
+    ['vergelijk', 'Vergelijk', imgs.length > 1 ? null : 0],
+    ['materiaal', 'Bronnen', uses.length - photos],
+  ].filter((t) => t[2] !== 0)
+  const tab = tabs.find((t) => t[0] === section)?.[0] || ''
+  const pair = tab === 'vergelijk',
+    isStory = !tab
+  document.body.classList.toggle('plek', isStory)
+  if (
+    ['foto', 'materiaal'].includes(tab) &&
+    parts[2] &&
+    uses.some((u) =>
+      tab === 'foto' ? isPhoto(u) && u.origin === parts[2] : !isPhoto(u) && S[u.ref].kind === parts[2],
+    )
+  )
+    activeGroup = parts[2]
+  let i = pair && imgs.includes(indexVan(parts[2])) ? indexVan(parts[2]) : first,
+    j = pair && imgs.includes(indexVan(parts[3])) ? indexVan(parts[3]) : other
+  let detail = Math.min(2, Math.max(-1, parseInt(parts[pair ? 4 : 2] || 1, 10) - 1)) || 0,
+    side = parts[5] === 'b' ? 1 : 0
+  const place = $('place'),
+    stay = place.dataset.room === d.id
+  const sectionsNav = stay
+    ? ''
+    : `<nav class="tabs roomTabs" aria-label="Onderdelen van deze ruimte">${tabs.map(([k, t, n]) => `<a data-key="${k}" ${n ? `data-count="${n}"` : ''} href="#${d.id}${k ? '/' + k : ''}" ${k === tab ? 'aria-current="page"' : ''} ${k === 'vergelijk' ? 'data-pair' : ''} ${!k ? 'data-story' : ''}>${t}</a>`).join('')}</nav>`
+  const heading = `<div class="pageTop"><div class="where"><a href="#ruimtes/${encodeURIComponent(d.group)}">${esc(d.group)}</a>${ico('right')}<span>${d.id}</span></div><h1>${esc(d.title)}</h1></div>`
+  const guides = d.guide && D[d.guide] ? docLink(d.guide, D[d.guide].title) : ''
+  const menu = stay
+    ? ''
+    : '<div class="tabDock">' +
+      sectionsNav +
+      (tabs.length > 4
+        ? '<label class="jumpTo" title="Alle onderdelen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><circle cx="4" cy="12" r="1.85"/><circle cx="12" cy="12" r="1.85"/><circle cx="20" cy="12" r="1.85"/></svg><select id="jumpTo" aria-label="Alle onderdelen van deze ruimte">' +
+          tabs
+            .map(
+              ([k, t]) =>
+                '<option value="' + k + '" ' + (tab === k ? 'selected' : '') + '>' + t + '</option>',
+            )
+            .join('') +
+          '</select></label>'
+        : '') +
+      '</div>'
+  // Tijdens bladeren blijven de maquette en de tekst staan.
+  const bestaand = stay && isStory && place.querySelector('.storytext')
+  const alleenBeeld =
+    bestaand && (!uses[num] || S[uses[num].ref].img) && !bestaand.querySelector(':scope>.row')
+  let content = ''
+  if (alleenBeeld) {
+    bestaand.querySelector('.photoplate').outerHTML = Plek.foto(d, i)
+    bestaand.querySelector('.uitleg').outerHTML = Plek.beschrijf(d, i, other)
+  } else if (isStory) content = verhaal(d, i, other, num, guides, base)
+  else if (tab === 'foto' || tab === 'materiaal')
+    content = '<div id="mediaList">' + material() + '</div>'
+  else if (pair) content = vergelijk(d, i, j, detail, side)
+  const idx = order.indexOf(d.id)
+  const otherRoom = (off, dir, label) => {
+    const k = order[(idx + off + order.length) % order.length]
+    return `<a href="#${k}">${ico(dir)}<span><small>${label} · ${k}</small>${esc(C[k].title)}</span></a>`
+  }
+  const rel = d.related.filter((k) => has(C, k))
+  if (stay) {
+    for (const a of place.querySelectorAll('.roomTabs a')) {
+      const key = a.dataset.key
+      if (key === tab) a.setAttribute('aria-current', 'page')
+      else a.removeAttribute('aria-current')
+      if (a.hasAttribute('data-pair') || a.hasAttribute('data-story'))
+        a.href = '#' + d.id + (key ? '/' + key : '')
+    }
+    if ($('jumpTo')) $('jumpTo').value = tab
+    const panel = place.querySelector('.roomContent')
+    panel.className = 'roomContent ' + (tab || 'storytext')
+    if (!alleenBeeld) panel.innerHTML = content
+    const locator = place.querySelector('.locator')
+    if (locator) locator.href = K.path(d.id)
+    const small = place.querySelector('.smallMap')
+    if (small) small.href = K.path(d.id)
+  } else {
+    place.dataset.room = d.id
+    place.innerHTML =
+      heading +
+      menu +
+      `<div class="plekLayout"><div class="roomContent ${tab || 'storytext'}">${content}</div>
+   <aside class="plekZij" aria-label="Over deze plek"><div class="hereMap">${onderweg(d)}</div>
+   ${Plek.kern(d, base)}<div class="plekIndex"></div></aside></div>` +
+      (rel.length
+        ? blok(
+            'Gerelateerde ruimtes',
+            '<div class="relatedList">' + rel.map((k) => keyLink(k)).join('') + '</div>',
+            'relation',
+          )
+        : '') +
+      `<nav class="prevNext" aria-label="Bladeren door ruimtes">${otherRoom(-1, 'left', 'Vorige')}${otherRoom(1, 'right', 'Volgende')}</nav>`
+  }
+  function updatePair(focus) {
+    const hash = `#${chosen}/vergelijk/${uses[i].slot}/${uses[j].slot}/${detail + 1}/${side ? 'b' : 'a'}`
+    if (hash !== location.hash) history.replaceState(history.state, '', hash)
+    $('place').querySelector('[data-story]').href = roomLink(d, isLoket(uses[j]) ? j : i, detail)
+    if (!focus) return
+    if (focus.startsWith('[data-swap')) {
+      for (const frame of $('pairing').querySelectorAll('[data-frame]'))
+        frame.classList.toggle('front', Number(frame.dataset.frame) === side)
+      for (const btn of $('pairing').querySelectorAll('[data-swap]'))
+        btn.setAttribute('aria-pressed', String(Number(btn.dataset.swap) === side))
+      Finesse.enter($('pairing').querySelector('.front'))
+      return
+    }
+    $('pairing').outerHTML = vergelijk(d, i, j, detail, side)
+    $('pairing').querySelector(focus)?.focus({ preventScroll: true })
+  }
+  if (pair) updatePair()
+  if (isStory && imgs.length > 1) {
+    place.querySelector('[data-pair]').href =
+      '#' + d.id + '/vergelijk/' + uses[i].slot + '/' + uses[other].slot
+  }
+  if ($('enlarge')) halKeuze(detail)
+  $('place').onchange = (e) => {
+    const el = e.target
+    if (el.id === 'jumpTo') {
+      const idx = tabs.findIndex((t) => t[0] === el.value)
+      $('place').querySelectorAll('.roomTabs a')[idx]?.click()
+      return
+    }
+    if (!el.matches('[data-image-slot]')) return
+    const n = +el.value
+    if (!pair) {
+      location.hash = roomLink(d, n)
+      return
+    }
+    if (n === (side ? i : j) && matchMedia('(max-width:740px)').matches)
+      msg('Beide beelden zijn nu gelijk.')
+    if (el.closest('[data-frame]').dataset.frame === '0') i = n
+    else j = n
+    updatePair(`[data-image-slot="${el.dataset.imageSlot}"]`)
+  }
+  $('place').onclick = (e) => {
+    const btn = e.target.closest('button')
+    if (!btn) return
+    const { groupFilter, detail: pt, compare, swap } = btn.dataset
+    if (btn.classList.contains('kaartSchakel')) {
+      const kaart = place.querySelector('canvas[data-locator]'),
+        omgeving = kaart.dataset.stand !== 'omgeving'
+      kaart.dataset.stand = omgeving ? 'omgeving' : 'detail'
+      btn.setAttribute('aria-pressed', String(omgeving))
+      btn.innerHTML = omgeving ? ico('plus') + 'Detail' : ico('minus') + 'Omgeving'
+      K.ververs(kaart)
+      Finesse.animate(kaart, [{ opacity: 0.72 }, { opacity: 1 }], 145)
+    }
+    if (groupFilter != null) {
+      activeGroup = groupFilter
+      history.replaceState(
+        history.state,
+        '',
+        '#' + d.id + '/' + tab + (activeGroup ? '/' + encodeURIComponent(activeGroup) : ''),
+      )
+      $('mediaList').innerHTML = material()
+      Lezer.compactRows($('mediaList'))
+      $('mediaList').querySelector('[aria-current]')?.focus({ preventScroll: true })
+    }
+    if (pt != null || btn.id === 'enlarge') {
+      const zoomed = $('enlarge').getAttribute('aria-pressed') === 'true'
+      if (pt != null) detail = detail === +pt && !btn.classList.contains('pin') ? -1 : +pt
+      else if (detail === -1) detail = 0
+      halKeuze(detail, pt == null ? !zoomed : zoomed && detail !== -1)
+      const uitleg = place.querySelector('.bijDePin')
+      const punt = halpunten[detail]
+      uitleg.hidden = !(btn.classList.contains('pin') && punt)
+      if (!uitleg.hidden) uitleg.innerHTML = `<strong>${detail + 1} · ${punt.kop}</strong>${punt.tekst}`
+      history.replaceState(history.state, '', roomLink(d, i, detail))
+    }
+    if (compare != null) {
+      detail = detail === +compare ? -1 : +compare
+      updatePair(`[data-compare="${compare}"]`)
+    }
+    if (swap != null) {
+      side = +swap
+      updatePair(`[data-swap="${swap}"]`)
+    }
+  }
+}
+
+// De vindplaats in d.uses blijft de publieke sleutel in adressen en bronlinks.
+// Alleen de leesvolgorde verandert. Een foto van elders wordt geen opname van de kamer.
+const Plek = (() => {
+  const reeks = new WeakMap()
+  const lokaal = (u) => u.origin === 'Nijmegen'
+  function rang(u) {
+    const s = S[u.ref]
+    if (!lokaal(u)) return 9
+    if (!isPhoto(u)) return s.kind === 'Tekening' ? (u.role === 'Omgeving' ? 6 : 4) : 7
+    if (
+      [
+        'Binnenfoto',
+        'Route',
+        'Deel in beeld',
+        'Stationsplein',
+        'Dienstgebouwen',
+        'Vroegere bijgebouwen',
+        'Zuidelijke rand',
+      ].includes(u.role)
+    )
+      return 0
+    if (u.role === 'Buitenaanzicht') return 1
+    if (u.role === 'Latere toestand') return 3
+    if (u.role === 'Andere ruimte in Nijmegen') return 5
+    return 2
+  }
+  function beelden(d) {
+    if (!reeks.has(d)) {
+      const nums = imgSlots(d).sort((a, b) => rang(d.uses[a]) - rang(d.uses[b]))
+      // Toon ook het eerste bijbehorende bouwblad in de strook met voorbeelden.
+      const blad = nums.findIndex((i) => lokaal(d.uses[i]) && S[d.uses[i].ref].kind === 'Tekening')
+      if (blad > 3) nums.splice(3, 0, ...nums.splice(blad, 1))
+      reeks.set(d, nums)
+    }
+    return reeks.get(d)
+  }
+  // De korte inleidingen vatten de werkkaarten samen. De bevindingen
+  // en eventuele onzekerheden blijven ook in het verhaal staan.
+  const hoofdstuk = {
+    'B1-04': 'Wie vanaf het Stationsplein de hal in liep, zag recht voor zich de loketten.',
+    'B1-05':
+      'Achter het eiken loketfront verkochten de beambten plaatskaarten. Er waren vijf rechte loketten en twee op de hoeken.',
+    'B1-08':
+      'Bij de bagagebank konden reizigers hun reisgoed en rijwielen afgeven. Rechts van de loketten stond een weegschaal.',
+    'B2-01':
+      'In deze wachtkamer stonden vier zuilen. De foto en het bouwplan laten zien waar de toog stond en hoe de drie deuren op de zaal uitkwamen.',
+    'C2-01':
+      'Onder de kap liep je langs de kolommen naar de tunnel. Op de foto’s van de hal zijn de zes perrondeuren en de borden erboven te zien.',
+    'C4-04':
+      'De reizigerstunnel liep onder de sporen door. De doorsnede laat zien hoe hoog de vloer lag en waar de vensters en liggers zaten.',
+    'C5-01':
+      'Via de trap kwamen reizigers vanuit de tunnel op het middenperron. Op de bouwtekening zie je het bordes, de lichtopeningen en de leuning.',
+    'C5-04':
+      'De ingang van het wachthuis lag tegenover de lichtopening. De tekening toont zes vensters in de lange gevel. Wanneer de deur aan spoor 3 erbij kwam, is onbekend.',
+    'D1-01':
+      'Vanaf het perron kwamen reizigers in groepen de visitatiezaal binnen. Op de foto en de plattegrond herken je de U-vormige balie onder de kap.',
+    'D1-10':
+      'Vanaf het perron kwam je in een betegeld portaal naast het urinoir. Hoe de doorgang tussen de twee ruimtes eruitzag, is nog onzeker.',
+    'X-01':
+      'In 1937 wordt een koninklijke wachtkamer genoemd. Of het om een eigen vertrek ging en waar dat lag, is nog onbekend.',
+    NOORD:
+      'Rechts van de hoofdingang kon je je fiets stallen. Twee kranten uit 1921 beschrijven de lange vleugel met het schuine rode dak.',
+    GTN: 'Op het plein stond een tramhuisje met twee gebogen portalen. Op foto F32804 zijn ook de bank en de schoorsteenkroon te zien.',
+    MBS: 'Boven het dak stond in grote letters M.B.S. Aan de kant van de wachtenden hing een tweede bord. Op de foto’s is ook het vooruitstekende loket te zien.',
+    CEL: 'Tussen de ingang en de tram stond een smalle telefooncel. Op de foto’s herken je het opschrift en de twee leidingbuizen. In het postportaal was nog een telefoon.',
+    HOK: 'Achter de rijwielbewaarplaats staat tussen de coniferen een los hokje. Op de luchtfoto is vooral het lichte dak zichtbaar. Waarvoor het diende, is onbekend.',
+    D1: 'Het gebouw van de douane en de pakketpost sloot aan op de lage perronkap. De bouwtekening laat de visitatiezaal, de kantoren en de beide kopgevels zien.',
+    D2: 'Hoe zag de loods er in 1937 uit? In mei van dat jaar zijn de gevels en beide niveaus opgemeten. De tekeningen laten zich vergelijken met het ontwerp uit 1892.',
+    D3: 'In 1926 werd de tekening van het ketelgebouw bijgewerkt. Je herkent de nieuwe indeling aan de smalle aanbouw en de dichtgezette zuidportalen.',
+    PIJP: 'De ronde schoorsteen van het ketelgebouw rustte op een achtkantige voet. Op foto’s uit de jaren dertig lijkt de sierband eenvoudiger dan op de tekening.',
+    LAAG: 'Voorbij de douane stond tussen de straat en de zuidelijke sporen een laag gebouw. Op luchtfoto’s is het te herkennen aan het platte dak en de afgeronde hoek.',
+    LOODS:
+      'Aan de zuidrand van het plein stond een grote loods met een kantoor dwars op de kap. De aansluiting op het hoekpand van Van Gend en Loos is nog onzeker.',
+    REMISE:
+      'In 1889 lagen hier de sporen en loodsen van de stoomtram. De remise verdween bij de verhuizing in 1898.',
+    BUREAU:
+      'Op het plan van 1892 staat bij het talud een klein bureau van de stoomtram. Het lag buiten het latere noordeiland.',
+    STOOM:
+      'Bij het plantsoen stond vroeger een laag wachthuis met een groot opschrift boven het dak. De oudere foto’s helpen om het te onderscheiden van de latere tramgebouwen.',
+  }
+  function naam(d, u) {
+    const s = S[u.ref]
+    if (isLoket(u)) return 'De loketten in 1895'
+    if (u === d.uses[beelden(d)[0]]) {
+      const kop = {
+        'GTN/F32804': 'De twee portalen en de open sierkroon',
+        'NOORD/F86868~335': 'De uitbreiding van de rijwielbewaarplaats',
+        'B2-01/F33162': 'De zuilen en de buffetopening',
+        'HOK/809779': 'Het lichte dak achter de aanbouw',
+        'D1/GN166': 'De kopgevel na het bombardement',
+      }[d.id + '/' + u.ref]
+      if (kop) return kop
+    }
+    const kop = sourceTitle(s)
+    if (!kop.includes(s.code) && kop !== s.archive) return kop
+    if (s.kind === 'Tekening' && s.info) return s.info
+    if (s.kind === 'Foto' && lokaal(u) && d.outside) return d.title
+    return s.subject && s.subject !== s.title ? s.subject : kop
+  }
+  function aanduiding(u) {
+    const s = S[u.ref]
+    if (!lokaal(u))
+      return u.origin === 'Ander station' ? 'Ander station' : originLabel(u.origin || s.origin)
+    if (!isPhoto(u))
+      return s.kind === 'Tekening' ? (/kaart/i.test(s.title) ? 'Kaart' : 'Bouwtekening') : s.kind
+    return (
+      {
+        Omgeving: 'Omgeving',
+        Buitenaanzicht: 'Buitenaanzicht',
+        Binnenfoto: 'Binnenfoto',
+        Route: 'Route',
+        'Andere ruimte in Nijmegen': 'Andere ruimte',
+        'Latere toestand': 'Latere opname',
+        'Deel in beeld': 'Detail',
+        'Direct of aanwijzing': 'Archieffoto',
+      }[u.role] || 'Archieffoto'
+    )
+  }
+  function datum(u) {
+    const s = S[u.ref],
+      jaar =
+        s.date ||
+        /^(?:ca\. |Circa )?(?:18|19|20)\d{2}(?:[–-]\d{4})?(?= · |\. |, )/.exec(s.info || '')?.[0] ||
+        / · ((?:18|19|20)\d{2})$/.exec(s.title)?.[1] ||
+        ''
+    if (/^\d{4}-\d\d-\d\d$/.test(jaar))
+      return new Date(jaar + 'T00:00:00Z').toLocaleDateString('nl-NL', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC',
+      })
+    return jaar.replace(/^(\d{4})-(\d{4})$/, '$1–$2')
+  }
+  function beschrijving(d, u) {
+    const s = S[u.ref]
+    return uniq([naam(d, u), aanduiding(u), datum(u), s.code])
+      .filter(Boolean)
+      .join(' · ')
+  }
+  function strook(d, i) {
+    const imgs = beelden(d),
+      n = imgs.indexOf(i)
+    // Houd rond het gekozen beeld altijd een buur zichtbaar. De beschikbare
+    // breedte bepaalt hoeveel van deze zes beelden er naast elkaar passen.
+    const begin = (m) => Math.max(0, Math.min(n - Math.floor((m - 1) / 2), imgs.length - m))
+    const start = begin(6)
+    const next = (off, dir, txt) =>
+      `<a class="icon" aria-label="${txt} beeld" href="${roomLink(d, imgs[(n + off + imgs.length) % imgs.length])}">${ico(dir)}</a>`
+    const opties = imgs
+      .slice(start, start + 6)
+      .map((nr, index) => {
+        const u = d.uses[nr],
+          title = esc(beschrijving(d, u))
+        let mini = med(u, false, true).replace(
+          '<svg viewBox',
+          '<svg preserveAspectRatio="xMidYMid slice" viewBox',
+        )
+
+        const vanaf = [2, 3, 4, 5, 6].find(
+          (m) => start + index >= begin(m) && start + index < begin(m) + m,
+        )
+        return `<a class="beeldVak" data-vanaf="${vanaf}" href="${roomLink(d, nr)}" title="${title}" aria-label="Beeld ${start + index + 1} · ${title}" ${nr === i ? 'aria-current="true"' : ''}><span aria-hidden="true">${mini}</span></a>`
+      })
+      .join('')
+    return `<div class="film"><div class="beeldStrook">${opties}</div>${next(-1, 'left', 'Vorig')}<label class="selectSlide" title="Kies een beeld">${n + 1} / ${imgs.length}${slotMenu(d, i, 'Kies een beeld')}</label>${next(1, 'right', 'Volgend')}</div>`
+  }
+  function foto(d, i) {
+    const imgs = beelden(d),
+      u = d.uses[i],
+      s = S[u.ref],
+      hal = isLoket(u)
+    const [w, h] = afmeting(hal ? u : d.uses[imgs[0]])
+    const ratio = hal || isLoket(d.uses[imgs[0]]) ? w / h : Math.min(1.86, Math.max(1.34, w / h))
+    const [bw, bh] = afmeting(u)
+    const vult = isPhoto(u) && !hal && Math.abs(Math.log(bw / bh / ratio)) < 0.145
+    const plaat = vult
+      ? med(u).replace('<svg viewBox', '<svg preserveAspectRatio="xMidYMid slice" viewBox')
+      : med(u)
+    const label = [aanduiding(u), datum(u)].filter(Boolean).join(' · ')
+    return `<figure class="photoplate" style="--beeldmaat:${ratio}">
+   <div class="original ${hal ? 'loket' : ''}">
+     <button class="print" data-image="${i}" aria-label="Vergroot ${esc(naam(d, u))}">${plaat}</button>
+     <span class="beeldSoort">${esc(label)}</span>
+     ${hal ? halpunten.map((p, j) => `<button class="pin" data-detail="${j}" aria-label="${p.kop}" style="left:${p.x}%;top:${p.y}%"><span class="number">${j + 1}</span></button>`).join('') + `<button id="enlarge" aria-pressed="false">${ico('zoom')} Bekijk detail</button>` : ''}
+     <button class="fullscreen" data-image="${i}" aria-label="Beeldvullend bekijken">${ico('expand')}</button>
+   </div>
+   ${imgs.length > 1 ? strook(d, i) : ''}
+   <figcaption aria-live="polite"><span>${esc(naam(d, u))}</span>${bronLink(u)}</figcaption>
+   ${hal ? '<div class="bijDePin" role="status" hidden></div>' : ''}
+   </figure>`
+  }
+  function beschrijf(d, i, second) {
+    const u = d.uses[i],
+      s = S[u.ref],
+      hal = isLoket(u)
+    const toelichting = u.text || s.info || ''
+    const prefix = datum(u) + ' · '
+    const tekst =
+      toelichting === naam(d, u)
+        ? ''
+        : toelichting.startsWith(prefix)
+          ? toelichting.slice(prefix.length)
+          : toelichting
+    const meta = uniq([
+      originLabel(u.origin || s.origin),
+      !lokaal(u) ? u.role : '',
+      toonBlad(u) ? 'Aangegeven op het blad' : u.crop?.length ? 'Uitsnede' : '',
+    ]).filter(Boolean)
+    const keuze = second != null && S[d.uses[second].ref]
+    const actie =
+      keuze?.kind === 'Tekening'
+        ? /kaart/i.test(keuze.title)
+          ? 'Vergelijk met de kaart'
+          : 'Vergelijk met de bouwtekening'
+        : keuze?.kind === 'Foto' && !isPhoto(u)
+          ? 'Vergelijk met de foto'
+          : 'Vergelijk twee beelden'
+    return `<div class="uitleg">${
+      hal
+        ? `<div class="callouts" aria-live="polite">${halpunten.map((p, n) => `<div><button data-detail="${n}" aria-controls="point${n}"><span class="number">${n + 1}</span>${p.kop}${ico('plus')}</button><p hidden id="point${n}">${p.tekst}</p></div>`).join('')}</div>`
+        : `<div class="beeldinfo">${tekst ? ' <p>' + esc(tekst) + '</p>' : ''}</div>`
+    }
+     <div class="beeldActies">
+       ${s.blad ? `<a class="bladBron" target="_blank" rel="noopener" href="${esc(s.url)}">Bekijk het originele blad bij Het Utrechts Archief ↗</a>` : ''}
+       ${keuze ? `<a id="sideBySide" class="compareLink" href="#${d.id}/vergelijk/${d.uses[i].slot}/${d.uses[second].slot}">${ico('compare')} ${actie}</a>` : ''}
+       <details class="imageSources"><summary>Herkomst en origineel</summary><small>${esc(meta.join(' · '))}</small><div class="links">${refLinks(s)}</div></details>
+     </div></div>`
+  }
+  function kern(d, base) {
+    const inleiding = hoofdstuk[d.id] || inline(gestapeld(d, base)[0]?.txt || cardStatus(d), base)
+    const fotos = d.uses.filter((u) => lokaal(u) && isPhoto(u))
+    const aantal = fotos.length
+    const tekening = d.uses.filter((u) => S[u.ref].kind === 'Tekening')
+    const n = tekening.length
+    const rij = (link, icon, tekst, num) =>
+      `<a href="${link}">${ico(icon)}<span>${tekst}</span><b>${num}</b>${ico('right')}</a>`
+    const links =
+      (aantal
+        ? rij(
+            '#' + d.id + '/foto/Nijmegen',
+            'images',
+            aantal === 1 ? 'Nijmeegse foto' : 'Nijmeegse foto’s',
+            aantal,
+          )
+        : '') +
+      (n ? rij('#' + d.id + '/materiaal/Tekening', 'rooms', n === 1 ? 'Tekening' : 'Tekeningen', n) : '')
+    return `<div class="plekInfo"><div class="korteTekst"><strong>In het kort</strong><p>${inleiding}</p></div>
+     ${links ? `<div class="plekLinks">${links}</div>` : ''}</div>`
+  }
+  function bewijs(d, base) {
+    const data = gestapeld(d, base)
+    const regels = data.filter(
+      (s) => (hoofdstuk[d.id] || s.n > 0) && ['Nijmegen', '', 'Bewijs'].includes(s.naam),
+    )
+    const vraag = data.filter((s) => ['Open vraag', 'Let op', 'Nog onzeker'].includes(s.naam))
+    const status = cardStatus(d),
+      zaken = regels.map((s) => tekstdeel(s, base)).join('')
+    const oordeel = `<div class="oordeel"><i data-grade="${d.grades.recon || 'n'}" aria-hidden="true"></i>${esc(status)}</div>`
+    return (
+      blok('Wat weten we?', zaken + oordeel) +
+      vraag
+        .map(
+          (s) =>
+            `<div class="onzeker"><div>${ico('query')}<strong>${esc(s.naam)}</strong></div>${tekstdeel(s, base)}</div>`,
+        )
+        .join('')
+    )
+  }
+  function bronnen(d, sectie) {
+    if (sectie !== 'foto') return d.uses
+    return d.uses
+      .filter(isPhoto)
+      .sort((a, b) => rang(a) - rang(b) || Number(!S[a.ref].img) - Number(!S[b.ref].img))
+  }
+  return { beelden, foto, beschrijf, kern, bewijs, bronnen }
+})()
+
+// De sleutel is een stabiele dossiercode. Naam, aantallen en beeldmateriaal
+// blijven uit de wiki komen, ook als de titel van een gebouwdeel verandert.
+const Gebouwdelen = (() => {
+  const rubrieken = [
+    [
+      'Plein en perrons',
+      [
+        [
+          'GTN',
+          'plein',
+          0,
+          'F32804',
+          'Op het plein stonden twee afzonderlijke tramgebouwen. Zoek het tramhuisje met de klokken en het wachtlokaal van de Maas-Buurtspoorweg. Rechts van de hoofdingang lag de rijwielbewaarplaats.',
+        ],
+        [
+          'C2-01',
+          'hoofdperron',
+          0,
+          'nij-perronplein',
+          'Volg de overdekte hal naar de trap en de helling. Onder de sporen liepen aparte tunnels voor reizigers en bagage.',
+        ],
+        [
+          'C5-04',
+          'huisjes',
+          0,
+          'nij-wachthuis',
+          'Aan weerszijden van de perrontrap stonden kleine gebouwen onder de kap. Vergelijk de twee wachthuizen, het plaatskaartenhokje en seinhuis P.',
+        ],
+      ],
+    ],
+    [
+      'Hoofdgebouw',
+      [
+        [
+          'B1-04',
+          'hal',
+          0,
+          'F65730',
+          'Vanuit de drie tochtportalen kwam je in de vestibule. Bekijk de plaatskaartenloketten, de bagagebank en de gaanderijen boven de hal.',
+        ],
+        [
+          'B2-01',
+          'zuidvleugel',
+          0,
+          'F33162',
+          'Tussen de wachtkamers van de verschillende klassen lagen de buffetten. Naast het buffet daalde een wenteltrap af naar de kelder.',
+        ],
+        [
+          'A4-01',
+          'torenA',
+          0,
+          'F65727',
+          'Waar de hal overgaat in de noordvleugel liggen de garderobe, de gang naar de chef en de spiltrap van de hoge toren.',
+        ],
+        [
+          'B8-01',
+          'noordvleugel',
+          0,
+          'F45949',
+          'Langs de dienstgang lagen de kamers voor de chef, de conducteurs en de telegrafist. Bekijk ook de kasten voor de treinploegen.',
+        ],
+        [
+          'B9-01',
+          'noordvleugel',
+          0,
+          'GN8178',
+          'Volg de ingang aan het plein via het dubbele portaal naar de wachtruimte van het postkantoor. Vergelijk de telefooncel binnen met die op het plein.',
+        ],
+        [
+          'Z-01',
+          'zuid',
+          1,
+          'SPM-29897',
+          'De zuidtoren gaf toegang tot de woning van de restaurateur. Volg de trap omhoog naar het portaal, de keuken en de kamers onder de kap.',
+        ],
+        [
+          'N-01',
+          'noord',
+          1,
+          'F93148',
+          'De trap in de noordtoren komt uit bij de woning van de spoorwegbeambte. Volg de kamers van de eerste verdieping tot aan de zolder.',
+        ],
+      ],
+    ],
+    [
+      'Dienstgebouwen en werkplaatsen',
+      [
+        [
+          'D1',
+          'dienst',
+          0,
+          'GN166',
+          'Aan de ene kant van het station stond de douane. Aan de andere kant lagen de goederenloods en het ketelhuis met zijn hoge schoorsteen.',
+        ],
+        [
+          'D1-01',
+          'douanegebouw',
+          0,
+          'nij-douane',
+          'In de visitatiezaal stond een U-vormige balie. Aan de zaal en de portalen lagen de kamers van de douane en de pakketpost.',
+        ],
+        [
+          'D1-10',
+          'douanegebouw',
+          0,
+          '3214',
+          'Aan de perronzijde gaf een betegeld portaal toegang tot de toiletten. Bekijk de voorruimtes, de kasten en de kamer van de bewaarster.',
+        ],
+        [
+          'D2-01',
+          'goods',
+          0,
+          'N2',
+          'Van de kamer van de stationschef tot de verzendbalie. De opmeting van 1937 laat zien hoe de loods toen was ingedeeld.',
+        ],
+        [
+          'M-01',
+          'machinist',
+          1,
+          '3213',
+          'Boven de loods lagen de machinistenwoning en een lange zolder. De functie van enkele vertrekken, waaronder de vermoedelijke keuken, is nog onzeker.',
+        ],
+        [
+          'D3-01',
+          'engine',
+          0,
+          '3215',
+          'Bij de ketel en de kolenberging lagen de smederij, de acculaadruimte en de werkplaatsen. De revisie van 1926 toont hoe het gebouw was ingedeeld.',
+        ],
+      ],
+    ],
+    [
+      'Eerdere indelingen en gebouwen',
+      [
+        [
+          'H6-01',
+          '',
+          0,
+          '3203',
+          'Op het oude bouwplan staan toiletten en waskamers op de plaats van de latere kapsalon. De dossiers volgen de indeling op de tekening.',
+        ],
+        [
+          'H2-01',
+          '',
+          0,
+          '3213',
+          'Het oorspronkelijke plan van de loods onderscheidt de kantoren, de lokalen van de spoorwegmaatschappijen en het lampenlokaal.',
+        ],
+        [
+          'H3-01',
+          '',
+          0,
+          '3215',
+          'Het oude plan van het ketelhuis toont een machinelokaal en een bergplaats. Op de revisie van 1926 is de ruimte verder onderverdeeld.',
+        ],
+        [
+          'H5-01',
+          '',
+          0,
+          'PostP',
+          'De vroege tekening van het middenperron laat twee dienstlokalen zien. Elk lokaal heeft een eigen dossier.',
+        ],
+        [
+          'REMISE',
+          'oud',
+          0,
+          'GN11107',
+          'De remise, het bureau en het oude wachthuis horen bij de vroegere inrichting van het plein. De kaart toont hun ligging bij benadering.',
+        ],
+      ],
+    ],
+    [
+      'Open onderzoek',
+      [
+        [
+          'LAAG',
+          '',
+          0,
+          '809779',
+          'Langs de keermuur zijn op de foto’s een laag gebouw en een loods te onderscheiden. De precieze begrenzing is onzeker.',
+        ],
+        [
+          'X-01',
+          '',
+          0,
+          '3201',
+          'De bronnen noemen deze ruimtes, maar hun ligging staat nog niet vast. De dossiers verzamelen de aanwijzingen voor verder onderzoek.',
+        ],
+      ],
+    ],
+  ]
+  const delen = new Map(),
+    hoofdstukken = []
+  function voegToe(hoofdstuk, [id, gebied, laag, ref, inleiding]) {
+    const naam = C[id]?.group
+    if (!naam || delen.has(naam)) return
+    const codes = order.filter((k) => C[k].group === naam)
+    const refs = uniq(codes.flatMap((k) => C[k].uses.map((u) => u.ref.split('~')[0]))).sort(
+      (a, b) => Number(S[b].origin === 'Nijmegen') - Number(S[a].origin === 'Nijmegen'),
+    )
+    const fotos = refs.filter((k) => S[k].kind === 'Foto' && S[k].img)
+    const omslag = C[id].uses.find((u) => u.ref === ref && S[u.ref].img) || C[id].uses[eerste(C[id])]
+    const deel = { naam, codes, refs, fotos, omslag, gebied, laag, inleiding, hoofdstuk }
+    hoofdstuk.delen.push(deel)
+    delen.set(naam, deel)
+  }
+  for (const [naam, specificaties] of rubrieken) {
+    const hoofdstuk = { naam, delen: [] }
+    for (const spec of specificaties) voegToe(hoofdstuk, spec)
+    if (hoofdstuk.delen.length) hoofdstukken.push(hoofdstuk)
+  }
+  const extra = { naam: 'Overige gebouwdelen', delen: [] }
+  for (const code of order) if (!delen.has(C[code].group)) voegToe(extra, [code, '', 0, '', ''])
+  if (extra.delen.length) hoofdstukken.push(extra)
+  const link = (naam) => '#ruimtes/' + encodeURIComponent(naam)
+  const tel = (n, enkel, meer) => n + ' ' + (n === 1 ? enkel : meer)
+  const aantal = (d) =>
+    d.codes.every(isFront)
+      ? tel(d.codes.length, 'gebouw', 'gebouwen')
+      : tel(d.codes.length, 'ruimte', 'ruimtes')
+  const bronAantal = (n) => tel(n, 'bron', 'bronnen')
+  function kaart(deel) {
+    const p = new URLSearchParams({ gebied: deel.gebied })
+    if (deel.laag) p.set('laag', deel.laag)
+    if (deel.naam) p.set('lijst', deel.naam)
+    return '#kaart/alles//' + encodeURIComponent(p)
+  }
+  const panorama = $('openPanorama'),
+    knoppen = $('panoramaTabs')
+  function aanzicht(k) {
+    $('dirCanvas').dataset.regio = k
+    panorama.href = kaart({ gebied: k })
+    panorama.ariaLabel = gebieden[k][0] + ' openen op de plattegrond'
+    for (const b of knoppen.children) b.setAttribute('aria-pressed', String(b.dataset.kant === k))
+  }
+  aanzicht('gevel')
+  knoppen.onclick = (e) => {
+    const k = e.target.closest('button')?.dataset.kant
+    if (!k || $('dirCanvas').dataset.regio === k) return
+    aanzicht(k)
+    K.locators()
+    Finesse.animate($('dirCanvas'), [{ opacity: 0.68 }, { opacity: 1 }], 160)
+  }
+  function beeld(u, galerij = false) {
+    // Bij een klein detail blijft na verkleining van het hele archiefblad
+    // soms weinig over. Gebruik dan de leesmaat van de lokale server.
+    let inhoud = u ? med(u, false, true) : ico('book')
+    if (u?.crop?.length)
+      inhoud = inhoud.replace('<svg viewBox', '<svg preserveAspectRatio="xMidYMid slice" viewBox')
+
+    return `<span class="deelFoto" aria-hidden="true">${inhoud}</span>`
+  }
+  function ingang(d) {
+    return `<a class="deelLink" href="${link(d.naam)}">${beeld(d.omslag)}<span><b>${esc(d.naam)}</b><small>${aantal(d)} · ${bronAantal(d.refs.length)}</small></span>${ico('right')}</a>`
+  }
+  function overzicht() {
+    return hoofdstukken
+      .map((h) => `<h2>${esc(h.naam)}</h2><div class="deelLijst">${h.delen.map(ingang).join('')}</div>`)
+      .join('')
+  }
+  function resultaat(q) {
+    const woorden = norm(q)
+    if (!woorden || codeIndex.has(woorden) || exactSrc(woorden)) return ''
+    const matches = [...delen.values()].filter((d) => norm(d.naam).includes(woorden))
+    return matches.length
+      ? `<h2>Gebouwdelen</h2><div class="deelLijst">${matches.map(ingang).join('')}</div>`
+      : ''
+  }
+  function intro(d) {
+    const plaat = d.gebied
+      ? `<a class="deelKaart" href="${kaart(d)}" aria-label="${esc(d.naam)} op de plattegrond"><canvas aria-hidden="true" data-regio="${d.gebied}" data-laag="${d.laag}"></canvas><span>${ico('map')}Open kaart</span><i class="deelStip" hidden aria-hidden="true"></i></a>`
+      : d.omslag
+        ? `<a class="deelKaart tekening" href="#bronnen/${encodeURIComponent(d.omslag.ref.split('~')[0])}">${med({ ref: d.omslag.ref }, false, true)}<span>${ico('images')}${esc(S[d.omslag.ref].code)}</span></a>`
+        : ''
+    return `<div class="deelKop"><div><a class="terugDelen" href="#ruimtes">${ico('left')}Alle gebouwdelen</a><h1>${esc(d.naam)}</h1>${d.inleiding ? '<p>' + esc(d.inleiding) + '</p>' : ''}</div>${plaat}</div>`
+  }
+  function rij(k) {
+    const d = C[k],
+      plaats = K.find(k),
+      bron = uniq(d.uses.map((u) => u.ref.split('~')[0])).length
+    const ligging =
+      phaseNames[d.phase] ||
+      (!isFront(k) && plaats
+        ? ['Ondergronds', 'Begane grond', 'Verdieping', 'Kap', 'Torens'][plaats.laag + 1]
+        : '')
+    const info = [ligging, bronAantal(bron)].filter(Boolean).join(' · ')
+    const actie = plaats
+      ? `<a class="deelPin" href="${K.path(k)}" aria-label="${esc(d.title)} op de kaart" title="Bekijk op de kaart">${ico('map')}</a>`
+      : ''
+    return `<div class="deelRij"><a class="deelOpen" href="#${k}">${beeld(d.uses[eerste(d)])}<span><b>${esc(d.title)}</b><small><span class="deelCode">${k}</span> · ${info}</small></span></a>${actie}</div>`
+  }
+  function bron(k, galerij) {
+    const s = S[k],
+      naam = sourceTitle(s),
+      titel = naam === s.title && s.subject ? s.subject : naam
+    const info = uniq([s.code, s.kind, originLabel(s.origin), s.date].filter(Boolean)).join(' · ')
+    return `<a class="${galerij ? 'deelOpname' : 'deelLink deelBron'}" href="#bronnen/${encodeURIComponent(k)}">${beeld(s.img ? { ref: k } : null, galerij)}<span><b>${esc(titel)}</b><small>${esc(info)}</small></span>${galerij ? '' : ico('right')}</a>`
+  }
+  const root = $('building')
+  function belicht(e) {
+    if (e.pointerType && e.pointerType !== 'mouse') return
+    const rij = e.target.closest('.deelRij')
+    if (!rij || rij.contains(e.relatedTarget)) return
+    const uit = e.type === 'pointerout' || e.type === 'focusout'
+    K.aanwijzen(
+      root.querySelector('.deelKaart canvas'),
+      uit ? '' : rij.querySelector('.deelOpen').hash.slice(1),
+    )
+  }
+  for (const event of ['pointerover', 'pointerout', 'focusin', 'focusout'])
+    root.addEventListener(event, belicht)
+  function pagina(naam, keuze, pagina) {
+    const d = delen.get(naam),
+      basis = link(naam)
+    const tabs = [
+      ['', d.codes.every(isFront) ? 'Gebouwen' : 'Ruimtes', d.codes],
+      ['fotos', 'Foto’s', d.fotos],
+      ['bronnen', 'Bronnen', d.refs],
+    ].filter((t) => t[2].length)
+    const [tab, titel, items] = tabs.find((t) => t[0] === keuze) || tabs[0]
+    const perBlad = tab === 'fotos' ? 12 : tab ? 20 : items.length
+    const bladen = Math.ceil(items.length / perBlad)
+    const nr = Math.min(bladen, Math.max(1, parseInt(pagina, 10) || 1))
+    const linkNaar = (i) => basis + '/' + tab + (i === 1 ? '' : '/' + i)
+    const wissel =
+      bladen > 1
+        ? `<nav class="deelBladen" aria-label="Pagina’s met ${titel.toLowerCase()}">${nr > 1 ? '<a aria-label="Vorige pagina" href="' + linkNaar(nr - 1) + '">' + ico('left') + '</a>' : '<span></span>'}<span>${nr} / ${bladen}</span>${nr < bladen ? '<a aria-label="Volgende pagina" href="' + linkNaar(nr + 1) + '">' + ico('right') + '</a>' : '<span></span>'}</nav>`
+        : ''
+    if (root.dataset.deel !== naam) {
+      root.dataset.deel = naam
+      const buren = d.codes
+        .flatMap((k) => (C[k].related || []).map((id) => C[id]?.group))
+        .filter((g) => g && g !== naam)
+      const verwant = uniq([...buren, ...d.hoofdstuk.delen.map((g) => g.naam)])
+        .filter((g) => g !== naam)
+        .sort((x, y) => buren.filter((g) => g === y).length - buren.filter((g) => g === x).length)
+        .slice(0, 2)
+      root.innerHTML =
+        intro(d) +
+        `<nav class="deelTabs" aria-label="${esc(naam)}">${tabs.map(([k, label, data]) => `<a data-deeltab="${k}" href="${basis + (k ? '/' + k : '')}">${label}<span>${data.length}</span></a>`).join('')}</nav><div id="deelInhoud"></div>` +
+        (verwant.length
+          ? `<section class="verder"><h2>Bekijk ook</h2><div class="deelLijst">${verwant.map((g) => ingang(delen.get(g))).join('')}</div></section>`
+          : '')
+    }
+    for (const a of root.querySelectorAll('[data-deeltab]')) {
+      if (a.dataset.deeltab === tab) a.setAttribute('aria-current', 'page')
+      else a.removeAttribute('aria-current')
+    }
+    const inhoud = $('deelInhoud')
+    K.aanwijzen(root.querySelector('.deelKaart canvas'), '')
+    if (inhoud.dataset.blad !== tab + '/' + nr) {
+      inhoud.dataset.blad = tab + '/' + nr
+      const rijtjes = items.slice((nr - 1) * perBlad, nr * perBlad)
+      const info =
+        tab === 'fotos'
+          ? 'Foto’s uit de dossiers, inclusief vergelijkingsmateriaal.'
+          : 'Unieke bronverwijzingen uit de dossiers, inclusief foto’s.'
+      inhoud.innerHTML =
+        (tab ? `<div class="deelInfo"><span>${info}</span>${wissel}</div>` : '') +
+        `<div class="${tab === 'fotos' ? 'deelGalerij' : tab ? 'deelLijst' : 'deelRijen'}">${rijtjes.map((k) => (tab ? bron(k, tab === 'fotos') : rij(k))).join('')}</div>${wissel}`
+    }
+    document.title = naam + (tab ? ' · ' + titel : '') + ' · Station Nijmegen'
+    return d.gebied ? kaart(d) : '#kaart'
+  }
+  return { overzicht, pagina, link, resultaat, delen, kaart }
+})()
+
+// De vaste ruimtelijst en de leeskolom delen de navigatie met de mobiele vensters.
+Object.assign(emblemen, {
+  panel: 'M4 3h14q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V5q0-2 2-2ZM8 3v16',
+  loupe: 'M9.5 2a7.5 7.5 0 1 0 .01 0M15 15l5 5',
+  focus: 'M2 8V3h5M15 3h5v5M20 14v5h-5M7 19H2v-5M7 9h8M7 13h8',
+  outline: 'M8 5h12M8 11h12M8 17h12M3 5h.3M3 11h.3M3 17h.3',
+  close: 'M5 5l12 12M5 17 17 5',
+  query: 'M11 2a9 9 0 1 0 .01 0M8.2 8a2.8 2.8 0 1 1 4.4 2.25Q11 11 11 12.6M11 16v-.2',
+  menu: 'M3 5h16M3 11h16M3 17h16',
+})
+const Lezer = (() => {
+  const doc = document.documentElement,
+    body = document.body,
+    rail = $('outline'),
+    mast = $('mast'),
+    nav = $('navigationTray'),
+    outlineTray = $('outlineTray')
+  const phone = matchMedia('(max-width: 930px)'),
+    slim = matchMedia('(max-width: 1179px)')
+  const defaultPref = { size: 'm', type: 'sans', line: 'normal' }
+  let settings = { ...defaultPref },
+    collapsed = false,
+    focus = false,
+    wide = false,
+    targets = [],
+    activeSection = -1,
+    frame = 0,
+    lastTree = ''
+  try {
+    const saved = JSON.parse(localStorage.getItem('nijmegen-lezen-v4'))
+    Object.assign(settings, saved?.settings)
+    collapsed = !!saved?.collapsed
+  } catch {}
+  function apply() {
+    for (const pref of Object.keys(defaultPref)) doc.dataset[pref] = settings[pref]
+    for (const btn of document.querySelectorAll('[data-setting]'))
+      btn.setAttribute('aria-pressed', String(settings[btn.dataset.setting] === btn.value))
+    try {
+      localStorage.setItem('nijmegen-lezen-v4', JSON.stringify({ settings, collapsed }))
+    } catch {}
+  }
+  $('readingPrefs').addEventListener('click', (e) => {
+    const btn = e.target.closest('button')
+    if (btn?.dataset.setting) settings[btn.dataset.setting] = btn.value
+    else if (btn?.id === 'resetRead') settings = { ...defaultPref }
+    else if (btn?.id === 'smallCopy') $('readingPrefs').hidePopover()
+    else return
+    apply()
+    schedule()
+  })
+  apply()
+  function positionPrefs() {
+    const r = $('letters').getBoundingClientRect()
+    $('readingPrefs').style.top = r.bottom + 6 + 'px'
+    $('readingPrefs').style.right = Math.max(9, innerWidth - r.right - 6) + 'px'
+  }
+  $('readingPrefs').addEventListener('beforetoggle', positionPrefs)
+  const icons = {
+    tabRooms: 'rooms',
+    tabPlan: 'map',
+    tabSources: 'images',
+    tabDocs: 'book',
+    tabRail: 'tram',
+  }
+  const names = {
+    tabRooms: 'Ruimtes',
+    tabPlan: 'Plattegrond',
+    tabSources: 'Foto’s en bronnen',
+    tabDocs: 'Onderzoek',
+    tabRail: 'Tram en trein',
+  }
+  for (const [id, k] of Object.entries(icons))
+    $(id).innerHTML = ico(k) + '<span>' + names[id] + '</span>'
+  $('searchBtn').innerHTML =
+    ico('loupe') +
+    '<span>Zoeken</span><kbd>' +
+    (/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K') +
+    '</kbd>'
+  $('quickSearch').onclick = () => $('searchBtn').click()
+  $('searchBtn').addEventListener('click', () => nav.close(), true)
+  $('phoneNav').hidden = true
+  $('wideNav').insertAdjacentHTML(
+    'afterend',
+    '<section id="indexTree"><div class="treeTitle">Ruimtes per gebouwdeel</div><div id="roomTree"></div></section>',
+  )
+  mast.querySelector('.brand small').textContent = 'Stationswiki · 1935–1939'
+  const tree = $('roomTree'),
+    pane = document.querySelector('.indexPane'),
+    desk = document.querySelector('.desk')
+  function setMap(v) {
+    const lane = v === 'kaart' && !phone.matches && !collapsed
+    if (lane && pane.parentNode === desk) mast.querySelector('.top').append(pane)
+    if (!lane && pane.parentNode !== desk) desk.prepend(pane)
+    $('indexTree').hidden = lane || body.classList.contains('railArticle')
+    body.classList.toggle('mapList', lane)
+  }
+  const groups = [...Gebouwdelen.delen.keys()]
+  function paperTree(k) {
+    return docKinds
+      .map((g) => {
+        const entries = papers.filter((v) => D[v].group === g)
+        if (!entries.length) return ''
+        const found = entries.includes(k)
+        return `<details ${found ? 'open' : ''}><summary>${ico('right')}<span>${esc(docLabel(g))}</span></summary><div>${entries
+          .map((v) => {
+            const csv = !!D[v].rows,
+              label = D[v].tab || D[v].title
+            return `<a data-doc="${esc(v)}" href="${esc(docurl(v))}"><span>${esc(label)}${csv ? ' · CSV' : ''}</span></a>`
+          })
+          .join('')}</div></details>`
+      })
+      .join('')
+  }
+  // Beide bomen blijven bestaan. Bewaar ook handmatig geopende groepen en positie.
+  const trees = new Map()
+  function initTree(research) {
+    const el = document.createElement('div')
+    if (research) el.innerHTML = paperTree('')
+    else
+      el.innerHTML = groups
+        .map((g, i) => {
+          const rooms = order.filter((k) => C[k].group === g)
+          if (!rooms.length) return ''
+          return `<details data-index="${i}"><summary>${ico('right')}<span>${esc(g)}</span></summary>
+       <div><a class="naarDeel" data-id="deel-${i}" href="${Gebouwdelen.link(g)}" aria-label="Overzicht van ${esc(g)}"><span>Overzicht</span><small>${rooms.length}</small></a>${rooms.map((k) => `<a data-id="${k}" href="#${k}" title="${esc(k + ' · ' + C[k].title)}"><span>${esc(C[k].title)}</span><small>${k}</small></a>`).join('')}</div></details>`
+        })
+        .join('')
+    const links = new Map(
+      Array.from(el.querySelectorAll('a'), (a) => [research ? a.dataset.doc : a.dataset.id, a]),
+    )
+    trees.set(research, { el, links, y: 0, tab: '', sel: null })
+  }
+  function updateTree(d, part) {
+    if (current === 'spatial' || (current === 'reader' && D[part]?.tab)) return
+    const research = current === 'library' || current === 'reader'
+    if (!trees.has(research)) initTree(research)
+    const state = trees.get(research)
+    const next = research ? part : current === 'building' ? 'deel-' + groups.indexOf(part) : d?.id
+    const changed = lastTree !== state
+    if (changed) {
+      if (lastTree) lastTree.y = tree.parentElement.scrollTop
+      tree.replaceChildren(state.el)
+      tree.previousElementSibling.textContent = research
+        ? 'Onderzoek per onderwerp'
+        : 'Ruimtes per gebouwdeel'
+      tree.parentElement.scrollTop = state.y
+      lastTree = state
+    }
+    const keep = d && ['foto', 'materiaal', 'vergelijk'].includes(section) ? section : ''
+    if (!research && keep !== state.tab) {
+      state.tab = keep
+      for (const [k, a] of state.links) {
+        const card = C[k]
+        if (!card) continue
+        const hasTab =
+          (keep === 'vergelijk' && imgSlots(card).length > 1) ||
+          (keep === 'foto' && card.uses.some(isPhoto)) ||
+          (keep === 'materiaal' && card.uses.some((u) => !isPhoto(u)))
+        const href = '#' + k + (hasTab ? '/' + keep : '')
+        if (a.getAttribute('href') !== href) a.setAttribute('href', href)
+      }
+    }
+    const active = state.links.get(next)
+    if (!changed && state.sel === active && (!active || active.closest('details').open)) return
+    state.sel?.removeAttribute('aria-current')
+    state.sel = active
+    if (active) {
+      active.closest('details').open = true
+      active.setAttribute('aria-current', 'page')
+      if (!phone.matches) revealRoom()
+    }
+  }
+  function revealRoom() {
+    const a =
+      mast.querySelector('#chapters:not([hidden]) a[aria-current]') ||
+      tree.querySelector('a[aria-current]')
+    if (!a) return
+    const scroll = a.closest('#chapters,#indexTree'),
+      r = a.getBoundingClientRect(),
+      box = scroll.getBoundingClientRect()
+    if (r.top < box.top + 25 || r.bottom > box.bottom - 18)
+      scroll.scrollTop += r.top - box.top - scroll.clientHeight * 0.38
+  }
+  function navState() {
+    const left = phone.matches,
+      right = slim.matches || focus
+    setMap(body.dataset.view)
+    body.classList.toggle('noTree', collapsed || focus)
+    body.classList.toggle('quiet', focus)
+    body.classList.toggle('widePage', wide)
+    if (!left) {
+      nav.close()
+      if (mast.parentNode !== body) $('mastAnchor').before(mast)
+    } else if (mast.parentNode !== nav) nav.append(mast)
+    const zij =
+      (body.classList.contains('plek') && $('place').querySelector('.plekIndex')) || $('outside')
+    if (!right) {
+      outlineTray.close()
+      if (rail.parentNode !== zij) zij.append(rail)
+    } else if (rail.parentNode !== outlineTray) outlineTray.append(rail)
+    const action = $('toggleTree')
+    if (action.dataset.left !== String(left)) {
+      action.dataset.left = left
+      action.innerHTML = ico(left ? 'menu' : 'panel')
+    }
+    action.setAttribute('aria-expanded', String(left ? nav.open : !collapsed && !focus))
+    action.title = action.ariaLabel = left
+      ? 'Open navigatie'
+      : collapsed || focus
+        ? 'Toon zijbalk'
+        : 'Verberg zijbalk'
+    $('plainRead').setAttribute('aria-pressed', String(focus))
+    $('plainRead').title = $('plainRead').ariaLabel = focus ? 'Verlaat leesmodus' : 'Leesmodus'
+    const roomMap = $('place').querySelector('.hereMap .locator') || rail.querySelector('.locator')
+    if (roomMap && current === 'story' && $('place').querySelector('.hereMap')) {
+      if (!right && !wide && !body.classList.contains('plek')) {
+        if (roomMap.parentNode !== rail) rail.append(roomMap)
+      } else $('place').querySelector('.hereMap').append(roomMap)
+    }
+    $('openOutline').hidden = !right || !targets.length
+  }
+  function close() {
+    nav.close()
+    outlineTray.close()
+    if ($('readingPrefs').matches(':popover-open')) $('readingPrefs').hidePopover()
+  }
+  for (const dlg of [nav, outlineTray]) {
+    dlg.onclick = (e) => {
+      if (e.target === dlg || e.target.closest('a')) dlg.close()
+    }
+  }
+  nav.onclose = () => {
+    if (phone.matches) $('toggleTree').setAttribute('aria-expanded', 'false')
+  }
+  $('toggleTree').onclick = () => {
+    if (phone.matches) {
+      nav.showModal()
+      revealRoom()
+      $('toggleTree').setAttribute('aria-expanded', 'true')
+      return
+    }
+    if (focus) {
+      focus = false
+      collapsed = false
+    } else collapsed = !collapsed
+    apply()
+    navState()
+    revealRoom()
+  }
+  $('plainRead').onclick = () => {
+    focus = !focus
+    navState()
+    schedule()
+  }
+  document.addEventListener('keydown', (e) => {
+    if (focus && e.key === 'Escape' && !document.querySelector('dialog[open],:popover-open')) {
+      focus = false
+      navState()
+    }
+  })
+  function setActive() {
+    frame = 0
+    if (!targets.length) return
+    let i = 0
+    for (let j = 0; j < targets.length; j++)
+      if (targets[j].getBoundingClientRect().top <= (current === 'story' ? 148 : 112)) i = j
+    if (window.scrollY > 100 && window.scrollY + innerHeight >= doc.scrollHeight - 4)
+      i = targets.length - 1
+    if (i === activeSection) return
+    activeSection = i
+    const buttons = rail.querySelectorAll('[data-section]')
+    for (const b of buttons)
+      if (+b.dataset.section === i) b.setAttribute('aria-current', 'location')
+      else b.removeAttribute('aria-current')
+    const toc = rail.querySelector('.toc'),
+      btn = buttons[i]
+    if (toc && btn) {
+      if (
+        btn.offsetTop < toc.scrollTop ||
+        btn.offsetTop + btn.offsetHeight > toc.scrollTop + toc.clientHeight
+      )
+        toc.scrollTop = btn.offsetTop - toc.clientHeight * 0.4
+    }
+  }
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(setActive)
+  }
+  window.addEventListener('scroll', schedule, { passive: true })
+  window.addEventListener('resize', () => {
+    schedule()
+    positionPrefs()
+  })
+  for (const m of [phone, slim])
+    m.addEventListener('change', () => {
+      navState()
+      schedule()
+    })
+  $('openOutline').onclick = () => {
+    outlineTray.showModal()
+    setActive()
+  }
+  rail.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-section]')
+    if (!btn) return
+    const t = targets[+btn.dataset.section]
+    outlineTray.close()
+    Pagina.reveal(t)
+    if (t === targets[0]) window.scrollTo(0, 0)
+    else t.scrollIntoView({ block: 'start' })
+    t.tabIndex = -1
+    t.focus({ preventScroll: true })
+    schedule()
+  })
+  function begin(k, part) {
+    close()
+    body.classList.remove('plek')
+    const slot = $('place').querySelector('.hereMap'),
+      locator = rail.querySelector('.locator')
+    if (slot && locator) slot.append(locator)
+    rail.replaceChildren()
+    targets = []
+    activeSection = -1
+    const room = has(C, (k || 'B1-04').toUpperCase())
+    wide = room ? ['vergelijk', 'foto', 'materiaal'].includes(part) : k !== 'lees' || !D[part]?.body
+    if (wide) focus = false
+    body.classList.toggle('widePage', !!wide)
+    body.classList.toggle('quiet', focus)
+    $('plainRead').hidden = !!wide
+    body.dataset.view = room ? 'room' : k
+    setMap(body.dataset.view)
+    body.dataset.readable = String(room || k === 'lees')
+  }
+  function page(active, k, part) {
+    const room = current === 'story',
+      d = room ? C[chosen] : null,
+      reader = current === 'reader'
+    updateTree(d, part)
+    const name = names[active],
+      dest = $(active).getAttribute('href')
+    const crumb = d?.id || active + '/' + k + '/' + part
+    if ($('bread').dataset.crumb !== crumb || k === 'bronnen') {
+      $('bread').dataset.crumb = crumb
+      $('bread').innerHTML = d
+        ? `<a href="#ruimtes">Ruimtes</a>${ico('right')}<a href="#ruimtes/${encodeURIComponent(d.group)}">${esc(d.group)}</a>${ico('right')}<span>${d.id}</span>`
+        : current === 'building'
+          ? `<a href="#ruimtes">Ruimtes en gebouwen</a>${ico('right')}<span>${esc(part)}</span>`
+          : reader
+            ? `<a href="${esc(dest)}">${name}</a>${ico('right')}<span>${esc(D[part]?.tab || D[part]?.title || 'Document')}</span>`
+            : `<span>${name}</span>`
+    }
+    $('mast').classList.toggle('justTree', room)
+    const article = room ? $('place') : reader ? $('reader') : null
+    if (article && !wide) {
+      const top = article.querySelector('h1')
+      const heads = [...article.querySelectorAll('h2')].filter(
+        (el) => !el.closest('details,.row,table,#outline'),
+      )
+      targets = [top, ...heads].filter(Boolean)
+      if (targets.length > 1) {
+        rail.innerHTML = `<h2 class="outlineTitle">${ico('outline')} Op deze pagina</h2><nav class="toc" aria-label="Inhoudsopgave">${targets.map((h, i) => `<button data-section="${i}">${i ? esc(h.textContent.trim()) : 'Bovenaan'}</button>`).join('')}</nav>`
+      } else targets = []
+    }
+    if (['foto', 'materiaal'].includes(section) && room) compactRows($('mediaList'))
+    navState()
+    if (room)
+      document.title =
+        C[chosen].title +
+        ' · ' +
+        ($('place').querySelector('.roomTabs [aria-current]')?.textContent || 'Ruimte') +
+        ' · Station Nijmegen'
+    if (!wide) schedule()
+  }
+  function compactRows(container) {
+    if (!container) return
+    if (container.id === 'mediaList') MediaLijst.decorate(container)
+    for (const row of container.querySelectorAll('.row')) {
+      if (row.querySelector('.infoMore')) continue
+      const text = row.querySelector('div:has(>h3)')
+      if (!text) continue
+      const extra = [...text.children].filter(
+        (x) =>
+          x.matches('div.links,p.hint,details') || (x.matches('p') && x !== text.querySelector('p')),
+      )
+      if (!extra.length) continue
+      const details = document.createElement('details')
+      details.className = 'infoMore'
+      details.innerHTML = '<summary>Brongegevens</summary>'
+      details.append(...extra)
+      text.append(details)
+    }
+  }
+  const filterViews = {}
+  function addFilters(container, id, selects, reset, placeholder) {
+    const field = $(id),
+      line = field.parentElement,
+      label = id + 'Filters'
+    field.placeholder = placeholder
+    line.classList.add('filterLine')
+    const toggle = document.createElement('button')
+    toggle.className = 'filterToggle'
+    toggle.setAttribute('aria-controls', label)
+    toggle.setAttribute('aria-expanded', 'false')
+    line.append(toggle)
+    const tray = document.createElement('div')
+    tray.id = label
+    tray.className = 'filterTray'
+    tray.hidden = true
+    line.after(tray)
+    for (const select of selects) tray.append($(select))
+    function update() {
+      const count = selects.filter((x) => $(x).value).length
+      toggle.innerHTML =
+        '<svg class="ic" aria-hidden="true" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"><path d="M3 7h3m5 0h8M3 15h8m5 0h3"/><circle cx="8.5" cy="7" r="2.4"/><circle cx="13.5" cy="15" r="2.4"/></svg>Filters' +
+        (count ? ' (' + count + ')' : '')
+      $(reset).hidden = !count && !field.value
+      toggle.classList.toggle('set', !!count)
+    }
+    filterViews[container] = update
+    toggle.onclick = () => {
+      tray.hidden = !tray.hidden
+      toggle.setAttribute('aria-expanded', String(!tray.hidden))
+      if (!tray.hidden) Finesse.enter(tray)
+    }
+    tray.addEventListener('change', update)
+    field.addEventListener('input', update)
+    $(reset).addEventListener('click', update)
+    update()
+  }
+  addFilters('catalog', 'sq', ['kind', 'origin', 'local'], 'srst', 'Zoek op nummer, naam of jaar…')
+  addFilters('places', 'roomSearch', ['roomGroup', 'roomKind'], 'clearRooms', 'Naam, kamercode of bron…')
+  $('catalog').querySelector('p').textContent = 'Foto’s, bouwtekeningen en documenten uit de archieven.'
+  $('library').querySelector('p').textContent =
+    'Onderzoek, tekeningen en dienstregelingen van het station, de trams en de treinen.'
+  return { begin, page, compactRows, filters: (k) => filterViews[k]?.() }
+})()
+
+// Bouwstenen voor dossier en naslagwerk. De volgorde in de brondocumenten blijft behouden.
+const Pagina = (() => {
+  const list = $('indexTree'),
+    chapter = document.createElement('section')
+  chapter.id = 'chapters'
+  chapter.hidden = true
+  list.after(chapter)
+  Object.assign(emblemen, {
+    clock: 'M11 2a9 9 0 1 0 .01 0M11 6v5l4 2',
+    stack: 'M2 7l9-5 9 5-9 5zM2 11l9 5 9-5M2 15l9 5 9-5',
+    mark: 'M5 18V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v15l-6-4-6 4Z',
+    tick: 'M4 11l5 5L19 6',
+    file: 'M5 2h8l5 5v13H5ZM13 2v6h5M8 12h7M8 16h5',
+    down: 'M5 8l6 6 6-6',
+    enter: 'M19 5v8H4m5 5-5-5 5-5',
+  })
+
+  const isHeading = (n) => n?.matches('h2')
+  function blockAfter(h) {
+    const box = document.createElement('div')
+    box.className = 'sectionBody'
+    while (h.nextElementSibling && !isHeading(h.nextElementSibling)) box.append(h.nextElementSibling)
+    h.after(box)
+    return box
+  }
+  function fold(h, box, i) {
+    if (!box.children.length || h.querySelector('a,button')) return
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = 'foldBtn'
+    box.id = 'fold-' + i
+    btn.setAttribute('aria-controls', box.id)
+    btn.setAttribute('aria-expanded', 'true')
+    btn.setAttribute('aria-label', 'Inklappen · ' + h.textContent)
+    btn.innerHTML = ico('down')
+    btn.onclick = () => {
+      box.hidden = !box.hidden
+      btn.setAttribute('aria-expanded', String(!box.hidden))
+      btn.setAttribute('aria-label', (box.hidden ? 'Uitklappen' : 'Inklappen') + ' · ' + h.textContent)
+      if (!box.hidden) Finesse.enter(box)
+    }
+    h.append(btn)
+  }
+  function reveal(t) {
+    if (!t) return
+    const box = t.matches('h2') ? t.nextElementSibling : t.closest('.sectionBody')
+    if (box?.hidden && box.classList.contains('sectionBody'))
+      box.previousElementSibling.querySelector('.foldBtn')?.click()
+    const more = t.closest('details')
+    if (more) more.open = true
+  }
+  const schedule = [
+    ['11.58', 'Vertrek', 'Trein 387 naar Venlo', 'Dienst', 'rond-het-middaguur'],
+    ['12.05', 'Aankomst', 'Trein 384 uit Venlo', 'Trein', ''],
+    ['12.08', 'Vertrek', 'Trein 384 naar Kesteren', 'Dienst', 'rond-het-middaguur'],
+  ]
+  function middag() {
+    const t = document.createElement('section')
+    t.className = 'trainTime'
+    t.innerHTML = `<div>${ico('clock')} <b>Nijmegen rond het middaguur</b><span>Werkdagen</span></div><ol>${schedule.map(([time, action, caption, key, anchor]) => `<li><a href="${docurl(key === 'Trein' ? 'trein-384' : 'dienstregeling', anchor)}"><time datetime="${time.replace('.', ':')}">${time}</time><span>${action}</span><b>${caption}</b></a></li>`).join('')}</ol>`
+    return t
+  }
+
+  function transport(doc, k) {
+    const tabs = doc.querySelector(':scope>.tabs')
+    if (!tabs) return
+    const links = [...tabs.querySelectorAll('a')]
+    chapter.innerHTML = `<div class="treeTitle">Tram en trein</div><nav aria-label="Hoofdstukken Tram en trein">${links.map((a, i) => `<a href="${esc(a.hash)}" ${a.hasAttribute('aria-current') ? 'aria-current="page"' : ''}><small>${String(i + 1).padStart(2, '0')}</small>${esc(a.textContent)}</a>`).join('')}</nav>`
+    const top = tabs.previousElementSibling,
+      idx = links.findIndex((a) => a.hasAttribute('aria-current'))
+    const quick = document.createElement('label')
+    quick.className = 'railSwitch'
+    quick.innerHTML =
+      ico('tram') +
+      '<span>Tram en trein</span>' +
+      ico('right') +
+      `<b>${esc(D[k].tab)}</b>` +
+      ico('down') +
+      '<select aria-label="Wissel hoofdstuk">' +
+      links
+        .map(
+          (a, n) => `<option value="${n}" ${n === idx ? 'selected' : ''}>${esc(a.textContent)}</option>`,
+        )
+        .join('') +
+      '</select>'
+    quick.querySelector('select').onchange = (e) => (location.hash = links[+e.target.value].hash)
+    top.before(quick)
+    tabs.remove()
+    const nav = document.createElement('nav')
+    nav.className = 'prevNext'
+    nav.ariaLabel = 'Meer over tram en trein'
+    nav.innerHTML = [
+      [-1, 'left', 'Vorige'],
+      [1, 'right', 'Volgende'],
+    ]
+      .map(([n, dir, label]) => {
+        const a = links[idx + n]
+        return a
+          ? `<a href="${esc(a.hash)}">${ico(dir)}<span><small>${label}</small>${esc(a.textContent)}</span></a>`
+          : '<span></span>'
+      })
+      .join('')
+    doc.append(nav)
+    if (k === 'tram-en-trein') {
+      const first = doc.querySelector('.reading .prose>p')
+      if (first) first.after(middag())
+    }
+  }
+  function tramPair(pair) {
+    const menu = pair.previousElementSibling,
+      options = [...menu.querySelectorAll('a[href*="/paar-"]')]
+    const selects = [...pair.querySelectorAll('[data-tram-photo]')]
+    if (!options.length || selects.length !== 2) return
+    const items = options.map((a) => [a.textContent, a.hash.split('/paar-')[1].split('-')])
+    const toolbar = document.createElement('div')
+    toolbar.className = 'pairToolbar'
+    toolbar.innerHTML = `<label>Fotopaar<select aria-label="Fotopaar"><option value="" disabled>Eigen keuze</option>${items.map(([name], i) => `<option value="${i}">${esc(name)}</option>`).join('')}</select></label><button aria-label="Vorig fotopaar">${ico('left')}</button><button aria-label="Volgend fotopaar">${ico('right')}</button>`
+    const indicator = toolbar.querySelector('select')
+    const sync = () => {
+      const found = items.findIndex(([, keys]) => keys.every((v, i) => selects[i]?.value === v))
+      indicator.value = found < 0 ? '' : String(found)
+      const refs = selects.map((el) => el.value)
+      for (const btn of swap.children)
+        btn.textContent = (btn === swap.firstChild ? 'A' : 'B') + ' · ' + S[refs[+btn.value]].code
+    }
+    function choose(n) {
+      const values = items[(n + items.length) % items.length][1]
+      for (const [i, el] of selects.entries()) {
+        el.value = values[i]
+        el.dispatchEvent(new Event('change', { bubbles: true }))
+        Finesse.enter(el.closest('label').nextElementSibling)
+      }
+      sync()
+    }
+    indicator.onchange = () => choose(+indicator.value)
+    for (const [i, btn] of toolbar.querySelectorAll('button').entries())
+      btn.onclick = () => choose(indicator.value === '' ? (i ? 0 : -1) : +indicator.value + (i ? 1 : -1))
+    const swap = document.createElement('div')
+    swap.className = 'pairMobile switches'
+    swap.innerHTML =
+      '<button value="0" aria-pressed="true"></button><button value="1" aria-pressed="false"></button>'
+    swap.onclick = (e) => {
+      const which = e.target.closest('button')
+      if (!which) return
+      for (const btn of swap.children) btn.setAttribute('aria-pressed', String(btn === which))
+      pair.dataset.front = which.value
+      Finesse.enter(pair.children[which.value])
+    }
+    pair.dataset.front = '0'
+    menu.replaceWith(toolbar, swap)
+    for (const el of selects) el.addEventListener('change', sync)
+    sync()
+  }
+  function scanTable(table) {
+    if (!table.rows.length) return
+    const rows = [...table.rows].slice(1)
+    const headers = [...table.rows[0].cells]
+    const container = table.closest('.scroll')
+    if (container) {
+      container.tabIndex = 0
+      container.setAttribute('role', 'region')
+      container.ariaLabel =
+        'Tabel · ' +
+        headers
+          .slice(0, 3)
+          .map((c) => c.textContent)
+          .join(', ')
+    }
+    for (const cell of headers) cell.scope = 'col'
+    if (!table.tHead && headers.every((x) => x.tagName === 'TH')) {
+      const header = table.rows[0]
+      table.createTHead().append(header)
+    }
+    if (headers.length >= 5) table.classList.add('wideTable')
+    if (rows.length < 7 || table.closest('.glassBook')) return
+    const wrap = table.closest('.scroll')
+    if (!wrap) return
+    const filter = document.createElement('div')
+    filter.className = 'tableFilter'
+    filter.innerHTML = `<input type="search" placeholder="Zoek in tabel…" aria-label="Zoek in tabel · ${esc(table.rows[0].cells[0]?.textContent)}"><small aria-live="polite"></small>`
+    wrap.before(filter)
+    const values = rows.map((tr) =>
+      norm(tr.textContent + ' ' + [...tr.cells].map((x) => x.textContent).join(' ')),
+    )
+    const update = () => {
+      const q = norm(filter.firstChild.value)
+      let n = 0
+      for (const [i, row] of rows.entries()) {
+        row.hidden = !!q && !match(values[i], q)
+        if (!row.hidden) n++
+      }
+      filter.lastChild.textContent =
+        (n === rows.length ? n : n + ' van ' + rows.length) + ' ' + (n === 1 ? 'rij' : 'rijen')
+    }
+    filter.firstChild.oninput = update
+    update()
+  }
+  function artikel(k) {
+    const doc = $('reader'),
+      d = D[k]
+    if (!d) return
+    const links = doc.querySelector(':scope>.links'),
+      body = doc.querySelector('.reading>.prose'),
+      title = doc.querySelector('h1')
+    if (!title) return
+    const rail = d.tab
+    if (links && body) {
+      links.classList.add('sourceFoot')
+      doc.append(links)
+    }
+    if (rail) transport(doc, k)
+    if (!body) return
+    const begin = body.querySelector(':scope>p:first-child')
+    if (begin) begin.classList.add('docLead')
+    for (const x of body.querySelectorAll('.railMedia:not(.photoPair) figure figcaption')) {
+      const small = x.querySelector('small'),
+        source = x.querySelector('.links')
+      if (!small || !source || (!small.textContent && !source.textContent)) continue
+      const credit = document.createElement('details')
+      credit.className = 'credit'
+      credit.innerHTML = '<summary>Brongegevens</summary>'
+      credit.append(small, source)
+      x.append(credit)
+    }
+    for (const pair of body.querySelectorAll('.photoPair')) tramPair(pair)
+    for (const link of body.querySelectorAll('h2>.glassBack')) link.remove()
+    for (const table of body.querySelectorAll('table')) scanTable(table)
+    const heads = [...body.querySelectorAll(':scope>h2')]
+    for (const [i, h] of heads.entries()) {
+      const box = blockAfter(h)
+      fold(h, box, i)
+    }
+    if (d.glass) {
+      for (const link of doc.querySelectorAll('.glassSet .glassToggle'))
+        link.classList.add('glassControl')
+    }
+  }
+  function render(k, anchor) {
+    const reader = current === 'reader',
+      rail = reader && D[k]?.tab
+    chapter.hidden = !rail
+    document.body.classList.toggle('volume', reader && !!D[k]?.body)
+    document.body.classList.toggle('railArticle', !!rail)
+    list.hidden = !!rail || document.body.classList.contains('mapList')
+    if (reader) artikel(k)
+    if (anchor && reader && D[k]?.body) {
+      const target = [...$('reader').querySelectorAll('[id]')].find(
+        (x) => x.id === anchor || x.id.startsWith(anchor + '-'),
+      )
+      if (target) {
+        reveal(target)
+        target.scrollIntoView()
+      }
+    }
+  }
+  return { render, reveal }
+})()
+
+// Gedeelde bediening voor de leesweergaven, navigatie en zoekdialoog.
+const Finesse = (() => {
+  const root = document.documentElement,
+    fine = matchMedia('(hover:hover) and (pointer:fine)'),
+    reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const noMotion = () => root.dataset.input === 'keyboard' || reduced.matches
+  const ease = 'cubic-bezier(.23,1,.32,1)'
+  const last = new WeakMap()
+  function animate(el, frames, duration = 180) {
+    if (!el || noMotion()) return
+    last.get(el)?.cancel()
+    last.set(el, el.animate(frames, { duration, easing: ease }))
+  }
+  function enter(el) {
+    animate(el, [
+      { opacity: 0.52, transform: 'translateY(-3px)' },
+      { opacity: 1, transform: 'none' },
+    ])
+  }
+  function finishMotion() {
+    for (const a of document.getAnimations())
+      if (last.get(a.effect?.target) === a || a.effect?.target?.matches?.('canvas.former')) a.finish()
+  }
+  reduced.addEventListener('change', () => {
+    if (reduced.matches) finishMotion()
+  })
+  function modality(mode) {
+    if (mode === 'keyboard' && root.dataset.input !== 'keyboard') finishMotion()
+    root.dataset.input = mode
+  }
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      modality('keyboard')
+      dismiss()
+      if (
+        e.key === '/' &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !e.target.closest('input,textarea,select,[contenteditable]') &&
+        !document.querySelector('dialog[open]')
+      ) {
+        e.preventDefault()
+        $('searchBtn').click()
+      }
+    },
+    true,
+  )
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      modality(e.pointerType)
+      dismiss()
+    },
+    true,
+  )
+  document.addEventListener(
+    'pointermove',
+    (e) => {
+      if (root.dataset.input === 'keyboard' && e.pointerType === 'mouse') modality('mouse')
+    },
+    { passive: true },
+  )
+  document.addEventListener(
+    'click',
+    (e) => {
+      const summary = e.target.closest('summary')
+      if (summary && !summary.parentElement.open && !noMotion())
+        requestAnimationFrame(() => {
+          if (summary.isConnected && summary.parentElement.open) enter(summary.nextElementSibling)
+        })
+    },
+    true,
+  )
+
+  // Eén aanwijzer voor compacte knoppen. De volgende knop in dezelfde reeks reageert direct.
+  const hint = document.createElement('span')
+  hint.id = 'tip'
+  hint.setAttribute('aria-hidden', 'true')
+  hint.hidden = true
+  document.body.append(hint)
+  let previous = 0,
+    timer,
+    trigger,
+    reset
+  function dismiss() {
+    clearTimeout(timer)
+    if (!hint.hidden) previous = performance.now()
+    trigger = null
+    hint.hidden = true
+  }
+  document.addEventListener('pointerover', (e) => {
+    if (!fine.matches || e.pointerType === 'touch' || root.dataset.input === 'keyboard') return
+    const target = e.target.closest(
+      '#bookbar .tool, .chartTools button, .photoplate .icon, .photoplate .pin, #place .fullscreen, .foldBtn, #directory a[aria-label]',
+    )
+    if (!target || target === trigger || target.disabled || target.closest('dialog')) return
+    dismiss()
+    trigger = target
+    const label =
+      target.id === 'pageLink' ? 'Link kopiëren' : target.getAttribute('aria-label') || target.title
+    if (!label) return
+    if (!target.hasAttribute('aria-label')) target.setAttribute('aria-label', label)
+    target.removeAttribute('title')
+    timer = setTimeout(
+      () => {
+        if (!target.isConnected || !target.matches(':hover') || target !== trigger) return
+        const r = target.getBoundingClientRect()
+        hint.textContent = label.split(' · ')[0]
+        hint.hidden = false
+        const w = hint.offsetWidth,
+          h = hint.offsetHeight
+        hint.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + (r.width - w) / 2)) + 'px'
+        hint.style.top = (r.bottom + h + 14 > innerHeight ? r.top - h - 6 : r.bottom + 6) + 'px'
+        enter(hint)
+      },
+      previous && performance.now() - previous < 340 ? 0 : 450,
+    )
+  })
+  document.addEventListener('pointerout', (e) => {
+    if (trigger && !trigger.contains(e.relatedTarget)) dismiss()
+  })
+  window.addEventListener('scroll', dismiss, { passive: true, capture: true })
+  window.addEventListener('blur', dismiss)
+  function copied() {
+    const btn = $('pageLink')
+    clearTimeout(reset)
+    btn.innerHTML = ico('tick')
+    btn.classList.add('done')
+    animate(
+      btn.firstChild,
+      [
+        { transform: 'scale(.7)', opacity: 0.4 },
+        { transform: 'scale(1)', opacity: 1 },
+      ],
+      160,
+    )
+    reset = setTimeout(() => {
+      btn.innerHTML = ico('link')
+      btn.classList.remove('done')
+    }, 1750)
+  }
+  // De indicator blijft op zijn eigen positie in de rij bij een andere kolombreedte.
+  let tab
+  function tabs() {
+    const active = $('place').querySelector('.roomTabs [aria-current]')
+    if (!active) return
+    const old = $('place').querySelector('.activeInk')
+    if (!old)
+      active.insertAdjacentHTML('beforeend', '<span aria-hidden="true" class="activeInk"></span>')
+    else if (old.parentElement !== active) active.append(old)
+    const row = active.parentNode,
+      x = active.offsetLeft,
+      end = x + active.offsetWidth
+    if (end > row.scrollLeft + row.clientWidth || x < row.scrollLeft)
+      row.scrollLeft = Math.max(0, x - (row.clientWidth - active.offsetWidth) / 2)
+    if (active.matches('[data-story]')) row.scrollLeft = 0
+    const ink = active.lastChild,
+      nav = active.parentNode,
+      left = active.offsetLeft - nav.scrollLeft,
+      w = active.offsetWidth
+    if (tab && tab.id === chosen && tab.width === innerWidth && w && tab.w && tab.href !== active.hash) {
+      animate(
+        ink,
+        [{ transform: `translateX(${tab.left - left}px) scaleX(${tab.w / w})` }, { transform: 'none' }],
+        210,
+      )
+    }
+    tab = { id: chosen, href: active.hash, left, w, width: innerWidth }
+    const d = C[chosen]
+    if (d && !$('place').querySelector('.where .smallMap'))
+      $('place')
+        .querySelector('.where')
+        .insertAdjacentHTML(
+          'beforeend',
+          `<a class="smallMap" href="${esc(K.path(chosen))}">${ico('map')}Kaart</a>`,
+        )
+  }
+  // Zoeken in dezelfde index als de registers. Alleen bestaande sleutels worden onthouden.
+  const find = $('find'),
+    q = $('q'),
+    resultsBox = $('results')
+  $('searchBtn').setAttribute('aria-keyshortcuts', 'Meta+k Control+k /')
+  const groups = {
+    maps: ['Ruimtes', 'rooms'],
+    source: ['Bronnen', 'images'],
+    docs: ['Onderzoek', 'book'],
+  }
+  const choice = document.createElement('div')
+  choice.id = 'searchScope'
+  choice.setAttribute('role', 'group')
+  choice.ariaLabel = 'Zoek binnen'
+  q.after(choice)
+  find.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      find.close()
+    }
+  })
+  const field = document.createElement('div')
+  field.className = 'zoekveld'
+  field.innerHTML = ico('loupe')
+  q.before(field)
+  field.append(q)
+  q.placeholder = 'Zoek op naam, code of trefwoord'
+  find.querySelector('[data-close]').textContent = 'Sluiten'
+  const feedback = document.createElement('span')
+  feedback.className = 'srWiki'
+  feedback.setAttribute('role', 'status')
+  choice.after(feedback)
+  resultsBox.insertAdjacentHTML(
+    'afterend',
+    `<div class="keyHelp"><span><kbd>↑</kbd><kbd>↓</kbd> Kiezen</span><span><kbd>↵</kbd> Openen</span><span><kbd>Esc</kbd> Sluiten</span></div>`,
+  )
+  let scope = '',
+    recent = []
+  const sets = { maps: C, source: S, docs: D }
+  try {
+    recent = JSON.parse(sessionStorage.getItem('stationswiki-v4') || '[]')
+      .filter(([g, k]) => sets[g] && has(sets[g], k))
+      .slice(0, 4)
+  } catch {
+    recent = []
+  }
+  function remember() {
+    const path = location.hash.slice(1).split('/')
+    let key
+    try {
+      key = decodeURIComponent(path[1] || '')
+    } catch {
+      return
+    }
+    const g =
+      current === 'story'
+        ? 'maps'
+        : current === 'reader'
+          ? 'docs'
+          : current === 'catalog'
+            ? 'source'
+            : ''
+    if (g === 'maps') key = chosen
+    if (!g || !has(sets[g], key)) return
+    recent = [[g, key], ...recent.filter(([a, b]) => a !== g || b !== key)].slice(0, 4)
+    try {
+      sessionStorage.setItem('stationswiki-v4', JSON.stringify(recent))
+    } catch {}
+  }
+  function mark(str) {
+    const value = q.value.trim(),
+      s = String(str || '')
+    if (!value) return esc(s)
+    const start = s.toLowerCase().indexOf(value.toLowerCase())
+    return start < 0
+      ? esc(s)
+      : esc(s.slice(0, start)) +
+          '<mark>' +
+          esc(s.slice(start, start + value.length)) +
+          '</mark>' +
+          esc(s.slice(start + value.length))
+  }
+  function row(g, k) {
+    const data = sets[g][k],
+      room = g === 'maps',
+      source = g === 'source'
+    const url = room ? '#' + k : source ? '#bronnen/' + encodeURIComponent(k) : docurl(k)
+    const sub = room
+      ? k + ' · ' + data.group
+      : source
+        ? data.code + ' · ' + data.kind + ' · ' + originLabel(data.origin)
+        : docLabel(data.group)
+    return `<a href="${esc(url)}">${ico(groups[g][1])}<span>${mark(source ? sourceTitle(data) : data.title)}<small>${mark(sub)}</small></span>${ico('enter')}</a>`
+  }
+  function search() {
+    const value = norm(q.value)
+    let n = 0,
+      html = ''
+    choice.hidden = !value
+    if (value) {
+      const room = codeIndex.get(value)
+      const found = {
+        maps: byTerm(value, allText),
+        source: room
+          ? canonical.filter(
+              (k) => S[k].cards.includes(room) || (S[k].paper && S[k].paper === C[room].guide),
+            )
+          : sourcesMatching(value),
+        docs: documenten(value),
+      }
+      const order = exactSrc(value) ? ['source', 'maps', 'docs'] : ['maps', 'source', 'docs']
+      const sum = order.reduce((a, k) => a + found[k].length, 0)
+      choice.innerHTML = ['', ...Object.keys(groups)]
+        .map(
+          (g) =>
+            `<button data-scope="${g}" aria-pressed="${scope === g}">${g ? groups[g][0] : 'Alles'} <span>${g ? found[g].length : sum}</span></button>`,
+        )
+        .join('')
+      n = scope ? found[scope].length : sum
+      if (!room && !exactSrc(value) && (!scope || scope === 'maps') && value.length >= 3) {
+        const delen = [...Gebouwdelen.delen.values()]
+          .filter((d) => norm(d.naam).includes(value))
+          .slice(0, 3)
+        if (delen.length) {
+          html +=
+            '<h3>Gebouwdelen</h3>' +
+            delen
+              .map(
+                (d) =>
+                  `<a href="${Gebouwdelen.link(d.naam)}">${ico('rooms')}<span>${mark(d.naam)}<small>${d.codes.length} dossiers · ${d.refs.length} bronnen</small></span>${ico('enter')}</a>`,
+              )
+              .join('')
+          n += delen.length
+        }
+      }
+      for (const g of scope ? [scope] : order) {
+        const hits = found[g],
+          max = scope ? 16 : 5
+        if (!hits.length) continue
+        html +=
+          `<h3>${groups[g][0]} · ${hits.length}</h3>` +
+          hits
+            .slice(0, max)
+            .map((k) => row(g, k))
+            .join('') +
+          (hits.length > max
+            ? `<button class="plain" data-all="${g}">Alle ${hits.length} resultaten bekijken →</button>`
+            : '')
+      }
+      if (!n)
+        html =
+          '<p class="emptySearch">Geen resultaten' +
+          (scope ? ' in ' + groups[scope][0].toLowerCase() : '') +
+          '. ' +
+          (scope && sum
+            ? '<button class="plain" data-scope="">Zoek in alles</button>'
+            : 'Probeer een andere spelling of een bronnummer.') +
+          '</p>'
+    } else {
+      scope = ''
+      if (recent.length) html = '<h3>Recent bekeken</h3>' + recent.map(([g, k]) => row(g, k)).join('')
+      const links = [
+        ['maps', 'B1-04'],
+        ['maps', 'NOORD'],
+        ['docs', 'tram-en-trein'],
+        ['maps', 'D1'],
+        ['maps', 'C4-06'],
+      ].filter(([g, k]) => has(sets[g], k) && !recent.some(([a, b]) => g === a && k === b))
+      if (links.length)
+        html +=
+          '<h3>Snel naar</h3>' +
+          links
+            .slice(0, 3)
+            .map(([g, k]) => row(g, k))
+            .join('')
+    }
+    feedback.textContent = value ? n + (n === 1 ? ' resultaat' : ' resultaten') : ''
+    resultsBox.innerHTML = html
+    resultsBox.scrollTop = 0
+  }
+  find.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-scope]')
+    if (btn) {
+      scope = btn.dataset.scope
+      search()
+      if (root.dataset.input === 'keyboard') choice.querySelector('[aria-pressed=true]')?.focus()
+      else q.focus({ preventScroll: true })
+    } else if (e.target === find) {
+      const r = find.getBoundingClientRect()
+      if (e.clientX < r.left || e.clientY < r.top || e.clientX > r.right || e.clientY > r.bottom)
+        find.close()
+    }
+  })
+  function linkDetails(e) {
+    const el = e.target.closest('button[data-detail]')
+    if (!el || el.contains(e.relatedTarget) || !fine.matches) return
+    const on = e.type === 'pointerover' || e.type === 'focusin'
+    for (const other of $('place').querySelectorAll(`button[data-detail="${el.dataset.detail}"]`)) {
+      if (other !== el) other.classList.toggle('linked', on)
+    }
+  }
+  for (const evt of ['pointerover', 'pointerout', 'focusin', 'focusout'])
+    $('place').addEventListener(evt, linkDetails)
+  function page() {
+    dismiss()
+    remember()
+    if (current === 'story') tabs()
+    else tab = null
+  }
+  return { page, enter, search, copied, animate }
+})()
+
+// Navigatie en bediening van de lezersversie.
+document.querySelectorAll('[data-icon]').forEach((x) => (x.innerHTML = ico(x.dataset.icon)))
+const groep = $('roomGroup'),
+  soort = $('roomKind'),
+  term = $('roomSearch')
+opt(groep, groupNames, 'Alle gebouwdelen')
+$('shortcuts').innerHTML = ['B1-04', 'B2-01', 'C4-04', 'NOORD', 'GTN', 'D1']
+  .filter((k) => C[k])
+  .map((k) => `<a href="#${k}">${thumb(C[k])}<span>${esc(C[k].title)}</span>${ico('right')}</a>`)
+  .join('')
+// Verander na 'Alle resultaten' de deelbare zoekterm als de gebruiker verder typt.
+$('dq').addEventListener('input', () => {
+  if (location.hash.startsWith('#onderzoek/zoek/'))
+    history.replaceState(
+      history.state,
+      '',
+      $('dq').value ? '#onderzoek/zoek/' + encodeURIComponent($('dq').value) : '#onderzoek',
+    )
+})
+let laatsteLijst,
+  alleRuimtes = false
+$('browseModes').innerHTML =
+  `<a href="#ruimtes">Gebouwdelen <span>${Gebouwdelen.delen.size}</span></a><a href="#ruimtes/lijst">Alle ruimtes <span>${keys.length}</span></a>`
+function ruimteLijst(save = false) {
+  const kind = soort.value,
+    g = groep.value,
+    q = term.value
+  const filtered = !!(q || g || kind),
+    lijst = JSON.stringify([q, g, kind, alleRuimtes])
+  const status = $('roomStatus')
+  const modes = $('browseModes')
+  $('places').classList.toggle('filtered', filtered)
+  modes.hidden = filtered
+  status.hidden = !filtered
+  $('shortcutsPanel').hidden = filtered || alleRuimtes
+  for (const [i, l] of [...modes.children].entries()) {
+    if (i === +alleRuimtes) l.setAttribute('aria-current', 'page')
+    else l.removeAttribute('aria-current')
+  }
+  if (save)
+    history.replaceState(
+      history.state,
+      '',
+      '#ruimtes' +
+        (filtered
+          ? '/filter/' + [q, g, kind, alleRuimtes ? 'lijst' : ''].map(encodeURIComponent).join('/')
+          : alleRuimtes
+            ? '/lijst'
+            : ''),
+    )
+  if (lijst === laatsteLijst) return
+  laatsteLijst = lijst
+  if (!filtered && !alleRuimtes) {
+    $('directory').innerHTML = Gebouwdelen.overzicht()
+    return
+  }
+  const found = byTerm(q, allText).filter((k) => {
+    const d = C[k]
+    return (
+      (!g || d.group === g) &&
+      (!kind ||
+        (kind === 'loc'
+          ? K.find(k)
+          : kind === 'Bijgebouwen'
+            ? isFront(k)
+            : kind === 'Binnenruimtes'
+              ? !isFront(k)
+              : kind === d.phase))
+    )
+  })
+  const deel = !g && !kind ? Gebouwdelen.resultaat(q) : ''
+  status.innerHTML = found.length + ' van ' + keys.length + '<span> ruimtes en gebouwen</span>'
+  $('directory').innerHTML =
+    deel +
+      uniq(found.map((k) => C[k].group))
+        .map((name) => {
+          const list = found.filter((k) => C[k].group === name)
+          return `<h2><a class="openDeel" href="${Gebouwdelen.link(name)}">${esc(name)}${ico('right')}</a> <small>${list.length}</small></h2><div class="roomgrid">${list.map((k) => `<div><a href="#${k}"><small>${k}</small><span>${esc(C[k].title)}${phaseNames[C[k].phase] ? `<small>${esc(phaseNames[C[k].phase])}</small>` : ''}</span></a><a href="${K.path(k)}" aria-label="${k} op de kaart" title="${K.echt(k) ? 'Maquette' : K.find(k) ? 'Zoekgebied op de maquette' : 'Bekijk dossier in de kaartlijst'}">${ico(K.find(k) ? 'map' : 'rooms')}</a></div>`).join('')}</div>`
+        })
+        .join('') || '<p>Geen ruimtes gevonden. Probeer een andere zoekterm of wis de filters.</p>'
+}
+term.oninput = groep.onchange = soort.onchange = () => ruimteLijst(true)
+$('clearRooms').onclick = () => {
+  term.value = groep.value = soort.value = ''
+  ruimteLijst(true)
+  term.focus()
+}
+// Per apparaat één galerijkeuze binnen een ruimte. Bijschriften blijven in beide standen zichtbaar.
+const MediaLijst = (() => {
+  let grid = true
+  function decorate(root) {
+    const filters = root.querySelector('.tags')
+    if (!filters || !root.closest('.foto') || root.querySelector('.mediaStyle')) return
+    const bar = document.createElement('div')
+    bar.className = 'mediaToolbar'
+    filters.before(bar)
+    bar.append(filters)
+    const btn = document.createElement('button')
+    btn.className = 'plain mediaStyle'
+    bar.append(btn)
+    function sync() {
+      root.classList.toggle('imageGrid', grid)
+      btn.innerHTML = grid ? ico('outline') + 'Lijst' : ico('images') + 'Galerij'
+      btn.ariaLabel = grid ? 'Bekijk foto’s als lijst' : 'Bekijk foto’s als galerij'
+    }
+    btn.onclick = () => {
+      grid = !grid
+      sync()
+    }
+    sync()
+  }
+  return { decorate }
+})()
+let tileMode = true
+function collectieOpmaak() {
+  if (!$('switchGallery')) {
+    $('scnt').insertAdjacentHTML('afterend', '<button id="switchGallery" class="plain"></button>')
+    $('switchGallery').onclick = () => {
+      tileMode = !tileMode
+      collectieOpmaak()
+    }
+  }
+  $('switchGallery').innerHTML = tileMode ? 'Lijstweergave' : 'Galerij'
+  $('sources').classList.toggle('tiles', tileMode && collection.length > 1)
+  if (collection.length > 1) Lezer.compactRows($('sources'))
+}
+async function kopie(value, ready = 'Link gekopieerd.') {
+  try {
+    await navigator.clipboard.writeText(value)
+    Finesse.copied()
+    msg(ready)
+  } catch {
+    $('shareValue').value = value
+    $('fallbackLink').showModal()
+    $('shareValue').select()
+  }
+}
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-share]')) kopie(location.href)
+})
+const peek = $('peek')
+let waitPeek
+function hidePeek() {
+  clearTimeout(waitPeek)
+  peek.hidden = true
+}
+function preview(e) {
+  const link = e.target.closest('a[href^="#"]')
+  if (
+    !link ||
+    link.contains(e.relatedTarget) ||
+    !matchMedia('(min-width:901px) and (hover:hover) and (pointer:fine)').matches ||
+    link.closest(
+      'dialog,header,footer,.trail,.tabs,#bookbar,.roomTabs,.where,.photoplate,.plekZij,.beeldActies,.pickRoom,#shortcuts,#building',
+    )
+  )
+    return
+  const [, room, ref] = link.hash.match(/^#([^/]+)(?:\/([^/]+))?/) || []
+  const d = has(C, room) ? C[room] : null,
+    s = room === 'bronnen' && has(S, ref) ? S[ref] : null
+  if (!d && !s) return
+  hidePeek()
+  waitPeek = setTimeout(() => {
+    if (!link.isConnected || document.querySelector('dialog[open]')) return
+    peek.innerHTML = d
+      ? thumb(d) + `<div><small>${room} · ${esc(d.group)}</small><b>${esc(d.title)}</b></div>`
+      : `${s.img ? '<span class="thumbnail">' + med({ ref }, false, true) + '</span>' : ''}<div><small>${esc(s.code)}</small><b>${esc(sourceTitle(s))}</b></div>`
+    peek.hidden = false
+    Finesse.enter(peek)
+    const r = link.getBoundingClientRect()
+    peek.style.left = Math.max(10, Math.min(innerWidth - peek.offsetWidth - 12, r.left)) + 'px'
+    peek.style.top =
+      (r.top > peek.offsetHeight + 12 ? r.top - peek.offsetHeight - 8 : r.bottom + 8) + 'px'
+  }, 230)
+}
+for (const name of ['pointerover', 'focusin']) document.addEventListener(name, preview)
+for (const name of ['pointerout', 'focusout'])
+  document.addEventListener(name, (e) => {
+    if (!e.target.closest('a')?.contains(e.relatedTarget)) hidePeek()
+  })
+window.addEventListener('scroll', hidePeek, true)
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') hidePeek()
+})
 function route() {
-  if (!originalViews) initLevels()
+  hidePeek()
   const parts = location.hash
     .slice(1)
     .split('/')
@@ -2165,78 +5388,943 @@ function route() {
       }
     })
   let [k, part = '', extra = ''] = parts
-  const type =
-    k === 'bronnen' ? 'catalog' : k === 'onderzoek' ? 'library' : k === 'lees' ? 'reader' : 'atlas'
-  const old = current
-  current = type
-  for (const name of ['atlas', 'catalog', 'library', 'reader']) $(name).hidden = name !== type
-  if (type !== 'reader') $('reader').replaceChildren()
-  for (const [x, p] of [
-    ['tabMap', 'atlas'],
-    ['tabSources', 'catalog'],
-    ['tabDocs', type === 'reader' ? 'reader' : 'library'],
-  ]) {
-    if (type === p) $(x).setAttribute('aria-current', 'page')
-    else $(x).removeAttribute('aria-current')
-  }
-  if ($('tabRail')) {
-    if (type === 'reader' && D[part]?.tab) {
-      $('tabDocs').removeAttribute('aria-current')
-      $('tabRail').setAttribute('aria-current', 'page')
-    } else $('tabRail').removeAttribute('aria-current')
-  }
-  if (type !== 'atlas') {
-    window.scrollTo(0, 0)
-    if (type === 'catalog') {
-      if (part) clearCatalog(part)
-      else catalog(sourcePage)
+  const old = k === 'niveau'
+  if (old) k = 'kaart'
+  const restore = Navigatie.start()
+  Lezer.begin(k, part)
+  const to =
+    k === 'kaart'
+      ? 'spatial'
+      : k === 'ruimtes'
+        ? Gebouwdelen.delen.has(part)
+          ? 'building'
+          : 'places'
+        : k === 'lees'
+          ? 'reader'
+          : k === 'onderzoek'
+            ? 'library'
+            : k === 'bronnen'
+              ? 'catalog'
+              : 'place'
+  const from = current === 'story' ? 'place' : current
+  if (from && from !== to) $(from).hidden = true
+  let active = 'tabRooms',
+    mapurl = K.remember()
+  if (['onderzoek', 'lees', 'bronnen'].includes(k)) {
+    if (k === 'bronnen' && !restore && !part && $('catalog').dataset.deep) {
+      $('sq').value = ''
+      sourcePage = 0
     }
-    if (type === 'library') library()
-    if (type === 'reader') reader(part, extra)
-    document.title =
-      (type === 'reader' ? D[part]?.title : type === 'library' ? 'Onderzoek' : 'Foto’s en bronnen') +
-      ' · Station Nijmegen'
-    return
+    if (k === 'bronnen') $('catalog').dataset.deep = part
+    if (restore && k === 'onderzoek') part = ''
+    basisRoute(to, part, extra, restore)
+    active = k === 'bronnen' ? 'tabSources' : k === 'lees' && D[part]?.tab ? 'tabRail' : 'tabDocs'
+  } else {
+    if (current === 'reader') $('reader').replaceChildren()
+    section = ''
+    activeGroup = ''
+    if (k === 'kaart') {
+      current = 'spatial'
+      $('spatial').hidden = false
+      K.open(part, extra, parts[3], old)
+      mapurl = K.remember()
+      active = 'tabPlan'
+      document.title = 'Plattegrond · Station Nijmegen'
+    } else if (to === 'building') {
+      current = 'building'
+      $('building').hidden = false
+      mapurl = Gebouwdelen.pagina(part, extra, parts[3])
+    } else if (k === 'ruimtes') {
+      current = 'places'
+      $('places').hidden = false
+      alleRuimtes = part === 'lijst' || (part === 'filter' && parts[5] === 'lijst')
+      term.value = ['filter', 'zoek'].includes(part) ? extra : ''
+      groep.value = part === 'filter' ? parts[3] || '' : ''
+      soort.value = part === 'filter' ? parts[4] || '' : ''
+      ruimteLijst()
+      document.title = 'Ruimtes en gebouwen · Station Nijmegen'
+    } else {
+      current = 'story'
+      $('place').hidden = false
+      chosen = (k || 'B1-04').toUpperCase()
+      if (!has(C, chosen)) {
+        chosen = 'B1-04'
+        part = ''
+        msg('Onbekende ruimte. De vestibule is geopend.')
+      }
+      section = part
+      if (restore) activeGroup = restore.group
+      ruimte(C[chosen], parts)
+      mapurl = K.path(chosen)
+      document.title = C[chosen].title + ' · ' + chosen + ' · Station Nijmegen'
+    }
+    if (window.scrollY && !restore) window.scrollTo(0, 0)
   }
-  if (k === 'niveau' && has(floors, part)) {
-    openFloor(part, extra, parts[3])
-    return
+  $('tabPlan').href = mapurl
+  document.querySelector('[data-tab="tabPlan"]').href = mapurl
+  for (const el of document.querySelectorAll('#wideNav a,#phoneNav a')) {
+    if ((el.dataset.tab || el.id) === active) el.setAttribute('aria-current', 'page')
+    else el.removeAttribute('aria-current')
   }
-  browsing = false
-  k = (k || 'B1-04').toUpperCase()
-  if (!has(C, k)) {
-    msg('Onbekende kaart. De hal is geopend.')
-    k = 'B1-04'
-    part = ''
-  }
-  const change = chosen !== k
-  chosen = k
-  section = part
-  activeGroup = ''
-  $('tabMap').href = '#' + chosen
-  document.title = chosen + ' · ' + C[k].title + ' · Station Nijmegen'
-  const possible = levelsFor(k)
-  if (onLevel() && !possible.includes(floor))
-    setFloor(possible[0] || 'overzicht', isFront(k) ? frontView(k) : '')
-  else if (!onLevel() && !shown.has(k) && possible.length && possible[0] !== 'begane-grond')
-    setFloor(possible[0])
-  if (!filtered.includes(chosen)) resetSide()
-  if (isFront(k) && !shown.has(k)) view.value = frontView(k)
-  if (!onLevel() && !isFront(k) && !dirs.includes(view.value))
-    view.value = has(facts, k) ? viewsFor(k)[0] : 'all'
-  if ($('mapbody').hidden && change) unfold(true)
-
-  layout(true)
-  sidebar(true)
-  renderCard()
-  if (part || old === 'atlas' || (old && change) || (location.hash && change)) $('card').scrollIntoView()
-  else window.scrollTo(0, 0)
+  Pagina.render(part, extra)
+  if (current === 'reader') Tabellen.open(part, restore)
+  Lezer.page(active, k, part)
+  Lezer.filters(current)
+  Register.page()
+  Beeld.page()
+  Finesse.page()
+  K.locators()
+  Navigatie.finish()
 }
-view.options[0].text = 'Station en plein'
-if (typeof navigator !== 'undefined' && !/Mac|iPhone|iPad/.test(navigator.platform))
-  $('searchBtn').querySelector('kbd').textContent = 'Ctrl K'
-window.addEventListener('hashchange', () => {
-  document.querySelectorAll('dialog[open]').forEach((x) => x.close())
-  route()
+// Beeldvullend lezen. Ingezoomd verplaats je het blad, op overzicht wissel je van foto.
+const doek = $('canvas'),
+  vingers = new Map()
+let beweging
+function beginGebaar() {
+  const [p, q] = vingers.values()
+  beweging = {
+    p,
+    x: doek.scrollLeft,
+    y: doek.scrollTop,
+    afstand: q ? Math.hypot(p[0] - q[0], p[1] - q[1]) : 0,
+    z: zoom,
+  }
+}
+doek.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('button,a,[data-point]') || e.button !== 0) return
+  vingers.set(e.pointerId, [e.clientX, e.clientY])
+  beginGebaar()
+  if (!e.target.closest('[tabindex]')) doek.setPointerCapture(e.pointerId)
 })
+doek.addEventListener('pointermove', (e) => {
+  if (!vingers.has(e.pointerId)) return
+  vingers.set(e.pointerId, [e.clientX, e.clientY])
+  const [p, q] = vingers.values(),
+    b = beweging
+  if (q && b.afstand) magnify(((Math.hypot(p[0] - q[0], p[1] - q[1]) / b.afstand) * b.z) / zoom)
+  else if (zoom > 1) doek.scrollTo(b.x + b.p[0] - p[0], b.y + b.p[1] - p[1])
+})
+for (const evt of ['pointerup', 'pointercancel', 'lostpointercapture'])
+  doek.addEventListener(evt, (e) => {
+    if (!vingers.delete(e.pointerId)) return
+    if (vingers.size) {
+      beginGebaar()
+      return
+    }
+    const [x, y] = beweging.p
+    if (
+      evt === 'pointerup' &&
+      zoom === 1 &&
+      album.length > 1 &&
+      Math.abs(e.clientX - x) > Math.max(58, Math.abs(e.clientY - y) * 1.6)
+    )
+      step(e.clientX > x ? -1 : 1)
+  })
+doek.addEventListener('dblclick', (e) => {
+  if (!e.target.closest('button,a')) magnify(zoom > 1 ? 1 / zoom : 2)
+})
+$('viewer').addEventListener('close', () => {
+  vingers.clear()
+  doek.replaceChildren()
+})
+
+// De wiki bouwt de resultaten opnieuw op bij een zoekopdracht, filter of paginawissel.
+// Alleen de inhoudsopgave en de bediening blijven daarboven staan.
+const Register = (() => {
+  const views = {
+    places: ['directory', 'roomSearch', 'clearRooms'],
+    library: ['documents', 'dq', 'clearDocs'],
+    catalog: ['sources', 'sq', 'srst'],
+  }
+  const initialized = new Set()
+
+  function chooser(label, run) {
+    const select = document.createElement('select')
+    select.className = 'regJump'
+    select.setAttribute('aria-label', label)
+    select.addEventListener('change', () => run(select))
+    return select
+  }
+
+  function groups(list, counter, field, reset) {
+    let heads = []
+    const jump = chooser('Ga naar een groep in de resultaten', (select) => {
+      const target = select.value === 'top' ? field : heads[Number(select.value)]
+      select.value = ''
+      target.scrollIntoView({ block: 'start' })
+      target.focus({ preventScroll: true })
+    })
+    counter.append(jump)
+    return () => {
+      heads = [...list.querySelectorAll(':scope > h2')]
+      const options = [new Option('Ga naar…', ''), new Option('Zoeken en filteren', 'top')]
+      options[0].disabled = true
+      let total = 0
+      for (const [i, heading] of heads.entries()) {
+        const count = heading.nextElementSibling.childElementCount
+        total += count
+        heading.tabIndex = -1
+        const label = heading.firstChild.textContent.trim()
+        options.push(new Option(label + ' (' + count + ')', i))
+        if (!heading.querySelector('small'))
+          heading.insertAdjacentHTML('beforeend', ' <small>' + count + '</small>')
+      }
+      jump.hidden = heads.length < 2
+      jump.replaceChildren(...options)
+      jump.value = ''
+      if (list.id === 'documents') {
+        reset.hidden = !field.value && !$('dg').value
+        $('docCount').textContent =
+          (total === papers.length ? total : total + ' van ' + papers.length) + ' documenten'
+      }
+    }
+  }
+
+  function gallery(list) {
+    const toggle = $('switchGallery')
+    function switchLabel() {
+      toggle.innerHTML = tileMode ? ico('outline') + 'Lijst' : ico('images') + 'Galerij'
+      toggle.setAttribute('aria-label', tileMode ? 'Lijstweergave' : 'Galerij')
+    }
+    toggle.addEventListener('click', switchLabel)
+    const jump = chooser('Ga naar bronpagina', (select) => {
+      catalog(Number(select.value))
+      window.scrollTo(0, 0)
+      jump.focus({ preventScroll: true })
+    })
+    toggle.before(jump)
+    $('pager').addEventListener('click', (event) => {
+      if (event.target.matches('button[data-page]')) jump.focus({ preventScroll: true })
+    })
+    return () => {
+      switchLabel()
+      toggle.hidden = collection.length < 2
+      list.classList.toggle('regSingle', collection.length === 1)
+      const pages = Math.ceil(collection.length / 14)
+      jump.hidden = pages < 2
+      if (pages < 2) return
+      jump.replaceChildren(
+        ...Array.from({ length: pages }, (_, i) => new Option(i + 1 + ' / ' + pages, i)),
+      )
+      jump.value = String(sourcePage)
+    }
+  }
+
+  // Een exacte bronlink krijgt ruimte voor het beeld, de herkomst en de gekoppelde dossiers.
+  const catalogView = $('catalog'),
+    title = catalogView.querySelector('h1'),
+    normalTitle = title.textContent
+  const clear = $('srst'),
+    normalClear = clear.textContent
+  function single() {
+    const key = catalogView.dataset.deep
+    const ref = key && exactSrc(norm(key))
+    const detail = !!ref && collection.length === 1 && collection[0].ref === ref
+    catalogView.classList.toggle('sourceDetail', detail)
+    if (!detail) {
+      title.textContent = normalTitle
+      clear.textContent = normalClear
+      return
+    }
+    const s = S[ref],
+      row = $('sources').querySelector('.row'),
+      shot = row.querySelector('.shot')
+    title.textContent = sourceTitle(s)
+    clear.innerHTML = ico('left') + 'Alle bronnen'
+    const roomLinks = row.querySelector('details')
+    if (roomLinks && s.cards.length <= 6) roomLinks.open = true
+    if (shot) {
+      shot.innerHTML = med({ ref }) + '<span>Vergroot ↗</span>'
+      shot.style.setProperty('--verhouding', s.size[0] + '/' + s.size[1])
+    }
+    $('bread').innerHTML =
+      `<a href="#bronnen">Foto’s en bronnen</a>${ico('right')}<span>${esc(s.code)}</span>`
+    document.title = title.textContent + ' · ' + s.code + ' · Station Nijmegen'
+  }
+  clear.addEventListener('click', () => {
+    if (!catalogView.dataset.deep) return
+    catalogView.dataset.deep = ''
+    history.replaceState(history.state, '', '#bronnen')
+    single()
+    $('bread').innerHTML = '<span>Foto’s en bronnen</span>'
+    document.title = 'Foto’s en bronnen · Station Nijmegen'
+  })
+  function page() {
+    if (current === 'catalog') single()
+    if (!has(views, current) || initialized.has(current)) return
+    const view = $(current)
+    const [listId, fieldId, resetId] = views[current]
+    const list = $(listId),
+      field = $(fieldId)
+    if (current === 'library') {
+      list.insertAdjacentHTML(
+        'beforebegin',
+        '<div class="counter"><strong id="docCount" role="status"></strong><button class="plain" id="clearDocs">Wis filters</button></div>',
+      )
+      const news = view.querySelector('.glassNews')
+      if (news) {
+        view.querySelector('p').after(news)
+        news.insertAdjacentHTML('afterbegin', ico('images'))
+      }
+      $('clearDocs').onclick = () => {
+        field.value = $('dg').value = ''
+        history.replaceState(history.state, '', '#onderzoek')
+        library()
+      }
+    }
+    const reset = $(resetId),
+      counter = view.querySelector('.counter')
+    reset.addEventListener('click', () => field.focus())
+    field.setAttribute('aria-controls', listId)
+    if (current !== 'library') {
+      const full = field.placeholder,
+        short = current === 'places' ? 'Naam of code…' : 'Naam of nummer…'
+      const phone = matchMedia('(max-width: 520px)')
+      const hint = () => {
+        field.placeholder = phone.matches ? short : full
+      }
+      phone.addEventListener('change', hint)
+      hint()
+    }
+    const render = current === 'catalog' ? gallery(list) : groups(list, counter, field, reset)
+    function update() {
+      render()
+      const empty = list.querySelector(':scope > p')
+      if (empty) {
+        empty.classList.add('regEmpty')
+        empty.insertAdjacentHTML('afterbegin', ico('loupe'))
+      }
+    }
+    // Geen subtree-observatie. Toegevoegde aantallen, bijschriften en beelddetails
+    // veroorzaken zo geen tweede tekenronde.
+    new MutationObserver(update).observe(list, { childList: true })
+    initialized.add(current)
+    update()
+  }
+  return { page }
+})()
+
+// Dezelfde beeldkeuze in het verhaal en bij elk van de twee vergelijkingsbeelden.
+const Beeld = (() => {
+  const place = $('place'),
+    viewer = $('viewer')
+  const raster =
+    '<svg class="ic" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="2.5" width="6" height="6" rx="1"/><rect x="11.5" y="2.5" width="6" height="6" rx="1"/><rect x="2.5" y="11.5" width="6" height="6" rx="1"/><rect x="11.5" y="11.5" width="6" height="6" rx="1"/></svg>'
+  const picker = document.createElement('dialog')
+  picker.id = 'beeldKeuze'
+  picker.setAttribute('aria-labelledby', 'beeldVraag')
+  picker.innerHTML = `<div class="beeldKop"><strong id="beeldVraag"></strong><button class="tool" aria-label="Sluiten" data-close>${ico('close')}</button></div><div class="beeldLijst"></div>`
+  document.body.append(picker)
+  const list = picker.lastElementChild
+  let slot, restore
+
+  // Een bouwblad kan op verschillende plekken zijn uitgesneden. Behoud de uitsnede,
+  // maar laad voor een voorbeeld alleen de zichtbare rijen en een kleine marge.
+  const previews = new IntersectionObserver(
+    (entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting || !picker.open || !target.isConnected) continue
+        previews.unobserve(target)
+        const u = C[chosen].uses[+target.parentElement.value]
+        target.innerHTML = med(u, false, true)
+      }
+    },
+    { root: list, rootMargin: '90px' },
+  )
+  function openPicker(select) {
+    slot = select
+    const d = C[chosen],
+      pair = select.closest('[data-frame]')
+    $('beeldVraag').textContent = pair
+      ? 'Kies beeld ' + (pair.dataset.frame === '0' ? 'A' : 'B')
+      : 'Kies een beeld'
+    list.innerHTML = Plek.beelden(d)
+      .map((i, n) => {
+        const u = d.uses[i],
+          s = S[u.ref],
+          active = +select.value === i
+        const meta = [
+          s.code,
+          toonBlad(u) ? 'Aangegeven op het blad' : u.crop?.length ? 'Uitsnede' : '',
+          u.role || s.kind,
+        ]
+          .filter(Boolean)
+          .join(' · ')
+        return `<button value="${i}" ${active ? 'aria-current="true" autofocus' : ''}>
+       <span class="beeldMini" aria-hidden="true"></span>
+       <span><b>${esc(sourceTitle(s))}</b><small>${esc(meta)}</small></span>
+       ${active ? '<svg class="ic" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 5 5 9-10"/></svg>' : '<small aria-hidden="true">' + (n + 1) + '</small>'}
+     </button>`
+      })
+      .join('')
+    picker.showModal()
+    list.querySelector('[aria-current]').scrollIntoView({ block: 'center' })
+    for (const el of list.querySelectorAll('.beeldMini')) previews.observe(el)
+  }
+  picker.addEventListener('close', () => {
+    if (picker.open) return
+    previews.disconnect()
+    list.replaceChildren()
+    slot = null
+  })
+  picker.addEventListener('click', (e) => {
+    if (e.target === picker) {
+      picker.close()
+      return
+    }
+    const button = e.target.closest('.beeldLijst button')
+    if (!button) return
+    picker.close()
+    if (slot.value === button.value) return
+    slot.value = button.value
+    if (slot.closest('.film')) remember(slot.previousElementSibling, roomLink(C[chosen], +slot.value))
+    slot.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  list.addEventListener('keydown', (e) => {
+    const btn = e.target.closest('button')
+    if (!btn) return
+    const next = {
+      ArrowDown: btn.nextElementSibling,
+      ArrowUp: btn.previousElementSibling,
+      Home: list.firstElementChild,
+      End: list.lastElementChild,
+    }
+    if (!Object.hasOwn(next, e.key)) return
+    e.preventDefault()
+    next[e.key]?.focus()
+  })
+  function enhance() {
+    for (const select of place.querySelectorAll('[data-image-slot]:not([hidden])')) {
+      const film = select.closest('.selectSlide'),
+        active = document.activeElement === select
+      const button = document.createElement('button')
+      button.setAttribute('aria-haspopup', 'dialog')
+      button.setAttribute('aria-controls', picker.id)
+      const u = C[chosen].uses[+select.value],
+        s = S[u.ref]
+      if (film) {
+        const count = select.selectedIndex + 1 + ' / ' + select.length
+        button.className = 'selectSlide'
+        button.innerHTML = raster + count
+        button.title = 'Kies een beeld'
+        button.setAttribute('aria-label', 'Kies een beeld, ' + count)
+        film.replaceWith(button, select)
+      } else {
+        const label = select.dataset.imageSlot
+        button.className = 'kiesPaar'
+        button.title = 'Kies ' + label.toLowerCase()
+        const name = [
+          s.kind,
+          s.code,
+          toonBlad(u) ? 'Aangegeven op het blad' : u.crop?.length ? 'Uitsnede' : '',
+        ]
+          .filter(Boolean)
+          .join(' · ')
+        button.innerHTML = `<b>${label.slice(-1)}</b><span>${esc(name)}</span>${ico('right')}`
+        button.setAttribute('aria-label', button.title + ', ' + name)
+        select.before(button)
+      }
+      select.hidden = true
+      button.onclick = () => openPicker(select)
+      if (active) button.focus({ preventScroll: true })
+    }
+    for (const btn of place.querySelectorAll('.pin')) {
+      btn.setAttribute('aria-controls', 'point' + btn.dataset.detail)
+      btn.title = btn.getAttribute('aria-label')
+    }
+    for (const btn of place.querySelectorAll('.print,.fullscreen'))
+      btn.setAttribute('aria-haspopup', 'dialog')
+  }
+  // De bestaande vergelijker vervangt alleen #pairing, ook na wisselen op mobiel.
+  const pairObserver = new MutationObserver(enhance)
+  function remember(el, hash) {
+    restore = {
+      hash,
+      top: el.getBoundingClientRect().top,
+      mini: el.classList.contains('beeldVak'),
+      index: [...el.parentElement.children].indexOf(el),
+    }
+  }
+  place.addEventListener(
+    'click',
+    (e) => {
+      const link = e.target.closest('.film a')
+      if (link && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+        if (link.matches('.beeldVak[aria-current]')) {
+          e.preventDefault()
+          return
+        }
+        remember(link, link.hash)
+      }
+    },
+    true,
+  )
+  // Alleen een horizontale veeg over de afdruk wisselt van beeld. De pagina
+  // blijft verticaal schuifbaar en twee vingers blijven voor browserzoom.
+  let sleep,
+    slikKlik = false
+  function wissel(richting) {
+    place.querySelector(richting > 0 ? '.film>.icon:last-child' : '.film>.icon:first-of-type')?.click()
+  }
+  place.addEventListener('keydown', (e) => {
+    if (
+      e.altKey ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.shiftKey ||
+      !e.target.closest('.photoplate .print,.film a,.film button')
+    )
+      return
+    if (!['ArrowLeft', 'ArrowRight'].includes(e.key) || !place.querySelector('.film')) return
+    e.preventDefault()
+    wissel(e.key === 'ArrowRight' ? 1 : -1)
+  })
+  function stopSleep() {
+    if (sleep) sleep.el.style.transform = ''
+    sleep = null
+  }
+  place.addEventListener('pointerdown', (e) => {
+    slikKlik = false
+    stopSleep()
+    const el = e.target.closest('.photoplate .print')
+    if (e.pointerType !== 'touch' || !e.isPrimary || !el || !place.querySelector('.film')) return
+    sleep = { el, id: e.pointerId, x: e.clientX, y: e.clientY, horizontaal: false }
+    el.setPointerCapture(e.pointerId)
+  })
+  place.addEventListener('pointermove', (e) => {
+    if (!sleep || sleep.id !== e.pointerId) return
+    const dx = e.clientX - sleep.x,
+      dy = e.clientY - sleep.y
+    if (!sleep.horizontaal) {
+      if (Math.abs(dx) + Math.abs(dy) < 8) return
+      if (Math.abs(dy) > Math.abs(dx)) return stopSleep()
+      sleep.horizontaal = true
+    }
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      sleep.el.style.transform = `translateX(${Math.max(-46, Math.min(46, dx * 0.32))}px)`
+  })
+  place.addEventListener('pointerup', (e) => {
+    if (!sleep || sleep.id !== e.pointerId) return
+    const { el, x, horizontaal } = sleep,
+      dx = e.clientX - x,
+      oud = el.style.transform
+    stopSleep()
+    if (!horizontaal) return
+    slikKlik = true
+    if (Math.abs(dx) >= 42) {
+      wissel(dx < 0 ? 1 : -1)
+      Finesse.animate(
+        place.querySelector('.original .print'),
+        [
+          { transform: `translateX(${dx < 0 ? 18 : -18}px)`, opacity: 0.8 },
+          { transform: 'none', opacity: 1 },
+        ],
+        160,
+      )
+    } else if (oud) Finesse.animate(el, [{ transform: oud }, { transform: 'none' }], 145)
+  })
+  for (const event of ['pointercancel', 'lostpointercapture']) place.addEventListener(event, stopSleep)
+  place.addEventListener(
+    'click',
+    (e) => {
+      if (slikKlik && e.detail && e.target.closest('.original')) {
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        slikKlik = false
+      }
+    },
+    true,
+  )
+  function page() {
+    stopSleep()
+    pairObserver.disconnect()
+    picker.close()
+    const previous = restore
+    restore = null
+    if (place.hidden) return
+    const pair = $('pairing')
+    if (pair) pairObserver.observe(pair.parentElement, { childList: true })
+    enhance()
+    if (previous?.hash === location.hash) {
+      const el = previous.mini
+        ? place.querySelector('.beeldVak[aria-current]')
+        : place.querySelector('.film')?.children[previous.index]
+      if (el) {
+        window.scrollBy(0, el.getBoundingClientRect().top - previous.top)
+        el.focus({ preventScroll: true })
+      }
+    }
+  }
+
+  // Vanuit Vergelijk doorloop je in de grote weergave precies dit paar.
+  // De gewone kijker behoudt zijn eigen album, zoom, gebaren en bronlinks.
+  document.addEventListener('click', (e) => {
+    const frame = e.target.closest('#pairing [data-image]')?.closest('[data-frame]')
+    const tram = e.target.closest('.photoPair [data-image]')?.closest('.photoPair')
+    if (!viewer.open || (!frame && !tram)) return
+    if (tram) {
+      album = [...tram.querySelectorAll('[data-tram-photo]')].map((el) => ({ ref: el.value }))
+      idx = [...tram.children].findIndex((x) => x.contains(e.target))
+    } else {
+      album = [...$('pairing').querySelectorAll('[data-image-slot]')].map(
+        (el) => C[chosen].uses[+el.value],
+      )
+      idx = +frame.dataset.frame
+    }
+    $('progress').textContent = idx + 1 + ' / ' + album.length
+  })
+  for (const [id, icon, key] of [
+    ['prev', 'left', 'ArrowLeft'],
+    ['next', 'right', 'ArrowRight'],
+    ['less', 'minus'],
+    ['more', 'plus'],
+  ]) {
+    const btn = $(id)
+    btn.innerHTML = ico(icon)
+    btn.title = btn.getAttribute('aria-label')
+    if (key) btn.setAttribute('aria-keyshortcuts', key)
+  }
+  const close = viewer.querySelector('[data-close]')
+  close.before($('whole'))
+  close.autofocus = true
+  close.setAttribute('aria-label', 'Sluiten')
+  close.title = 'Sluiten (Esc)'
+  close.innerHTML = ico('close')
+  return { page }
+})()
+
+const Tabellen = (() => {
+  const sorteer = new Intl.Collator('nl', { numeric: true, sensitivity: 'base' })
+  const row = document.createElement('dialog')
+  row.id = 'record'
+  row.ariaLabel = 'Alle kolommen van de gekozen rij'
+  document.body.append(row)
+  let active = null
+  function load(k) {
+    return Promise.resolve(D[k].rows)
+  }
+  function state() {
+    if (current !== 'reader' || !active?.root.isConnected) return
+    const { q, pg, dir, sort } = active
+    return { q, pg, dir, sort }
+  }
+  function cell(x) {
+    if (!x) return '<span class="blank">—</span>'
+    if (has(C, x)) return `<a href="#${esc(x)}">${esc(x)}</a>`
+    if (has(S, x)) return `<a href="#bronnen/${encodeURIComponent(x)}">${esc(x)}</a>`
+    if (/^https?:\/\//i.test(x)) return ext(x, 'Open link')
+    return esc(x)
+  }
+  function showRecord(head, values, n) {
+    row.innerHTML = `<div><b>Rij ${n}</b><button class="tool" aria-label="Sluiten" data-close>${ico('close')}</button></div><dl>${head.map((h, i) => `<dt>${esc(h)}</dt><dd>${cell(values[i])}</dd>`).join('')}</dl>`
+    row.showModal()
+  }
+  function open(k, restore) {
+    active = null
+    if (!has(gegevens, k)) return
+    const doc = $('reader'),
+      [, n, cols] = gegevens[k]
+    const root = document.createElement('section')
+    root.className = 'reading dataset'
+    const st = (active = { root, q: '', pg: 0, dir: 1, sort: -1, ...restore?.csv })
+    doc.querySelector(':scope>.links')?.remove()
+    doc.querySelector(':scope>p')?.remove()
+    root.innerHTML = `<div class="datasetInfo"><span>CSV　·　${n} rijen　·　${cols} kolommen</span><button data-csv="${esc(k)}">${ico('down')} Download CSV</button></div>
+     <div class="tableFilter"><input type="search" aria-label="Zoek in alle rijen" placeholder="Zoek in alle rijen…" value="${esc(st.q)}"><small aria-live="polite">Laden…</small></div>
+     <div class="scroll" tabindex="0" role="region" aria-label="Gegevenstabel, scroll voor meer kolommen"><table><thead></thead><tbody></tbody></table></div>
+     <div class="tableFoot"><span>Kies een rijnummer voor alle kolommen.</span><button class="plain" aria-label="Vorige rijen">${ico('left')}</button><b></b><button class="plain" aria-label="Volgende rijen">${ico('right')}</button></div>`
+    doc.append(root)
+    load(k).then(
+      (rows) => {
+        if (st !== active || !root.isConnected) return
+        const [head, ...data] = rows,
+          search = data.map((x) => compact(x.join(' '))),
+          count = 32
+        const table = root.querySelector('table'),
+          wrap = table.parentNode,
+          filter = root.querySelector('input')
+        const foot = root.querySelector('.tableFoot'),
+          [prev, next] = foot.querySelectorAll('button')
+        table.tHead.innerHTML =
+          '<tr><th scope="col">Rij</th>' +
+          head
+            .map(
+              (h, i) =>
+                `<th scope="col"><button data-sort="${i}" class="plain">${esc(h)}${ico('down')}</button></th>`,
+            )
+            .join('') +
+          '</tr>'
+        function render() {
+          const terms = compact(st.q) ? norm(st.q).split(' ') : []
+          const ids = data.map((_, i) => i).filter((i) => tested(search[i], terms))
+          if (st.sort !== -1)
+            ids.sort((a, b) => st.dir * sorteer.compare(data[a][st.sort], data[b][st.sort]))
+          for (const btn of table.tHead.querySelectorAll('button')) {
+            const chosen = st.sort === +btn.dataset.sort
+            btn.parentNode.setAttribute(
+              'aria-sort',
+              chosen ? (st.dir > 0 ? 'ascending' : 'descending') : 'none',
+            )
+          }
+          st.pg = Math.min(st.pg, Math.max(0, Math.ceil(ids.length / count) - 1))
+          const start = st.pg * count
+          table.tBodies[0].innerHTML =
+            ids
+              .slice(start, start + count)
+              .map(
+                (i) =>
+                  `<tr><td><button class="plain" aria-label="Toon rij ${i + 1}" data-record="${i}">${i + 1}</button></td>${head.map((_, j) => `<td><div>${cell(data[i][j])}</div></td>`).join('')}</tr>`,
+              )
+              .join('') ||
+            `<tr><td colspan="${cols + 1}">Geen rijen gevonden. <button class="plain" data-reset>Wis zoekterm</button></td></tr>`
+          filter.nextElementSibling.textContent =
+            (ids.length === n ? n : ids.length + ' van ' + n) + ' rijen'
+          prev.disabled = !st.pg
+          next.disabled = start + count >= ids.length
+          foot.querySelector('b').textContent =
+            (ids.length ? st.pg + 1 : 0) + ' / ' + Math.ceil(ids.length / count)
+          wrap.scrollTop = 0
+        }
+        table.onclick = (e) => {
+          const b = e.target.closest('button')
+          if (!b) return
+          const { sort, record } = b.dataset
+          if (sort != null) {
+            st.dir = +sort === st.sort ? -st.dir : 1
+            st.sort = +sort
+            st.pg = 0
+            render()
+          } else if (record != null) showRecord(head, data[+record], +record + 1)
+          else {
+            filter.value = ''
+            filter.oninput()
+            filter.focus()
+          }
+        }
+        filter.oninput = () => {
+          st.q = filter.value
+          st.pg = 0
+          render()
+        }
+        prev.onclick = () => {
+          st.pg--
+          render()
+        }
+        next.onclick = () => {
+          st.pg++
+          render()
+        }
+        render()
+        if (restore?.csv) {
+          wrap.scrollTo(...(restore.tableScroll[0] || [0, 0]))
+          window.scrollTo(0, restore.y)
+        }
+      },
+      () => {
+        if (st !== active) return
+        root.querySelector('.tableFilter').textContent =
+          'De tabel kon niet worden geladen. Het originele CSV-bestand is hierboven beschikbaar.'
+        root.querySelector('.scroll').hidden = root.querySelector('.tableFoot').hidden = true
+      },
+    )
+  }
+  return { open, state }
+})()
+
+// Eén route per geschiedenisregel. Alleen eenvoudige waarden onthouden, geen DOM,
+// beeldbestanden of canvasbuffers. Ook rechtstreeks geopende #links blijven werken.
+const Navigatie = (() => {
+  history.scrollRestoration = 'manual'
+  const bewaard = new Map(),
+    paper = $('paper')
+  const status = document.createElement('span')
+  status.className = 'srWiki'
+  status.setAttribute('role', 'status')
+  document.body.append(status)
+  let id = '',
+    seq = 0,
+    next = null,
+    via = '',
+    focusLink = ''
+  const fields = ['sq', 'kind', 'origin', 'local', 'dq', 'dg']
+  const block = () => $(current === 'story' ? 'place' : current)
+  const all = (selector, root = block()) => Array.from(root?.querySelectorAll(selector) || [])
+  function save() {
+    if (!id || !current) return
+    const target = block()
+    const data = {
+      y: window.scrollY,
+      fields: fields.map((k) => $(k).value),
+      pg: sourcePage,
+      tileMode,
+      group: activeGroup,
+      opens: all('details').map((x) => x.open),
+      collapsed: all('.foldBtn').map((x) => x.ariaExpanded === 'false'),
+      filters: all('.filterTray').map((x) => !x.hidden),
+      tables: all('.tableFilter input').map((x) => x.value),
+      tableScroll: all('.scroll').map((x) => [x.scrollLeft, x.scrollTop]),
+      zoomed: !!target?.querySelector('.original.zoomed'),
+      omgeving: target?.querySelector('.kaartSchakel')?.getAttribute('aria-pressed'),
+      tramSide: target?.querySelector('.photoPair')?.dataset.front,
+      focusLink,
+      csv: Tabellen.state(),
+    }
+    bewaard.delete(id)
+    bewaard.set(id, data)
+    if (bewaard.size > 40) bewaard.delete(bewaard.keys().next().value)
+    focusLink = ''
+  }
+  function start() {
+    if (!history.state?.wiki) {
+      history.replaceState({ wiki: Date.now().toString(36) + '-' + ++seq }, '')
+    }
+    id = history.state.wiki
+    if (next) {
+      fields.forEach((key, i) => ($(key).value = next.fields[i]))
+      sourcePage = next.pg
+      tileMode = next.tileMode
+    }
+    return next
+  }
+  function finish() {
+    const data = next,
+      root = block()
+    next = null
+    if (!root) return
+    if (data) {
+      all('.filterTray').forEach((el, i) => {
+        el.hidden = !data.filters[i]
+        el.previousElementSibling
+          .querySelector('.filterToggle')
+          ?.setAttribute('aria-expanded', String(!el.hidden))
+      })
+      for (const [i, el] of all('.foldBtn').entries())
+        if (data.collapsed[i] && el.ariaExpanded === 'true') el.click()
+      for (const [i, el] of all('details').entries()) if (i < data.opens.length) el.open = data.opens[i]
+      if ($('expand') && current === 'story')
+        $('expand').textContent = all('details').some((x) => !x.open)
+          ? 'Alles uitklappen'
+          : 'Alles inklappen'
+      for (const [i, el] of all('.tableFilter input').entries())
+        if (data.tables[i]) {
+          el.value = data.tables[i]
+          el.dispatchEvent(new Event('input', { bubbles: true }))
+        }
+      if (data.zoomed && current === 'story') $('enlarge')?.click()
+      const schakel = root.querySelector('.kaartSchakel')
+      if (schakel && data.omgeving && data.omgeving !== schakel.getAttribute('aria-pressed'))
+        schakel.click()
+      if (data.tramSide === '1') root.querySelector('.pairMobile button:last-child')?.click()
+      for (const [i, el] of all('.scroll').entries())
+        if (data.tableScroll[i]) el.scrollTo(...data.tableScroll[i])
+      // De registertellers en paginakeuze werken na een mutatie in dezelfde microtaak.
+      const token = id
+      queueMicrotask(() => {
+        if (id === token) window.scrollTo(0, data.y)
+      })
+    }
+    const keyboard = document.documentElement.dataset.input === 'keyboard'
+    if (via) {
+      status.textContent = document.title
+      const dest =
+        data?.focusLink && all('a[href]').find((a) => a.getAttribute('href') === data.focusLink)
+      if (keyboard && via !== 'film' && via !== 'tab') {
+        const head = dest || root.querySelector('h1') || root
+        if (!head.matches('a,button')) head.tabIndex = -1
+        head.focus({ preventScroll: true })
+      }
+      if (!data && !keyboard && via !== 'film' && current !== 'spatial' && current !== 'atlas') {
+        const content =
+          current === 'story'
+            ? root.querySelector('.roomContent')
+            : root.querySelector('.reading,#directory,#documents,#sources,#deelInhoud')
+        if (content)
+          Finesse.animate(
+            content,
+            [
+              { opacity: 0.78, transform: 'translateY(3px)' },
+              { opacity: 1, transform: 'none' },
+            ],
+            145,
+          )
+      }
+    }
+    via = ''
+    updateProgress()
+  }
+  function navigate(source, hash) {
+    save()
+    if (hash) history.pushState(null, '', hash)
+    via = source
+    next = bewaard.get(history.state?.wiki)
+    for (const dlg of document.querySelectorAll('dialog[open]')) dlg.close()
+    route()
+  }
+  function fromHistory() {
+    if (id && history.state?.wiki === id) return
+    navigate('history')
+  }
+  window.addEventListener('popstate', fromHistory)
+  window.addEventListener('hashchange', fromHistory)
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+    const link = e.target.closest('a[href^="#"]:not([target]):not([download])')
+    if (!link || !link.hash) return
+    e.preventDefault()
+    if (link.hash === location.hash) {
+      document.querySelectorAll('dialog[open]').forEach((x) => x.close())
+      window.scrollTo(0, 0)
+      return
+    }
+    focusLink = link.getAttribute('href')
+    const tab = link.closest('.roomTabs,.deelTabs,#browseModes')
+    const running = link.closest('.deelBladen') || tab?.matches('.deelTabs')
+    const links = running && $('building').querySelector('.deelTabs')
+    const y = window.scrollY
+    // De plakkende tabs schuiven mee. De kop behoudt zijn plek in de pagina.
+    const begin = links
+      ? Math.max(
+          0,
+          links.previousElementSibling.getBoundingClientRect().bottom +
+            y +
+            parseFloat(getComputedStyle(links).marginTop) -
+            $('bookbar').getBoundingClientRect().height,
+        )
+      : 0
+    navigate(link.closest('.film') ? 'film' : tab ? 'tab' : 'link', link.hash)
+    if (links) window.scrollTo(0, tab ? Math.min(begin, y) : begin)
+  })
+  const progress = document.createElement('span')
+  progress.id = 'readProgress'
+  progress.ariaHidden = 'true'
+  $('bookbar').append(progress)
+  const brand = $('bookbar').querySelector('.wordmark')
+  let scheduled = 0
+  function paintProgress() {
+    scheduled = 0
+    const readable = current === 'story' || current === 'reader'
+    const max = readable ? document.documentElement.scrollHeight - innerHeight : 0
+    const y = window.scrollY
+    const label =
+      readable && y > 135
+        ? current === 'story'
+          ? C[chosen].title
+          : $('reader').querySelector('h1')?.textContent
+        : ''
+    if (brand.textContent !== (label || 'Station Nijmegen')) {
+      brand.textContent = label || 'Station Nijmegen'
+      brand.ariaLabel = label ? 'Terug naar boven · ' + label : 'Station Nijmegen, naar de hal'
+    }
+    const hash = label ? location.hash : '#B1-04'
+    if (brand.getAttribute('href') !== hash) brand.setAttribute('href', hash)
+    progress.style.transform = 'scaleX(' + (max > 200 ? Math.min(1, Math.max(0, y / max)) : 0) + ')'
+  }
+  function updateProgress() {
+    if (!scheduled) scheduled = requestAnimationFrame(paintProgress)
+  }
+  new ResizeObserver(updateProgress).observe(paper)
+  addEventListener('scroll', updateProgress, { passive: true })
+  return { start, finish, navigate }
+})()
+
 route()
