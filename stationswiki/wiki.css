@@ -4373,7 +4373,7 @@ body.noTree > #mast {
 #mast:not(.justTree) #wideNav #tabRooms[aria-current],
 #roomTree a[aria-current] {
   background: var(--tint);
-  color: #105746;
+  color: var(--teal);
   font-weight: 600;
 }
 #mast #wideNav a[aria-current] svg {
@@ -6035,8 +6035,12 @@ dialog::backdrop {
 #place .notitie .prose > ul {
   padding-left: 20px;
 }
-body[data-readable='false'] #letters {
+#letters i,
+body[data-readable='false'] #letters span {
   display: none;
+}
+body[data-readable='false'] #letters i {
+  display: inline-flex;
 }
 .noTree #quickSearch {
   display: inline-grid;
@@ -6327,7 +6331,7 @@ code {
   transition-timing-function: ease, var(--ease-drawer), linear, linear;
 }
 #find:not([open]),
-#readingPrefs:not(:popover-open) {
+#readingPrefs:not([open]) {
   opacity: 0;
   transform: scale(0.977);
 }
@@ -6347,7 +6351,7 @@ code {
   background-color: transparent;
 }
 @starting-style {
-  #readingPrefs:popover-open,
+  #readingPrefs[open],
   #find[open] {
     transform: scale(0.977);
     opacity: 0;
@@ -7658,8 +7662,7 @@ code {
   top: calc(var(--header) + env(safe-area-inset-top));
   border-bottom: 1px solid var(--rule);
 }
-#paper .counter .regJump,
-#paper #switchGallery {
+#paper .counter .regJump {
   color: var(--teal);
   font-size: 13px;
   border: 0;
@@ -7675,13 +7678,6 @@ code {
 #paper #catalog .regJump {
   width: 90px;
 }
-#paper #switchGallery {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 8px;
-}
-#switchGallery .ic,
 #library .glassNews .ic {
   width: 16px;
   height: 16px;
@@ -8026,8 +8022,7 @@ code {
     opacity: 1;
   }
   #paper #directory .roomgrid a:last-child:hover,
-  #paper .counter .regJump:hover,
-  #paper #switchGallery:hover {
+  #paper .counter .regJump:hover {
     background-color: var(--tint);
     color: var(--teal);
   }
@@ -11887,9 +11882,6 @@ body.plek #paper #place .roomTabs {
   #bookbar .barTools #pageLink {
     display: none;
   }
-  body[data-readable='false'] #bookbar .barTools #pageLink {
-    display: grid;
-  }
   #phoneNav {
     --icoon: 22px;
     display: grid;
@@ -12510,6 +12502,1207 @@ body.plek #paper #place .roomTabs {
 @media (prefers-reduced-motion: reduce) {
   #find .zoekveld button {
     transition: none;
+  }
+}
+
+/* Papier, paneel en verhoogde bediening delen hetzelfde palet.
+   De gekozen stand en de effectieve systeemkleur zijn afzonderlijk opgeslagen. */
+:root {
+  --raised: #fff;
+  --control: #f0f3f1;
+  --choice: #fff;
+  --pressed: #e2eee8;
+  --edge: #dce4df;
+  --handle: #c3ccc7;
+  --focus: #22826f;
+  --scrim: rgb(8 19 16 / 0.33);
+  --chip-shadow: 0 1px 3px #16282017, 0 0 0 1px #172f2307;
+  --bar: #ffffffef;
+  --bar-line: #1a393021;
+}
+:root[data-theme='dark'] {
+  --page: #131817;
+  --paper: var(--page);
+  --side: #101413;
+  --wash: #212927;
+  --raised: #1b2220;
+  --control: #101514;
+  --choice: #303c38;
+  --pressed: #2b3c36;
+  --edge: #394640;
+  --handle: #61726b;
+  --rule: #303a36;
+  --scrim: rgb(0 5 4 / 0.62);
+  --dark: #f0f5f2;
+  --ink: #dfe7e3;
+  --text: #c7d2cc;
+  --sub: #a1afa9;
+  --idle: var(--sub);
+  --teal: #83d9bb;
+  --accent: var(--teal);
+  --rust: var(--teal);
+  --tint: #213d34;
+  --pale: var(--tint);
+  --secondary: #ebbb83;
+  --linen: #29251f;
+  --gold: #e5c595;
+  --focus: #96e6c8;
+  --foreground: var(--ink);
+  --muted-foreground: var(--sub);
+  --shadow: 0 1px 3px #0002;
+  --lift: 0 4px 16px #0003;
+  --shadow-float: 0 16px 54px #0006, 0 0 0 1px #ffffff08;
+  --chip-shadow: 0 2px 5px #0003, inset 0 0 0 1px #ffffff0f;
+  --bar: #151b19f2;
+  --bar-line: #cedfd523;
+  background: var(--page);
+  accent-color: var(--teal);
+  scrollbar-color: #475750 transparent;
+}
+:root[data-theme='dark'] ::selection {
+  background: #386251;
+  color: var(--dark);
+}
+:focus-visible {
+  outline-color: var(--focus);
+}
+/* Invoer, knoppen en menu’s. Systeemonderdelen gebruiken hetzelfde color-scheme. */
+:where([data-theme='dark']) button {
+  background-color: var(--raised);
+}
+[data-theme='dark'] :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+  color: var(--ink);
+  caret-color: var(--teal);
+  background-color: var(--raised);
+  border-color: var(--edge);
+}
+[data-theme='dark'] input[type='search'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23a1afa9' stroke-width='1.7'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M13 13L18 18'/%3E%3C/svg%3E");
+}
+[data-theme='dark'] select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9'%3E%3Cpath d='M2 2l5 5 5-5' fill='none' stroke='%23adbbb5' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+[data-theme='dark'] input::placeholder {
+  color: var(--sub);
+  opacity: 1;
+}
+[data-theme='dark'] a {
+  text-decoration-color: #547568;
+}
+[data-theme='dark'] dialog {
+  background: var(--raised);
+  border-color: var(--edge);
+}
+[data-theme='dark'] dialog::backdrop {
+  background: var(--scrim);
+}
+[data-theme='dark']
+  :is(.tool, .filterToggle, #bread, .where, .treeTitle, .outlineTitle .ic, #readingPrefs legend) {
+  color: var(--sub);
+}
+[data-theme='dark'] :is(#bread, .where) > span {
+  color: var(--ink);
+}
+[data-theme='dark'] #mast .brand {
+  color: var(--dark);
+}
+[data-theme='dark'] #mast .brand svg,
+[data-theme='dark'] .tool[aria-pressed='true'] {
+  color: var(--teal);
+}
+[data-theme='dark'] #mast :is(.brand small, #searchBtn kbd, #wideNav .ic, #chapters small, summary .ic) {
+  color: var(--sub);
+}
+[data-theme='dark'] #mast :is(#searchBtn, #wideNav a, #roomTree summary, #roomTree a, #chapters a) {
+  color: var(--text);
+}
+[data-theme='dark'] #mast #searchBtn {
+  background: var(--raised);
+  border-color: var(--edge);
+}
+[data-theme='dark'] #mast :is(#indexTree, #roomTree details > div) {
+  border-color: var(--rule);
+}
+[data-theme='dark'] #mast :is(#wideNav a, #roomTree a, #chapters a)[aria-current],
+[data-theme='dark'] .toc button[aria-current] {
+  background: var(--tint);
+  color: var(--teal);
+}
+[data-theme='dark'] #mast :is(#wideNav, #chapters) [aria-current] :is(.ic, small) {
+  color: inherit;
+}
+[data-theme='dark'] .toc button {
+  color: var(--sub);
+  border-color: var(--rule);
+}
+[data-theme='dark'] .toc button[aria-current] {
+  color: var(--teal);
+  border-color: var(--teal);
+}
+[data-theme='dark'] #phoneNav a {
+  color: var(--sub);
+}
+[data-theme='dark'] #phoneNav a[aria-current] {
+  color: var(--teal);
+}
+[data-theme='dark'] :is(#navigationTray, #outlineTray) {
+  background: var(--side);
+}
+[data-theme='dark'] :is(#find, #readingPrefs) {
+  color: var(--ink);
+  background: var(--raised);
+  border-color: var(--edge);
+}
+[data-theme='dark'] #find #q {
+  background: var(--control);
+  color: var(--dark);
+  border-color: var(--edge);
+}
+[data-theme='dark'] #find #q:focus {
+  border-color: #549c82;
+  box-shadow: 0 0 0 2px #76dfb710;
+}
+[data-theme='dark'] #find #q::placeholder {
+  color: var(--sub);
+}
+[data-theme='dark'] #find #searchScope button,
+[data-theme='dark'] #find #results a > .ic:first-child {
+  color: var(--sub);
+}
+[data-theme='dark'] #find #searchScope button[aria-pressed='true'] {
+  color: var(--teal);
+}
+[data-theme='dark'] #find #results mark {
+  background: #295045;
+  color: #b1f1db;
+}
+[data-theme='dark'] #find .keyHelp kbd {
+  background: var(--control);
+  color: var(--text);
+}
+[data-theme='dark'] #find #wisTerm .ic {
+  background: #98afa5;
+  color: #18251f;
+}
+[data-theme='dark'] :is(#tip, #message) {
+  background: #34463f;
+  color: var(--dark);
+  box-shadow: var(--shadow-float);
+}
+@media (max-width: 610px), (max-width: 930px) and (max-height: 520px) {
+  [data-theme='dark'] #find[open],
+  [data-theme='dark'] #find[open]::backdrop {
+    background: var(--page);
+  }
+}
+/* Het zoekvak op de omslag blijft herkenbaar tegen de foto. */
+[data-theme='dark'] #startZoeken {
+  color: var(--ink);
+  background: #233530;
+  box-shadow:
+    inset 0 0 0 1px #a0cebc46,
+    0 2px 6px #05151032;
+}
+[data-theme='dark'] #startZoeken kbd {
+  background: #152420;
+  border-color: #435f53;
+  color: var(--text);
+}
+[data-theme='dark'] #start .voorblad {
+  outline: 1px solid #ffffff0e;
+}
+[data-theme='dark'] #start .startIndex i {
+  background: var(--tint);
+}
+[data-theme='dark'] #start .startKaart span {
+  background: #101f1de8;
+}
+[data-theme='dark'] #paper .shot:not(.unavailable) > span:not(.glassScan) {
+  color: #fff;
+  background: #12372eef;
+}
+/* Registers, hoofdstukken en de bronverwijzingen van een ruimte. */
+[data-theme='dark']
+  :is(
+    .row p,
+    figcaption,
+    .callouts p,
+    .compareNotes p,
+    #paper .counter strong,
+    #paper .docitem,
+    #place .roomContent .lead,
+    #place details summary,
+    .reading summary,
+    #place .leesVerder .oordeel,
+    #reader .reading table th
+  ) {
+  color: var(--text);
+}
+[data-theme='dark']
+  :is(#place .roomTabs a, .foldBtn, #paper .deelPin, .deelBladen a, #paper .deelLink > .ic) {
+  color: var(--sub);
+}
+[data-theme='dark'] #place .roomTabs a[aria-current] {
+  color: var(--teal);
+  border-color: var(--teal);
+}
+[data-theme='dark'] :is(.filterToggle, pre, code, .n, .foot, .glassContents, .tags button, .tags a) {
+  background-color: var(--wash);
+  border-color: var(--edge);
+}
+[data-theme='dark'] :is(.tags a, .tags button, .filterToggle)[aria-current],
+[data-theme='dark'] .filterToggle:is(.set, [aria-expanded='true']) {
+  color: var(--teal);
+  background: var(--tint);
+  border-color: #416858;
+}
+[data-theme='dark']
+  :is(
+    .primary,
+    .action,
+    .readTick[aria-pressed='true'] .ic,
+    .glassToggle[aria-pressed='true'],
+    #levels a[aria-current],
+    #towerStages button[aria-pressed='true']
+  ) {
+  color: #10251c;
+  background: var(--teal);
+}
+[data-theme='dark'] :is(#place .uncertainty, #place .leesVerder .onzeker, .facts .warn, #mapContext) {
+  background: var(--linen);
+  border-color: #594835;
+  color: #e5d6c1;
+}
+[data-theme='dark']
+  :is(#place .uncertainty h3, .uncertainty > span, #place .leesVerder .onzeker > div, #statusPlan) {
+  color: var(--secondary);
+}
+[data-theme='dark'] .facts b,
+[data-theme='dark'] #place .checks li::marker {
+  color: var(--teal);
+}
+[data-theme='dark'] #reader .reading table {
+  background: var(--page);
+}
+[data-theme='dark'] :is(th, td) {
+  border-color: var(--rule);
+}
+[data-theme='dark'] th,
+[data-theme='dark'] #reader:has(.railMedia) th {
+  background: var(--wash);
+  color: var(--ink);
+}
+[data-theme='dark'] #reader:has(.railMedia) tr:nth-child(odd) td {
+  background: var(--raised);
+}
+[data-theme='dark'] #paper .tableFilter input {
+  background-color: var(--raised);
+  border-color: var(--edge);
+}
+[data-theme='dark'] #paper .dataset .scroll {
+  scrollbar-color: var(--edge) transparent;
+}
+[data-theme='dark']
+  :is(
+    #paper .deelFoto,
+    #place .beeldVak,
+    .original,
+    .mount,
+    .thumbnail,
+    .shot,
+    #sources .row .shot,
+    #mediaList .row .shot,
+    .locator
+  ) {
+  background-color: var(--wash);
+}
+[data-theme='dark'] #paper .deelFoto > .ic {
+  color: var(--secondary);
+}
+[data-theme='dark'] #paper #place .photoplate .film .selectSlide {
+  color: var(--text);
+}
+[data-theme='dark'] #place .pin .number,
+[data-theme='dark'] #place .callouts [aria-expanded='true'] .number,
+[data-theme='dark'] #place [data-detail].linked .number {
+  color: #fff;
+  background: #126048;
+}
+[data-theme='dark'] #place .pin:not([aria-pressed='true']) .number {
+  color: #17392c;
+  background: #eef6f2;
+}
+[data-theme='dark'] #book .switches,
+[data-theme='dark'] #panoramaTabs {
+  background: var(--control);
+}
+[data-theme='dark'] #panoramaTabs button {
+  color: var(--sub);
+}
+[data-theme='dark'] #book .switches [aria-pressed='true'],
+[data-theme='dark'] #panoramaTabs [aria-pressed='true'] {
+  color: var(--teal);
+  background: var(--choice);
+  box-shadow: var(--chip-shadow);
+}
+/* De maquette krijgt minder helderheid. Archiefbeelden houden hun originele kleuren. */
+[data-theme='dark']
+  :is(
+    #planCanvas,
+    #overview,
+    .locator canvas,
+    .startKaart canvas,
+    #openPanorama canvas,
+    .deelKaart canvas
+  ) {
+  filter: brightness(0.81);
+}
+[data-theme='dark'] #outline .locator canvas,
+[data-theme='dark'] #book .desk {
+  border-color: var(--rule);
+}
+[data-theme='dark'] :is(.chartTools, .chartTools button, #plot #priorFrame, #mapLabel) {
+  background: var(--raised);
+  color: var(--ink);
+  border-color: var(--edge);
+}
+[data-theme='dark'] #mapLabel {
+  background: #0d1916ef;
+  color: white;
+}
+[data-theme='dark'] #spatial :is(#stationFit, #cutaway, #storey, #region, #mapSelect),
+[data-theme='dark'] .indexPane.searching #mapLocations {
+  background-color: var(--raised);
+  color: var(--ink);
+}
+[data-theme='dark'] :is(#mapLocations button span, #selection small, #paper .carton) {
+  color: var(--sub);
+}
+[data-theme='dark'] #mapLocations {
+  scrollbar-color: var(--edge) transparent;
+}
+[data-theme='dark'] :is(#mapLocations button[aria-current], #mapLocations button[aria-current] span) {
+  color: var(--teal);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-theme='dark']
+    :is(
+      button:enabled:not(.plain, .primary, .shot, [aria-current]),
+      #mast #wideNav a,
+      #mast #chapters a,
+      #roomTree a,
+      #roomTree summary,
+      .tool,
+      #results a,
+      #book .docitem,
+      #spatial .chartTools button,
+      #mapLocations button
+    ):hover {
+    background-color: var(--pressed);
+    border-color: #4b6c5e;
+    color: var(--dark);
+  }
+  [data-theme='dark'] #reader .reading table tr:hover td,
+  [data-theme='dark'] #startZoeken:hover {
+    background: var(--pressed);
+  }
+}
+
+/* Eén keuzeveld voor de weergave en de gezichtspunten van de maquette. */
+#letters i .ic path {
+  fill: currentColor;
+  fill-rule: evenodd;
+}
+#readingPrefs {
+  inset: var(--top, 60px) var(--right, 12px) auto auto;
+  width: min(340px, calc(100vw - 18px));
+  padding: 12px 17px 15px;
+  max-height: calc(100dvh - var(--top, 60px) - 12px);
+  border-color: var(--rule);
+  background: var(--raised);
+  border-radius: 16px;
+  box-shadow: var(--shadow-float);
+}
+#readingPrefs::backdrop {
+  background: transparent;
+}
+#readingPrefs .prefTitle {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  color: var(--dark);
+}
+#readingPrefs legend {
+  font-weight: 550;
+  color: var(--text);
+  padding: 0;
+}
+#readingPrefs .prefFoot {
+  margin-top: 16px;
+  padding-top: 9px;
+  border-top: 1px solid var(--rule);
+}
+#readingPrefs .prefFoot button {
+  font-size: 13px;
+  font-weight: 520;
+  color: var(--teal);
+}
+#readingPrefs .themeLine button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+#readingPrefs .themeLine :is(i, .ic) {
+  width: 16px;
+  height: 16px;
+}
+#readingPrefs .themeLine [value='dark'] .ic {
+  stroke-width: 1.75;
+}
+#mapHelp .uitlegRij {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+}
+#mapHelp .uitlegRij > i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  background: var(--tint);
+  color: var(--teal);
+  border-radius: 11px;
+}
+#mapHelp .uitlegRij .ic {
+  width: 18px;
+  height: 18px;
+}
+#mapHelp .uitlegRij strong {
+  color: var(--dark);
+  font: 590 15px/1.45 var(--sans);
+}
+#mapHelp p {
+  margin: 4px 0 0;
+  color: var(--text);
+  font: 425 15px/1.5 var(--sans);
+}
+#mapHelp details {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  padding: 0;
+  background: none;
+}
+#mapHelp details p {
+  margin: 0 0 13px;
+}
+#mapHelp summary {
+  padding: 12px 0;
+  min-height: 48px;
+  color: var(--teal);
+  font: 540 15px/1.4 var(--sans);
+}
+#readingPrefs .optionLine {
+  display: flex;
+  padding: 3px;
+  position: relative;
+  isolation: isolate;
+  border-radius: 11px;
+  background: var(--control);
+}
+#readingPrefs .optionLine button {
+  color: var(--sub);
+  padding-inline: 3px;
+  min-height: 36px;
+  font-size: 13px;
+  font-weight: 510;
+  border-radius: 8px;
+  line-height: 1.2;
+}
+#readingPrefs .optionLine [aria-pressed='true'] {
+  color: var(--teal);
+  font-weight: 620;
+  background: var(--choice);
+  box-shadow: var(--chip-shadow);
+}
+/* De ondergrond beweegt mee, de labels blijven stil. Tweede en derde positie
+   worden door de werkelijke selectie bepaald, ook na herstel van voorkeuren. */
+@supports selector(:has(*)) {
+  #readingPrefs .optionLine,
+  #panoramaTabs {
+    --delen: 3;
+    --stap: 0;
+    isolation: isolate;
+  }
+  #readingPrefs .optionLine:has(:nth-child(2):last-child) {
+    --delen: 2;
+  }
+  :is(#readingPrefs .optionLine, #panoramaTabs):has(> :nth-child(2)[aria-pressed='true']) {
+    --stap: 1;
+  }
+  :is(#readingPrefs .optionLine, #panoramaTabs):has(> :nth-child(3)[aria-pressed='true']) {
+    --stap: 2;
+  }
+  #readingPrefs .optionLine::before,
+  #panoramaTabs::before,
+  .beeldStand::before {
+    content: '';
+    position: absolute;
+    inset: 3px auto 3px 3px;
+    width: calc((100% - 6px) / var(--delen));
+    border-radius: 8px;
+    background: var(--choice);
+    box-shadow: var(--chip-shadow);
+    z-index: -1;
+    pointer-events: none;
+    transform: translateX(calc(var(--stap) * 100%));
+    transition: transform 205ms var(--ease-out);
+  }
+  #readingPrefs .optionLine button[aria-pressed],
+  #paper #panoramaTabs button[aria-pressed] {
+    flex: 1;
+    background: none;
+    box-shadow: none;
+  }
+  #paper #panoramaTabs {
+    gap: 0;
+    min-width: min(306px, calc(100% - 24px));
+  }
+  #paper #panoramaTabs button {
+    flex-basis: 0;
+    padding-inline: 5px;
+  }
+  #panoramaTabs::before {
+    background: #185e53;
+  }
+  [data-theme='dark'] #panoramaTabs::before {
+    background: var(--choice);
+  }
+}
+.beeldStand {
+  display: inline-flex;
+  position: relative;
+  flex: none;
+  isolation: isolate;
+  --delen: 2;
+  --stap: 0;
+  background: var(--control);
+  border-radius: 11px;
+  padding: 3px;
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+.beeldStand:has(> :last-child[aria-pressed='true']) {
+  --stap: 1;
+}
+#paper .beeldStand button,
+#place .mediaToolbar .beeldStand button {
+  display: grid;
+  place-items: center;
+  min-height: 32px;
+  width: 38px;
+  min-width: 0;
+  box-shadow: none;
+  border: none;
+  padding: 0;
+  background: none;
+  color: var(--sub);
+  border-radius: 9px;
+  transition:
+    color 130ms ease,
+    transform 120ms var(--ease-out);
+}
+#paper .beeldStand button[aria-pressed='true'],
+#place .mediaToolbar .beeldStand button[aria-pressed='true'] {
+  color: var(--teal);
+}
+#paper .beeldStand button .ic {
+  height: 18px;
+  width: 18px;
+}
+#paper .beeldStand button:active {
+  transform: scale(0.94);
+}
+.fotoGroep {
+  display: none;
+}
+@container (max-width:620px) {
+  #paper #place #mediaList .mediaToolbar {
+    align-items: center;
+    gap: 10px;
+  }
+  #place .mediaToolbar:has(.fotoGroep) .tags {
+    display: none;
+  }
+  #place .mediaToolbar .fotoGroep {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    font-weight: 510;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  #readingPrefs .optionLine button[aria-pressed='false']:hover {
+    color: var(--dark);
+  }
+}
+@media (max-width: 930px) {
+  /* De navigatie blijft boven het thuissymbool en de marker schuift tussen
+    de vijf bestemmingen. Hij volgt ook de terugknop van de browser. */
+  #phoneNav {
+    --rand-l: max(6px, env(safe-area-inset-left));
+    --rand-r: max(6px, env(safe-area-inset-right));
+    --tab: 0;
+    --cel: calc((100% - var(--rand-l) - var(--rand-r)) / 5);
+    padding-inline: var(--rand-l) var(--rand-r);
+    background: var(--bar);
+    box-shadow: 0 -1px 0 var(--bar-line);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    isolation: isolate;
+  }
+  @supports selector(:has(*)) {
+    #phoneNav a i::before {
+      content: none;
+    }
+    #phoneNav:has(a:nth-child(2)[aria-current]) {
+      --tab: 1;
+    }
+    #phoneNav:has(a:nth-child(3)[aria-current]) {
+      --tab: 2;
+    }
+    #phoneNav:has(a:nth-child(4)[aria-current]) {
+      --tab: 3;
+    }
+    #phoneNav:has(a:nth-child(5)[aria-current]) {
+      --tab: 4;
+    }
+    #phoneNav:has(a[aria-current])::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+      width: var(--cel);
+      left: var(--rand-l);
+      top: 4px;
+      height: calc(100% - env(safe-area-inset-bottom) - 8px);
+      background: var(--tint);
+      border-radius: 16px;
+      transform: translateX(calc(100% * var(--tab))) scaleX(0.95);
+      transition: transform 230ms var(--ease-out);
+    }
+  }
+  #phoneNav a {
+    gap: 3px;
+    transition:
+      color 120ms ease,
+      opacity 100ms ease;
+  }
+  #phoneNav a:active i {
+    transform: scale(0.94);
+  }
+  #phoneNav a:active {
+    opacity: 0.7;
+  }
+  #bookbar .barTools .tool,
+  #bookbar #toggleTree,
+  #bookbar #backPage {
+    border-radius: 14px;
+  }
+  #bookbar .barTools .tool:active,
+  #bookbar #toggleTree:active {
+    background: var(--pressed);
+  }
+  #bookbar .strip .wordmark {
+    display: block;
+    align-content: center;
+    min-height: 44px;
+  }
+  /* Onderbladen delen een titelbalk met een sleepvlak. De inhoud scrolt vrij. */
+  html body :is(#readingPrefs, #beeldKeuze, #record, #mapHelp) {
+    --sheet-edge: max(18px, env(safe-area-inset-left), env(safe-area-inset-right));
+    --sheet-gap: max(12px, env(safe-area-inset-bottom));
+    position: fixed;
+    inset: auto 0 0;
+    margin: 0 auto;
+    width: min(100%, 520px);
+    max-width: 100%;
+    border: 0;
+    border-radius: 23px 23px 0 0;
+    padding: 0 0 var(--sheet-gap);
+    max-height: calc(100dvh - max(14px, env(safe-area-inset-top)));
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--raised);
+    box-shadow: var(--shadow-float);
+  }
+  html body #beeldKeuze {
+    overflow: hidden;
+  }
+  html body dialog.meeschuiven {
+    transition: none !important;
+  }
+  html body :is(#readingPrefs, #beeldKeuze, #record, #mapHelp)::backdrop {
+    background: var(--scrim);
+  }
+  html body :is(#readingPrefs, #beeldKeuze, #record, #mapHelp) > :first-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    flex: none;
+    min-height: 61px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    background: var(--raised);
+    padding: 13px var(--sheet-edge) 4px;
+    cursor: grab;
+    font: 600 17px/1.2 var(--sans);
+    color: var(--dark);
+    letter-spacing: -0.02em;
+  }
+  :is(#readingPrefs, #beeldKeuze, #record, #mapHelp) > :first-child::before {
+    content: '';
+    width: 36px;
+    height: 5px;
+    border-radius: 5px;
+    background: var(--handle);
+    position: absolute;
+    top: 7px;
+    left: calc(50% - 18px);
+  }
+  :is(#readingPrefs, #beeldKeuze, #record, #mapHelp) > :first-child .tool {
+    margin: 0 -8px 0 auto;
+    min-width: 44px;
+    min-height: 44px;
+    position: relative;
+    isolation: isolate;
+    color: var(--text);
+    border-radius: 50%;
+  }
+  :is(#readingPrefs, #beeldKeuze, #record, #mapHelp) > :first-child .tool::before {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    z-index: -1;
+    background: var(--wash);
+    border-radius: 50%;
+  }
+  :is(#readingPrefs, #beeldKeuze, #record, #mapHelp) > :first-child .tool .ic {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2;
+  }
+  #readingPrefs fieldset,
+  #readingPrefs .prefFoot,
+  #mapHelp > :not(.line) {
+    margin-inline: var(--sheet-edge);
+  }
+  #readingPrefs fieldset {
+    margin-top: 12px;
+  }
+  #readingPrefs fieldset:first-of-type {
+    margin-top: 1px;
+  }
+  #readingPrefs legend {
+    font-size: 14px;
+  }
+  #readingPrefs .optionLine button {
+    min-height: 44px;
+    font-size: 14px;
+  }
+  #readingPrefs .prefFoot {
+    padding-top: 4px;
+    margin-top: 12px;
+  }
+  #readingPrefs .prefFoot button {
+    min-height: 44px;
+    font-size: 14px;
+  }
+  #beeldKeuze .beeldLijst {
+    padding: 7px 10px 6px;
+  }
+  #beeldKeuze .beeldLijst button {
+    border-radius: 12px;
+  }
+  #mapHelp .uitlegRij:last-of-type {
+    padding-bottom: 18px;
+  }
+  #mapHelp,
+  #record,
+  #readingPrefs {
+    scroll-padding-top: 63px;
+  }
+  #paper :is(.deelTabs, .roomTabs, #browseModes) a {
+    min-height: 46px;
+    scroll-margin-inline: 18px;
+  }
+  #paper #panoramaTabs button {
+    min-height: 44px;
+  }
+  #paper #panoramaTabs {
+    border-radius: 12px;
+  }
+  #paper .beeldStand button,
+  #place .mediaToolbar .beeldStand button {
+    min-height: 44px;
+    width: 44px;
+  }
+  #paper #catalog .counter {
+    gap: 4px;
+    margin-top: 8px;
+  }
+  #paper #catalog .regJump {
+    width: 82px;
+    padding-inline: 4px 18px;
+    background-position: right 3px center;
+  }
+  #paper #places .counter .regJump,
+  #paper #places.filtered .counter .regJump {
+    width: 84px;
+    padding-inline: 2px 17px;
+    background-position: right 2px center;
+  }
+  #paper .counter .regJump,
+  #paper #places .counter .regJump,
+  #paper #catalog .regJump {
+    border-radius: 8px;
+  }
+  #paper #places .counter .regJump,
+  #paper #building .terugDelen,
+  #place .beeldActies :is(summary, a),
+  #spatial .maphead #evidence,
+  #spatial .carton button,
+  #legend button,
+  #mapFilters #resetMap,
+  #paper #selection > a,
+  #record [data-close],
+  #paper #pager button {
+    min-height: 44px;
+    align-content: center;
+  }
+  #mapFilters .mapFields select {
+    min-height: 44px;
+  }
+  #plot .chartTools {
+    border-color: var(--edge);
+    border-radius: 13px;
+  }
+  #plot .chartTools button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #paper .filterToggle {
+    border-radius: 10px;
+  }
+  #paper .filterToggle .ic {
+    transition: transform 165ms var(--ease-out);
+  }
+  #paper .filterToggle[aria-expanded='true'] .ic {
+    transform: rotate(90deg);
+  }
+  #paper .filterToggle[aria-expanded='true'],
+  #paper #spatial #evidence[aria-expanded='true'] {
+    background: var(--tint);
+    color: var(--teal);
+  }
+  #paper .filterToggle .ic,
+  #paper #spatial #evidence .ic {
+    flex: none;
+  }
+  #paper .filterLine .filterToggle {
+    flex: none;
+    white-space: nowrap;
+  }
+  #paper #legend button[aria-pressed='true'] {
+    background: var(--tint);
+    box-shadow: inset 0 0 0 1px var(--teal);
+  }
+  #paper #legend button {
+    line-height: 1.35;
+  }
+}
+/* De twee foto’s nemen elk de helft in. De indicator volgt de selectie,
+   ook als de gebruiker via de geschiedenis terugkeert. */
+@media (max-width: 930px) {
+  @supports selector(:has(*)) {
+    #paper :is(.phonePair, .pairMobile).switches {
+      position: relative;
+      isolation: isolate;
+      gap: 0;
+      max-width: 100%;
+      padding: 3px;
+      background: var(--control);
+      border-radius: 12px;
+    }
+    #paper :is(.phonePair, .pairMobile).switches::before {
+      content: '';
+      position: absolute;
+      inset: 3px auto 3px 3px;
+      width: calc(50% - 3px);
+      background: var(--choice);
+      box-shadow: var(--chip-shadow);
+      z-index: -1;
+      border-radius: 9px;
+      transition: transform 185ms var(--ease-out);
+    }
+    #paper :is(.phonePair, .pairMobile).switches:has(> button:last-child[aria-pressed='true'])::before {
+      transform: translateX(100%);
+    }
+    #paper :is(.phonePair, .pairMobile).switches button[aria-pressed] {
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 44px;
+      background: transparent;
+      box-shadow: none;
+      color: var(--sub);
+      padding-inline: 6px;
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+    #paper :is(.phonePair, .pairMobile).switches button[aria-pressed='true'] {
+      color: var(--teal);
+    }
+  }
+}
+@media (max-width: 530px) {
+  @supports selector(:has(*)) {
+    #find #searchScope {
+      position: relative;
+      isolation: isolate;
+      --padding: max(4px, calc(var(--rand) - 6px));
+      --keuze: 0;
+      padding: 2px var(--padding) 4px;
+      gap: 0;
+    }
+    #find #searchScope button {
+      flex: 1 1 0;
+      padding-inline: 0;
+      min-width: 0;
+    }
+    #find #searchScope button::after {
+      content: none;
+    }
+    #find #searchScope:has(> :nth-child(2)[aria-pressed='true']) {
+      --keuze: 1;
+    }
+    #find #searchScope:has(> :nth-child(3)[aria-pressed='true']) {
+      --keuze: 2;
+    }
+    #find #searchScope:has(> :nth-child(4)[aria-pressed='true']) {
+      --keuze: 3;
+    }
+    #find #searchScope::before {
+      content: '';
+      position: absolute;
+      inset: 7px auto 7px var(--padding);
+      width: calc((100% - var(--padding) * 2) / 4);
+      border-radius: 9px;
+      z-index: -1;
+      background: var(--tint);
+      transform: translateX(calc(var(--keuze) * 100%));
+      transition: transform 175ms var(--ease-out);
+    }
+    #find[data-kort] #searchScope {
+      padding-block: 0;
+    }
+    #find[data-kort] #searchScope::before {
+      inset-block: 5px;
+    }
+  }
+}
+@media (max-width: 365px) {
+  #phoneNav {
+    --rand-l: max(1px, env(safe-area-inset-left));
+    --rand-r: max(1px, env(safe-area-inset-right));
+  }
+  #readingPrefs .optionLine button,
+  #readingPrefs .prefFoot button {
+    font-size: 13px;
+  }
+  #readingPrefs .themeLine button {
+    gap: 4px;
+  }
+}
+@media (max-width: 930px) and (prefers-reduced-motion: no-preference) {
+  html:not([data-input='keyboard']) body :is(#readingPrefs, #beeldKeuze, #record, #mapHelp) {
+    transform: none;
+    opacity: 1;
+    transition:
+      translate 230ms var(--ease-out),
+      opacity 140ms ease,
+      display 230ms allow-discrete,
+      overlay 230ms allow-discrete;
+  }
+  html:not([data-input='keyboard']) body :is(#readingPrefs, #beeldKeuze, #record, #mapHelp):not([open]) {
+    translate: 0 100%;
+    opacity: 0;
+  }
+  html:not([data-input='keyboard']) body :is(#readingPrefs, #beeldKeuze, #record, #mapHelp)::backdrop {
+    transition:
+      background-color 180ms ease,
+      display 230ms allow-discrete,
+      overlay 230ms allow-discrete;
+  }
+  html:not([data-input='keyboard'])
+    body
+    :is(#readingPrefs, #beeldKeuze, #record, #mapHelp):not([open])::backdrop {
+    background-color: transparent;
+  }
+  @starting-style {
+    html:not([data-input='keyboard']) body :is(#readingPrefs, #beeldKeuze, #record, #mapHelp)[open] {
+      translate: 0 100%;
+      opacity: 0;
+    }
+    html:not([data-input='keyboard'])
+      body
+      :is(#readingPrefs, #beeldKeuze, #record, #mapHelp)[open]::backdrop {
+      background-color: transparent;
+    }
+  }
+}
+@media (hover: none) and (pointer: coarse) {
+  /* Geef direct feedback op aanraken. Tekst en foto's blijven selecteerbaar. */
+  :is(
+    button:not(:disabled),
+    [role='button'],
+    summary,
+    #phoneNav a,
+    #paper .deelTabs a,
+    #paper .roomTabs a,
+    #browseModes a,
+    #paper .deelLink,
+    #paper .deelOpen,
+    #paper .docitem,
+    .startIndex a,
+    .startRoute a,
+    .wordmark,
+    .film a,
+    #find #results a,
+    .toc button
+  ) {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  :is(
+      #paper,
+      #bookbar,
+      #viewer,
+      #readingPrefs,
+      #mapHelp,
+      #beeldKeuze,
+      #record,
+      #outlineTray,
+      #navigationTray
+    )
+    :is(
+      .tool,
+      .icon,
+      .filterToggle,
+      .selectSlide,
+      #panoramaTabs button,
+      .switches button,
+      #stages button,
+      #evidence,
+      #legend button,
+      .chartTools button,
+      .deelPin,
+      .deelBladen a,
+      #pager button,
+      .prefFoot button
+    ) {
+    transition:
+      transform 145ms var(--ease-out),
+      background-color 120ms ease,
+      color 120ms ease;
+  }
+  :is(
+      #paper,
+      #bookbar,
+      #viewer,
+      #readingPrefs,
+      #mapHelp,
+      #beeldKeuze,
+      #record,
+      #outlineTray,
+      #navigationTray
+    )
+    :is(
+      .tool,
+      .icon,
+      .filterToggle,
+      .selectSlide,
+      #panoramaTabs button,
+      .switches button,
+      #stages button,
+      #evidence,
+      #legend button,
+      .chartTools button,
+      .deelPin,
+      .deelBladen a,
+      #pager button,
+      .prefFoot button
+    ):enabled:active {
+    transform: scale(0.96);
+    transition-duration: 65ms;
+  }
+  :is(#paper, #mast, #find, #outlineTray, #beeldKeuze)
+    :is(
+      .deelLink,
+      .deelOpen,
+      .deelPin,
+      .deelOpname,
+      .docitem,
+      .startIndex a,
+      .roomgrid a,
+      .toc button,
+      .beeldLijst button,
+      .readTick,
+      .deelTabs a,
+      .roomTabs a,
+      #browseModes a,
+      #results a,
+      .film a,
+      .selectSlide,
+      .chartTools button,
+      #mapLocations button,
+      #chapters a,
+      .regJump
+    ):active {
+    background-color: var(--pressed);
+    color: var(--teal);
+  }
+  :is(#paper, #mast)
+    :is(
+      .startRoute a,
+      .startKaart,
+      .print,
+      .shot,
+      .gallery a,
+      .locator,
+      .deelKaart,
+      #startZoeken
+    ):active {
+    opacity: 0.8;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  #phoneNav {
+    background: var(--paper);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) {
+  #readingPrefs .optionLine [aria-pressed='true'],
+  #phoneNav a[aria-current],
+  #panoramaTabs [aria-pressed='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
   }
 }
 

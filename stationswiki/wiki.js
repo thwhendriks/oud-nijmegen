@@ -4089,6 +4089,11 @@ const Gebouwdelen = (() => {
 
 // De vaste ruimtelijst en de leeskolom delen de navigatie met de mobiele vensters.
 Object.assign(emblemen, {
+  appearance: 'M20 11a9 9 0 1 1-18 0 9 9 0 1 1 18 0M11 2v18a9 9 0 0 0 0-18Z',
+  gridView: 'M3 3h6v6H3zM13 3h6v6h-6zM3 13h6v6H3zM13 13h6v6h-6z',
+  screen: 'M4 3.5h14q2 0 2 2V14q0 2-2 2H4q-2 0-2-2V5.5q0-2 2-2ZM11 16v3.5M7 19.5h8',
+  sun: 'M15.5 11a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0M11 1v2.5m0 15V21M1 11h2.5m15 0H21M4 4l1.7 1.7m10.6 10.6L18 18M4 18l1.7-1.7M16.3 5.7 18 4',
+  moon: 'M19.7 13.2A9 9 0 0 1 8.8 2.3a9 9 0 1 0 10.9 10.9Z',
   panel: 'M4 3h14q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V5q0-2 2-2ZM8 3v16',
   loupe: 'M9.5 2a7.5 7.5 0 1 0 .01 0M15 15l5 5',
   focus: 'M2 8V3h5M15 3h5v5M20 14v5h-5M7 19H2v-5M7 9h8M7 13h8',
@@ -4106,7 +4111,8 @@ const Lezer = (() => {
     outlineTray = $('outlineTray')
   const phone = matchMedia('(max-width: 930px)'),
     slim = matchMedia('(max-width: 1179px)')
-  const defaultPref = { size: 'm', type: 'sans', line: 'normal' }
+  const prefs = $('readingPrefs'),
+    defaultPref = { size: 'm', type: 'sans', line: 'normal', theme: 'system' }
   let settings = { ...defaultPref },
     collapsed = false,
     focus = false,
@@ -4115,35 +4121,49 @@ const Lezer = (() => {
     activeSection = -1,
     frame = 0,
     lastTree = ''
-  try {
-    const saved = JSON.parse(localStorage.getItem('nijmegen-lezen-v4'))
-    Object.assign(settings, saved?.settings)
-    collapsed = !!saved?.collapsed
-  } catch {}
-  function apply() {
-    for (const pref of Object.keys(defaultPref)) doc.dataset[pref] = settings[pref]
-    for (const btn of document.querySelectorAll('[data-setting]'))
+  const saved = Thema.opgeslagen
+  collapsed = !!saved?.collapsed
+  for (const key of Object.keys(defaultPref)) settings[key] = saved?.settings?.[key] ?? defaultPref[key]
+  function apply(bewaar = true) {
+    settings.theme = Thema.kies(settings.theme)
+    for (const pref of ['size', 'line', 'type']) doc.dataset[pref] = settings[pref]
+    for (const btn of prefs.querySelectorAll('[data-setting]'))
       btn.setAttribute('aria-pressed', String(settings[btn.dataset.setting] === btn.value))
-    try {
-      localStorage.setItem('nijmegen-lezen-v4', JSON.stringify({ settings, collapsed }))
-    } catch {}
+    if (bewaar)
+      try {
+        localStorage.setItem(Thema.sleutel, JSON.stringify({ settings, collapsed }))
+      } catch {}
   }
-  $('readingPrefs').addEventListener('click', (e) => {
+  apply(false)
+  window.addEventListener('storage', (e) => {
+    if (e.key !== Thema.sleutel && e.key !== null) return
+    try {
+      settings.theme = JSON.parse(e.newValue)?.settings?.theme ?? 'system'
+    } catch {
+      return
+    }
+    apply(false)
+  })
+  prefs.addEventListener('click', (e) => {
     const btn = e.target.closest('button')
     if (btn?.dataset.setting) settings[btn.dataset.setting] = btn.value
     else if (btn?.id === 'resetRead') settings = { ...defaultPref }
-    else if (btn?.id === 'smallCopy') $('readingPrefs').hidePopover()
+    else if (btn?.id === 'smallCopy') prefs.close()
     else return
     apply()
     schedule()
   })
-  apply()
   function positionPrefs() {
+    if (!prefs.open) return
     const r = $('letters').getBoundingClientRect()
-    $('readingPrefs').style.top = r.bottom + 6 + 'px'
-    $('readingPrefs').style.right = Math.max(9, innerWidth - r.right - 6) + 'px'
+    prefs.style.setProperty('--top', r.bottom + 6 + 'px')
+    prefs.style.setProperty('--right', Math.max(9, innerWidth - r.right - 6) + 'px')
   }
-  $('readingPrefs').addEventListener('beforetoggle', positionPrefs)
+  $('letters').onclick = () => {
+    prefs.showModal()
+    positionPrefs()
+    prefs.scrollTop = 0
+  }
   const icons = {
     tabStart: 'home',
     tabRooms: 'rooms',
@@ -4314,7 +4334,7 @@ const Lezer = (() => {
   function close() {
     nav.close()
     outlineTray.close()
-    if ($('readingPrefs').matches(':popover-open')) $('readingPrefs').hidePopover()
+    prefs.close()
   }
   for (const dlg of [nav, outlineTray]) {
     dlg.onclick = (e) => {
@@ -5434,7 +5454,26 @@ $('clearRooms').onclick = () => {
   ruimteLijst(true)
   term.focus()
 }
-// Per apparaat één galerijkeuze binnen een ruimte. Bijschriften blijven in beide standen zichtbaar.
+// Twee vaste doelen houden de gekozen indeling ook bij snelle wissels herkenbaar.
+function beeldStand(id, kies) {
+  const groep = document.createElement('div')
+  groep.className = 'beeldStand'
+  groep.setAttribute('role', 'group')
+  groep.ariaLabel = 'Weergave van de beelden'
+  groep.innerHTML = `<button type="button" aria-label="Lijst" title="Lijst" data-grid="0">${ico('outline')}</button>
+   <button type="button" aria-label="Galerij" title="Galerij" data-grid="1">${ico('gridView')}</button>`
+  if (id) groep.firstElementChild.id = id
+  else groep.firstElementChild.className = 'mediaStyle'
+  groep.onclick = (e) => {
+    const btn = e.target.closest('button')
+    if (btn && btn.getAttribute('aria-pressed') !== 'true') kies(btn.dataset.grid === '1')
+  }
+  return groep
+}
+function toonStand(groep, grid) {
+  for (const b of groep.children)
+    b.setAttribute('aria-pressed', String((b.dataset.grid === '1') === grid))
+}
 const MediaLijst = (() => {
   let grid = true
   function decorate(root) {
@@ -5444,17 +5483,35 @@ const MediaLijst = (() => {
     bar.className = 'mediaToolbar'
     filters.before(bar)
     bar.append(filters)
-    const btn = document.createElement('button')
-    btn.className = 'plain mediaStyle'
-    bar.append(btn)
+    // De native keuzelijst en de brede filterknoppen delen dezelfde route.
+    const opties = [...filters.querySelectorAll('button[data-group-filter]')]
+    if (opties.length > 1) {
+      const menu = document.createElement('select')
+      menu.className = 'fotoGroep'
+      menu.ariaLabel = 'Welke foto’s wil je zien?'
+      for (const knop of opties)
+        menu.add(
+          new Option(
+            knop.textContent.trim(),
+            knop.dataset.groupFilter,
+            false,
+            knop.hasAttribute('aria-current'),
+          ),
+        )
+      menu.onchange = () => {
+        opties[menu.selectedIndex].click()
+        root.querySelector('.fotoGroep')?.focus({ preventScroll: true })
+      }
+      bar.append(menu)
+    }
+    const keuze = beeldStand('', (waarde) => {
+      grid = waarde
+      sync()
+    })
+    bar.append(keuze)
     function sync() {
       root.classList.toggle('imageGrid', grid)
-      btn.innerHTML = grid ? ico('outline') + 'Lijst' : ico('images') + 'Galerij'
-      btn.ariaLabel = grid ? 'Bekijk foto’s als lijst' : 'Bekijk foto’s als galerij'
-    }
-    btn.onclick = () => {
-      grid = !grid
-      sync()
+      toonStand(keuze, grid)
     }
     sync()
   }
@@ -5462,14 +5519,16 @@ const MediaLijst = (() => {
 })()
 let tileMode = true
 function collectieOpmaak() {
-  if (!$('switchGallery')) {
-    $('scnt').insertAdjacentHTML('afterend', '<button id="switchGallery" class="plain"></button>')
-    $('switchGallery').onclick = () => {
-      tileMode = !tileMode
-      collectieOpmaak()
-    }
-  }
-  $('switchGallery').innerHTML = tileMode ? 'Lijstweergave' : 'Galerij'
+  if (!$('switchGallery'))
+    $('scnt').after(
+      beeldStand('switchGallery', (waarde) => {
+        tileMode = waarde
+        collectieOpmaak()
+      }),
+    )
+  const keuze = $('switchGallery').parentElement
+  keuze.hidden = collection.length < 2
+  toonStand(keuze, tileMode)
   $('sources').classList.toggle('tiles', tileMode && collection.length > 1)
   if (collection.length > 1) Lezer.compactRows($('sources'))
 }
@@ -5723,7 +5782,7 @@ const Register = (() => {
     counter.append(jump)
     return () => {
       heads = [...list.querySelectorAll(':scope > h2')]
-      const options = [new Option('Ga naar…', ''), new Option('Zoeken en filteren', 'top')]
+      const options = [new Option('Ga naar', ''), new Option('Zoeken en filteren', 'top')]
       options[0].disabled = true
       let total = 0
       for (const [i, heading] of heads.entries()) {
@@ -5747,12 +5806,7 @@ const Register = (() => {
   }
 
   function gallery(list) {
-    const toggle = $('switchGallery')
-    function switchLabel() {
-      toggle.innerHTML = tileMode ? ico('outline') + 'Lijst' : ico('images') + 'Galerij'
-      toggle.setAttribute('aria-label', tileMode ? 'Lijstweergave' : 'Galerij')
-    }
-    toggle.addEventListener('click', switchLabel)
+    const toggle = $('switchGallery').parentElement
     const jump = chooser('Ga naar bronpagina', (select) => {
       catalog(Number(select.value))
       window.scrollTo(0, 0)
@@ -5763,8 +5817,6 @@ const Register = (() => {
       if (event.target.matches('button[data-page]')) jump.focus({ preventScroll: true })
     })
     return () => {
-      switchLabel()
-      toggle.hidden = collection.length < 2
       list.classList.toggle('regSingle', collection.length === 1)
       const pages = Math.ceil(collection.length / 14)
       jump.hidden = pages < 2
@@ -6452,7 +6504,8 @@ const Navigatie = (() => {
     e.preventDefault()
     if (link.hash === location.hash || (current === 'start' && link.hash === '#start')) {
       document.querySelectorAll('dialog[open]').forEach((x) => x.close())
-      window.scrollTo(0, 0)
+      const herhaal = link.closest('#phoneNav') && !matchMedia('(prefers-reduced-motion:reduce)').matches
+      window.scrollTo({ top: 0, left: 0, behavior: herhaal ? 'smooth' : 'instant' })
       return
     }
     focusLink = link.getAttribute('href')
@@ -6585,7 +6638,7 @@ const Telefoon = (() => {
     plan()
   })
   // De gewone klik en het teruggebaar van de browser blijven beschikbaar.
-  function veeg(dlg, richting) {
+  function veeg(dlg, omlaag = false) {
     let begin,
       onderdruk = false
     function herstel() {
@@ -6606,12 +6659,15 @@ const Telefoon = (() => {
         e.target.closest('input,select,textarea')
       )
         return
+      // Alleen de kop verplaatst het onderblad. De lijst behoudt zijn eigen veeggedrag.
+      if (omlaag && (!dlg.firstElementChild?.contains(e.target) || e.target.closest('button,a'))) return
       begin = { x: e.clientX, y: e.clientY, id: e.pointerId, t: e.timeStamp }
     })
+    const afstand = (e) => (omlaag ? e.clientY - begin.y : e.clientX - begin.x)
     dlg.addEventListener('pointermove', (e) => {
       if (e.pointerId !== begin?.id) return
-      const dx = richting * (e.clientX - begin.x),
-        dy = Math.abs(e.clientY - begin.y)
+      const dx = afstand(e),
+        dy = Math.abs(omlaag ? e.clientX - begin.x : e.clientY - begin.y)
       if (!begin.sleep) {
         if ((dy > 8 && dy > dx) || dx < -9) {
           herstel()
@@ -6622,15 +6678,16 @@ const Telefoon = (() => {
         dlg.setPointerCapture(e.pointerId)
         dlg.classList.add('meeschuiven')
       }
-      dlg.style.translate = richting * Math.max(0, dx - 8) + 'px 0'
+      const stap = Math.max(0, dx - 8) + 'px'
+      dlg.style.translate = omlaag ? '0 ' + stap : stap + ' 0'
     })
     dlg.addEventListener('pointerup', (e) => {
       if (e.pointerId !== begin?.id) return
       if (begin.sleep) {
         onderdruk = true
-        const dx = richting * (e.clientX - begin.x)
-        if (dx > dlg.offsetWidth * 0.32 || (dx > 36 && dx / Math.max(1, e.timeStamp - begin.t) > 0.5))
-          dlg.close()
+        const dx = afstand(e),
+          grens = omlaag ? Math.min(140, dlg.offsetHeight * 0.29) : dlg.offsetWidth * 0.32
+        if (dx > grens || (dx > 36 && dx / Math.max(1, e.timeStamp - begin.t) > 0.5)) dlg.close()
       }
       herstel()
     })
@@ -6652,8 +6709,18 @@ const Telefoon = (() => {
     })
     for (const event of ['pointercancel', 'close']) dlg.addEventListener(event, herstel)
   }
-  veeg($('navigationTray'), 1)
-  veeg($('outlineTray'), 1)
+  veeg($('navigationTray'))
+  veeg($('outlineTray'))
+  for (const id of ['readingPrefs', 'beeldKeuze', 'record', 'mapHelp']) {
+    const blad = $(id)
+    veeg(blad, true)
+    blad.addEventListener('click', (e) => {
+      if (e.target !== blad) return
+      const r = blad.getBoundingClientRect()
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
+        blad.close()
+    })
+  }
 })()
 
 route()

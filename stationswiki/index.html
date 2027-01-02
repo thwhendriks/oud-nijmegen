@@ -13,10 +13,38 @@
       content="Verken de plattegrond, historische foto’s en het bronnenonderzoek van station Nijmegen in de jaren dertig."
     />
     <title>Stationswiki · Nijmegen</title>
-    <link rel="stylesheet" href="wiki.css?v=f365c17aef6c" />
+    <meta name="color-scheme" content="light dark" />
+    <script data-thema>
+      // Vóór de stylesheet, zodat ook een handmatig gekozen thema meteen klopt.
+      const Thema = (() => {
+        const sleutel = 'nijmegen-lezen-v4',
+          root = document.documentElement
+        const systeem = matchMedia('(prefers-color-scheme: dark)')
+        const balk = document.querySelector('meta[name=theme-color]')
+        let opgeslagen = null
+        try {
+          opgeslagen = JSON.parse(localStorage.getItem(sleutel))
+        } catch {}
+        function kies(keuze) {
+          const voorkeur = keuze === 'dark' || keuze === 'light' ? keuze : 'system'
+          const donker = voorkeur === 'system' ? systeem.matches : voorkeur === 'dark'
+          root.dataset.voorkeur = voorkeur
+          root.dataset.theme = donker ? 'dark' : 'light'
+          root.style.colorScheme = root.dataset.theme
+          balk.content = donker ? '#131817' : '#ffffff'
+          return voorkeur
+        }
+        kies(opgeslagen?.settings?.theme)
+        systeem.addEventListener('change', () => {
+          if (root.dataset.voorkeur === 'system') kies('system')
+        })
+        return { sleutel, opgeslagen, kies }
+      })()
+    </script>
+    <link rel="stylesheet" href="wiki.css?v=ef8c840538c0" />
     <script defer src="register.js?v=1e7e7b488469"></script>
     <script defer src="kaart.js?v=2c556a7da3f8"></script>
-    <script defer src="wiki.js?v=1b37d9da3d32"></script>
+    <script defer src="wiki.js?v=27a0c784492c"></script>
   </head>
   <body>
     <header id="mast">
@@ -99,11 +127,12 @@
           <button
             class="tool"
             id="letters"
-            popovertarget="readingPrefs"
-            aria-label="Leesvoorkeuren"
-            title="Leesvoorkeuren"
+            aria-controls="readingPrefs"
+            aria-haspopup="dialog"
+            aria-label="Weergave en leesvoorkeuren"
+            title="Weergave en leesvoorkeuren"
           >
-            Aa
+            <span>Aa</span><i data-icon="appearance"></i>
           </button>
           <button
             class="tool"
@@ -120,18 +149,19 @@
         </div>
       </div>
     </div>
-    <div id="readingPrefs" popover>
+    <dialog id="readingPrefs" aria-labelledby="prefNaam">
       <div class="prefTitle">
-        <strong>Leesvoorkeuren</strong
-        ><button
-          class="tool"
-          popovertarget="readingPrefs"
-          popovertargetaction="hide"
-          aria-label="Sluiten"
-        >
-          <i data-icon="close"></i>
-        </button>
+        <strong id="prefNaam">Weergave</strong
+        ><button class="tool" data-close aria-label="Weergave sluiten"><i data-icon="close"></i></button>
       </div>
+      <fieldset>
+        <legend>Thema</legend>
+        <div class="optionLine themeLine">
+          <button data-setting="theme" value="system"><i data-icon="screen"></i>Systeem</button>
+          <button data-setting="theme" value="light"><i data-icon="sun"></i>Licht</button>
+          <button data-setting="theme" value="dark"><i data-icon="moon"></i>Donker</button>
+        </div>
+      </fieldset>
       <fieldset>
         <legend>Tekstgrootte</legend>
         <div class="optionLine">
@@ -159,7 +189,7 @@
         <button class="plain" id="resetRead">Herstel standaard</button
         ><button class="plain" id="smallCopy" data-share>Link kopiëren</button>
       </div>
-    </div>
+    </dialog>
     <dialog id="navigationTray" aria-label="Stationswiki">
       <button class="closeTray tool" aria-label="Menu sluiten" data-close>
         <i data-icon="close"></i>
@@ -361,43 +391,68 @@
             <p id="planNote"></p>
             <div id="areaList"></div>
           </details>
-          <dialog id="mapHelp">
+          <dialog id="mapHelp" aria-labelledby="kaartTitel">
             <div class="line">
-              <strong>De maquette lezen</strong
+              <strong id="kaartTitel">De maquette lezen</strong
               ><button class="tool" aria-label="Uitleg sluiten" data-close>
                 <i data-icon="close"></i>
               </button>
             </div>
-            <p>
-              Kies een ruimte om haar te markeren. Via de balk onderaan open je het dossier. Kies een
-              verdieping om dezelfde uitsnede hoger of lager te bekijken.
-            </p>
-            <p>
-              Tik op een dak of gevel van een bijgebouw of perronhuisje. De stip wijst het gebouw aan.
-              Kies Buitenkant om bij het inzoomen de daken in beeld te houden. Met Naar binnen zie je de
-              doorsnede.
-            </p>
-            <p>
-              Sleep om de kaart te verplaatsen. Zoom en draai met twee vingers. Met een muis gebruik je
-              het wiel of sleep je met de rechtermuisknop. Tik op het kompas voor de beginhoek.
-            </p>
-            <p>
-              Op de kaart werken de pijltjes, +, − en Enter. Q en E draaien de kaart, D wisselt tussen
-              binnen en buiten en Home toont het overzicht.
-            </p>
-            <p>
-              De maquette toont een vereenvoudigde reconstructie. Groen markeert doorgangen. Meubels en
-              materialen zijn deels geïnterpreteerd. Een gestippelde lijn geeft een zoekgebied of een
-              ligging uit de schematische plattegrond aan.
-            </p>
-            <p>
-              Met Bronlagen kleur je ruimtes op basis van onderzoek en filter je de lijst. Een
-              ontbrekende kleur betekent dat er voor dat onderdeel geen beoordeling is.
-            </p>
-            <p>
-              In de torens is niet op alle hoogten een vloer aangetoond. De keldertekeningen bewijzen
-              geen doorlopende route.
-            </p>
+            <div class="uitlegRij">
+              <i data-icon="rotate"></i>
+              <div>
+                <strong>Verplaatsen en draaien</strong>
+                <p>
+                  Sleep de kaart. Zoom en draai met twee vingers. Tik op het kompas om terug te draaien.
+                </p>
+              </div>
+            </div>
+            <div class="uitlegRij">
+              <i data-icon="target"></i>
+              <div>
+                <strong>Een dossier openen</strong>
+                <p>
+                  Tik op een ruimte, dak of gevel. Open het dossier via de balk onder de kaart. Een stip
+                  wijst het bijgebouw of perronhuisje aan.
+                </p>
+              </div>
+            </div>
+            <div class="uitlegRij">
+              <i data-icon="stack"></i>
+              <div>
+                <strong>Verdiepingen bekijken</strong>
+                <p>
+                  Kies een verdieping om dezelfde plek hoger of lager te zien. Met ‘Naar binnen’ zie je
+                  de doorsnede. ‘Buitenkant’ houdt de daken in beeld.
+                </p>
+              </div>
+            </div>
+            <details>
+              <summary>Kleuren en historische bronnen</summary>
+              <p>
+                Groen markeert doorgangen. Een stippellijn geeft een zoekgebied aan of een ligging die
+                alleen op de schematische plattegrond staat.
+              </p>
+              <p>
+                Met ‘Bronlagen’ kleur je ruimtes op basis van onderzoek en filter je de lijst. Ontbreekt
+                een kleur, dan is er geen beoordeling.
+              </p>
+              <p>
+                De maquette is een vereenvoudigde reconstructie. Meubels en materialen zijn deels
+                geïnterpreteerd. In de torens is niet op alle hoogten een vloer aangetoond. De
+                keldertekeningen bewijzen geen doorlopende route.
+              </p>
+            </details>
+            <details>
+              <summary>Muis en toetsenbord</summary>
+              <p>
+                Zoom met het muiswiel en draai met de rechtermuisknop ingedrukt. Gebruik de pijltjes om
+                te bewegen, + en − voor de zoom en Enter om een dossier te openen.
+              </p>
+              <p>
+                Q en E draaien de kaart. D wisselt tussen binnen en buiten. Home toont het overzicht.
+              </p>
+            </details>
           </dialog>
           <section class="drawers" id="tekeningen">
             <div class="eyebrow">Archiefstukken</div>
