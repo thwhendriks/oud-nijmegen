@@ -13,15 +13,15 @@
       content="Verken de plattegrond, historische foto’s en het bronnenonderzoek van station Nijmegen in de jaren dertig."
     />
     <title>Stationswiki · Nijmegen</title>
-    <link rel="stylesheet" href="wiki.css?v=7f9405cd198a" />
+    <link rel="stylesheet" href="wiki.css?v=8d656c4df6ab" />
     <script defer src="register.js?v=1e7e7b488469"></script>
     <script defer src="kaart.js?v=2c556a7da3f8"></script>
-    <script defer src="wiki.js?v=82abc3f507b3"></script>
+    <script defer src="wiki.js?v=1e2bfa1c4ddc"></script>
   </head>
   <body>
     <header id="mast">
       <div class="top">
-        <a class="brand" href="#B1-04" aria-label="Stationswiki Nijmegen, naar de hal">
+        <a class="brand" href="#start" aria-label="Stationswiki Nijmegen, naar de startpagina">
           <svg
             width="51"
             height="42"
@@ -43,7 +43,8 @@
           <span>Station Nijmegen<small>STATIONSWIKI　·　1935–1939</small></span></a
         >
         <nav id="wideNav" aria-label="Hoofdnavigatie">
-          <a id="tabRooms" href="#ruimtes">Ruimtes</a><a id="tabPlan" href="#kaart">Plattegrond</a
+          <a id="tabStart" href="#start">Start</a><a id="tabRooms" href="#ruimtes">Ruimtes</a
+          ><a id="tabPlan" href="#kaart">Plattegrond</a
           ><a id="tabSources" href="#bronnen">Foto’s en bronnen</a
           ><a id="tabDocs" href="#onderzoek">Onderzoek</a
           ><a id="tabRail" href="#lees/tram-en-trein">Tram en trein</a>
@@ -77,7 +78,12 @@
         >
           <i data-icon="panel"></i>
         </button>
-        <a class="wordmark" href="#B1-04">Station Nijmegen</a>
+        <button class="tool" id="backPage" aria-label="Terug naar de vorige pagina" hidden>
+          <i data-icon="left"></i>
+        </button>
+        <a class="wordmark" href="#start" aria-label="Station Nijmegen, naar de startpagina"
+          >Stationswiki</a
+        >
         <div id="bread"></div>
         <div class="barTools">
           <button class="tool" id="quickSearch" aria-label="Zoeken"><i data-icon="loupe"></i></button>
@@ -167,12 +173,13 @@
     <div id="book">
       <div id="paper">
         <nav id="phoneNav" aria-label="Hoofdnavigatie op telefoon">
+          <a href="#start" data-tab="tabStart"><i data-icon="home"></i>Start</a>
           <a href="#ruimtes" data-tab="tabRooms"><i data-icon="rooms"></i>Ruimtes</a>
           <a href="#kaart" data-tab="tabPlan"><i data-icon="map"></i>Kaart</a>
           <a href="#bronnen" data-tab="tabSources"><i data-icon="images"></i>Bronnen</a>
           <a href="#onderzoek" data-tab="tabDocs"><i data-icon="book"></i>Onderzoek</a>
-          <a href="#lees/tram-en-trein" data-tab="tabRail"><i data-icon="tram"></i>Vervoer</a>
         </nav>
+        <main id="start" hidden></main>
         <main id="place" hidden></main>
         <main id="places" class="page" hidden>
           <h1>Ruimtes en gebouwen</h1>
