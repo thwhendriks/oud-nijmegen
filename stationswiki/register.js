@@ -121,7 +121,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 11,
-     "crop": []
+     "crop": [
+      3150,
+      3540,
+      690,
+      780
+     ]
     },
     {
      "ref": "J1895",
@@ -137,7 +142,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 13,
-     "crop": []
+     "crop": [
+      3050,
+      3450,
+      1900,
+      1150
+     ]
     },
     {
      "ref": "3210",
@@ -145,7 +155,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 14,
-     "crop": []
+     "crop": [
+      2070,
+      1890,
+      3900,
+      2620
+     ]
     },
     {
      "ref": "W1",
@@ -285,7 +300,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 12,
-     "crop": []
+     "crop": [
+      3650,
+      3500,
+      700,
+      860
+     ]
     },
     {
      "ref": "J1919",
@@ -301,7 +321,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 14,
-     "crop": []
+     "crop": [
+      3050,
+      3450,
+      1900,
+      1150
+     ]
     },
     {
      "ref": "3210",
@@ -309,7 +334,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 15,
-     "crop": []
+     "crop": [
+      2070,
+      1890,
+      3900,
+      2620
+     ]
     },
     {
      "ref": "W1",
@@ -441,7 +471,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 11,
-     "crop": []
+     "crop": [
+      4130,
+      3550,
+      690,
+      780
+     ]
     },
     {
      "ref": "GN8178",
@@ -465,7 +500,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 14,
-     "crop": []
+     "crop": [
+      3050,
+      3450,
+      1900,
+      1150
+     ]
     },
     {
      "ref": "3210",
@@ -473,7 +513,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 15,
-     "crop": []
+     "crop": [
+      2070,
+      1890,
+      3900,
+      2620
+     ]
     },
     {
      "ref": "W1",
@@ -737,7 +782,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 27,
-     "crop": []
+     "crop": [
+      2210,
+      2150,
+      3570,
+      2170
+     ]
     },
     {
      "ref": "bouw",
@@ -785,7 +835,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 33,
-     "crop": []
+     "crop": [
+      2070,
+      1890,
+      3900,
+      2620
+     ]
     },
     {
      "ref": "W1",
@@ -887,7 +942,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      3170,
+      1870,
+      1600,
+      1250
+     ]
     },
     {
      "ref": "HUhal",
@@ -927,7 +987,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 12,
-     "crop": []
+     "crop": [
+      2070,
+      1890,
+      3900,
+      2620
+     ]
     }
    ]
   },
@@ -1021,7 +1086,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      2250,
+      1930,
+      3520,
+      1160
+     ]
     },
     {
      "ref": "uit",
@@ -1061,7 +1131,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 13,
-     "crop": []
+     "crop": [
+      2070,
+      1890,
+      3900,
+      2620
+     ]
     }
    ]
   },
@@ -1100,7 +1175,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      2320,
+      2100,
+      3420,
+      1870
+     ]
     },
     {
      "ref": "J1917",
@@ -1124,7 +1204,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      2070,
+      1890,
+      3900,
+      2620
+     ]
     },
     {
      "ref": "163325",
@@ -1243,7 +1328,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      4380,
+      2050,
+      1590,
+      1880
+     ]
     },
     {
      "ref": "J1905",
@@ -1283,7 +1373,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 15,
-     "crop": []
+     "crop": [
+      2070,
+      1890,
+      3900,
+      2620
+     ]
     },
     {
      "ref": "R2",
@@ -1416,7 +1511,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      2060,
+      1740,
+      2020,
+      990
+     ]
     },
     {
      "ref": "3210",
@@ -1424,7 +1524,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 11,
-     "crop": []
+     "crop": [
+      2070,
+      1890,
+      3900,
+      2620
+     ]
     },
     {
      "ref": "R2",
@@ -1540,7 +1645,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      2060,
+      3100,
+      2060,
+      1060
+     ]
     },
     {
      "ref": "3211",
@@ -1548,7 +1658,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      5490,
+      3180,
+      640,
+      700
+     ]
     },
     {
      "ref": "3210",
@@ -1556,7 +1671,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 11,
-     "crop": []
+     "crop": [
+      2070,
+      1890,
+      3900,
+      2620
+     ]
     },
     {
      "ref": "GT",
@@ -1719,7 +1839,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 13,
-     "crop": []
+     "crop": [
+      3420,
+      3350,
+      1270,
+      810
+     ]
     },
     {
      "ref": "3211",
@@ -1759,7 +1884,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 18,
-     "crop": []
+     "crop": [
+      2070,
+      1890,
+      3900,
+      2620
+     ]
     },
     {
      "ref": "GZ",
@@ -1902,7 +2032,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 12,
-     "crop": []
+     "crop": [
+      530,
+      2860,
+      680,
+      960
+     ]
     },
     {
      "ref": "route",
@@ -1934,7 +2069,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 16,
-     "crop": []
+     "crop": [
+      500,
+      2830,
+      2650,
+      1070
+     ]
     }
    ]
   },
@@ -2062,7 +2202,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 11,
-     "crop": []
+     "crop": [
+      1040,
+      3060,
+      710,
+      580
+     ]
     },
     {
      "ref": "3201",
@@ -2070,7 +2215,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 12,
-     "crop": []
+     "crop": [
+      2310,
+      2520,
+      330,
+      640
+     ]
     },
     {
      "ref": "open",
@@ -2110,7 +2260,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 17,
-     "crop": []
+     "crop": [
+      3250,
+      4100,
+      450,
+      420
+     ]
     },
     {
      "ref": "3203",
@@ -2118,7 +2273,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 18,
-     "crop": []
+     "crop": [
+      500,
+      2830,
+      2650,
+      1070
+     ]
     },
     {
      "ref": "W2",
@@ -2210,7 +2370,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      1050,
+      2870,
+      660,
+      420
+     ]
     },
     {
      "ref": "3201",
@@ -2218,7 +2383,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      2260,
+      2490,
+      420,
+      470
+     ]
     },
     {
      "ref": "open",
@@ -2234,7 +2404,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      500,
+      2830,
+      2650,
+      1070
+     ]
     },
     {
      "ref": "W1",
@@ -2334,7 +2509,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      1160,
+      3370,
+      570,
+      510
+     ]
     },
     {
      "ref": "3208",
@@ -2342,7 +2522,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      3310,
+      4300,
+      540,
+      580
+     ]
     },
     {
      "ref": "3203",
@@ -2350,7 +2535,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      500,
+      2830,
+      2650,
+      1070
+     ]
     },
     {
      "ref": "GW",
@@ -2427,7 +2617,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      1030,
+      3330,
+      440,
+      440
+     ]
     },
     {
      "ref": "3202",
@@ -2435,7 +2630,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      2380,
+      3640,
+      400,
+      430
+     ]
     },
     {
      "ref": "bestek",
@@ -2451,7 +2651,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      500,
+      2830,
+      2650,
+      1070
+     ]
     },
     {
      "ref": "WT",
@@ -2530,7 +2735,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      2190,
+      3690,
+      440,
+      400
+     ]
     },
     {
      "ref": "3202",
@@ -2538,7 +2748,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      2090,
+      4400,
+      790,
+      680
+     ]
     },
     {
      "ref": "3203",
@@ -2562,7 +2777,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      500,
+      2830,
+      2650,
+      1070
+     ]
     },
     {
      "ref": "Wplan",
@@ -2654,7 +2874,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      2260,
+      3830,
+      370,
+      310
+     ]
     },
     {
      "ref": "3203",
@@ -2662,7 +2887,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      740,
+      3650,
+      470,
+      380
+     ]
     },
     {
      "ref": "3205",
@@ -2670,7 +2900,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      770,
+      3650,
+      420,
+      460
+     ]
     },
     {
      "ref": "3207",
@@ -2678,7 +2913,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      5260,
+      4470,
+      550,
+      550
+     ]
     },
     {
      "ref": "3202",
@@ -2686,7 +2926,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      2100,
+      4370,
+      800,
+      710
+     ]
     },
     {
      "ref": "3203",
@@ -2694,7 +2939,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      500,
+      2830,
+      2650,
+      1070
+     ]
     },
     {
      "ref": "GT",
@@ -2794,7 +3044,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      2200,
+      3500,
+      440,
+      330
+     ]
     },
     {
      "ref": "J1901",
@@ -2818,7 +3073,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      500,
+      2830,
+      2650,
+      1070
+     ]
     },
     {
      "ref": "Wplan",
@@ -2935,7 +3195,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      2430,
+      3480,
+      420,
+      540
+     ]
     },
     {
      "ref": "3203",
@@ -2943,7 +3208,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      1040,
+      2890,
+      600,
+      920
+     ]
     },
     {
      "ref": "open",
@@ -2975,7 +3245,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 11,
-     "crop": []
+     "crop": [
+      500,
+      2830,
+      2650,
+      1070
+     ]
     },
     {
      "ref": "Wplan",
@@ -3141,7 +3416,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 14,
-     "crop": []
+     "crop": [
+      1440,
+      2840,
+      850,
+      1020
+     ]
     },
     {
      "ref": "F67796",
@@ -3218,7 +3498,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 24,
-     "crop": []
+     "crop": [
+      500,
+      2830,
+      2650,
+      1070
+     ]
     },
     {
      "ref": "DB",
@@ -3266,7 +3551,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      1480,
+      2880,
+      760,
+      960
+     ]
     },
     {
      "ref": "J1901",
@@ -3290,7 +3580,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      2600,
+      3450,
+      560,
+      680
+     ]
     },
     {
      "ref": "3203",
@@ -3298,7 +3593,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      500,
+      2830,
+      2650,
+      1070
+     ]
     },
     {
      "ref": "WK",
@@ -3487,7 +3787,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 18,
-     "crop": []
+     "crop": [
+      2690,
+      3950,
+      1950,
+      1070
+     ]
     },
     {
      "ref": "3203",
@@ -3495,7 +3800,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 19,
-     "crop": []
+     "crop": [
+      2030,
+      2870,
+      850,
+      1000
+     ]
     },
     {
      "ref": "J1896",
@@ -3543,7 +3853,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 26,
-     "crop": []
+     "crop": [
+      500,
+      2830,
+      2650,
+      1070
+     ]
     },
     {
      "ref": "G1",
@@ -3635,7 +3950,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      2600,
+      2850,
+      620,
+      590
+     ]
     },
     {
      "ref": "3209",
@@ -3643,7 +3963,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      3080,
+      3990,
+      1140,
+      1010
+     ]
     },
     {
      "ref": "J1896",
@@ -3675,7 +4000,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 12,
-     "crop": []
+     "crop": [
+      500,
+      2830,
+      2650,
+      1070
+     ]
     },
     {
      "ref": "DB",
@@ -3788,7 +4118,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      2640,
+      3210,
+      580,
+      630
+     ]
     },
     {
      "ref": "kap",
@@ -3841,7 +4176,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 13,
-     "crop": []
+     "crop": [
+      500,
+      2830,
+      2650,
+      1070
+     ]
     },
     {
      "ref": "DO",
@@ -3957,7 +4297,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      1040,
+      3380,
+      490,
+      540
+     ]
     },
     {
      "ref": "3208",
@@ -3965,7 +4310,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      3250,
+      4430,
+      460,
+      540
+     ]
     },
     {
      "ref": "3205",
@@ -3973,7 +4323,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      1090,
+      2290,
+      540,
+      1770
+     ]
     },
     {
      "ref": "torens",
@@ -3997,7 +4352,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 14,
-     "crop": []
+     "crop": [
+      2670,
+      3920,
+      1240,
+      1060
+     ]
     },
     {
      "ref": "Wplan",
@@ -4115,7 +4475,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      3260,
+      4350,
+      460,
+      620
+     ]
     },
     {
      "ref": "3203",
@@ -4123,7 +4488,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      1070,
+      3420,
+      460,
+      470
+     ]
     },
     {
      "ref": "3208",
@@ -4131,7 +4501,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      2670,
+      3920,
+      1240,
+      1060
+     ]
     },
     {
      "ref": "GT",
@@ -4262,7 +4637,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      2490,
+      3720,
+      430,
+      440
+     ]
     },
     {
      "ref": "3205",
@@ -4270,7 +4650,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      1050,
+      2310,
+      660,
+      1210
+     ]
     },
     {
      "ref": "bestek",
@@ -4286,7 +4671,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 13,
-     "crop": []
+     "crop": [
+      2670,
+      3920,
+      1240,
+      1060
+     ]
     },
     {
      "ref": "WS",
@@ -4432,7 +4822,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      1080,
+      2170,
+      590,
+      990
+     ]
     },
     {
      "ref": "3204",
@@ -4440,7 +4835,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 11,
-     "crop": []
+     "crop": [
+      2490,
+      3720,
+      430,
+      440
+     ]
     },
     {
      "ref": "3208",
@@ -4448,7 +4848,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 13,
-     "crop": []
+     "crop": [
+      2670,
+      3920,
+      1240,
+      1060
+     ]
     },
     {
      "ref": "Rstaf",
@@ -4527,7 +4932,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      2970,
+      4270,
+      680,
+      470
+     ]
     },
     {
      "ref": "3208",
@@ -4535,7 +4945,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      2670,
+      3920,
+      1240,
+      1060
+     ]
     },
     {
      "ref": "BA",
@@ -4613,7 +5028,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      2680,
+      3940,
+      770,
+      510
+     ]
     },
     {
      "ref": "J1917",
@@ -4645,7 +5065,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      2670,
+      3920,
+      1240,
+      1060
+     ]
     },
     {
      "ref": "GK",
@@ -4720,7 +5145,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      2870,
+      4160,
+      440,
+      300
+     ]
     },
     {
      "ref": "J1917",
@@ -4736,7 +5166,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      2670,
+      3920,
+      1240,
+      1060
+     ]
     },
     {
      "ref": "GK",
@@ -4822,7 +5257,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      3250,
+      3910,
+      470,
+      580
+     ]
     },
     {
      "ref": "3203",
@@ -4830,7 +5270,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      1090,
+      2950,
+      590,
+      690
+     ]
     },
     {
      "ref": "3208",
@@ -4838,7 +5283,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      2670,
+      3920,
+      1240,
+      1060
+     ]
     },
     {
      "ref": "WK",
@@ -4946,7 +5396,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      3280,
+      4130,
+      340,
+      330
+     ]
     },
     {
      "ref": "3203",
@@ -4954,7 +5409,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      1070,
+      3050,
+      600,
+      560
+     ]
     },
     {
      "ref": "3208",
@@ -4962,7 +5422,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      2670,
+      3920,
+      1240,
+      1060
+     ]
     },
     {
      "ref": "A1",
@@ -5022,7 +5487,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      3430,
+      3940,
+      460,
+      550
+     ]
     },
     {
      "ref": "kok",
@@ -5038,7 +5508,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      2670,
+      3920,
+      1240,
+      1060
+     ]
     },
     {
      "ref": "WK",
@@ -5106,7 +5581,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      2670,
+      4250,
+      520,
+      440
+     ]
     },
     {
      "ref": "3208",
@@ -5114,7 +5594,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      2670,
+      3920,
+      1240,
+      1060
+     ]
     },
     {
      "ref": "GW",
@@ -5190,7 +5675,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      2680,
+      4470,
+      580,
+      520
+     ]
     },
     {
      "ref": "wonen",
@@ -5206,7 +5696,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      2670,
+      3920,
+      1240,
+      1060
+     ]
     },
     {
      "ref": "GW",
@@ -5290,7 +5785,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      3040,
+      4480,
+      450,
+      500
+     ]
     },
     {
      "ref": "3208",
@@ -5298,7 +5798,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      2670,
+      3920,
+      1240,
+      1060
+     ]
     },
     {
      "ref": "GW",
@@ -5358,7 +5863,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      3250,
+      4470,
+      350,
+      300
+     ]
     },
     {
      "ref": "3208",
@@ -5366,7 +5876,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      2670,
+      3920,
+      1240,
+      1060
+     ]
     },
     {
      "ref": "WK",
@@ -5465,7 +5980,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      3360,
+      4430,
+      360,
+      360
+     ]
     },
     {
      "ref": "3208",
@@ -5473,7 +5993,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      2670,
+      3920,
+      1240,
+      1060
+     ]
     },
     {
      "ref": "BA",
@@ -5605,7 +6130,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      2960,
+      4144,
+      944,
+      800
+     ]
     },
     {
      "ref": "3208",
@@ -5613,7 +6143,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      2670,
+      3920,
+      1240,
+      1060
+     ]
     },
     {
      "ref": "GZ",
@@ -5707,7 +6242,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      3280,
+      4220,
+      630,
+      360
+     ]
     },
     {
      "ref": "3208",
@@ -5715,7 +6255,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      2670,
+      3920,
+      1240,
+      1060
+     ]
     },
     {
      "ref": "WK",
@@ -5815,7 +6360,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      2630,
+      3130,
+      2220,
+      1100
+     ]
     },
     {
      "ref": "3208",
@@ -5823,7 +6373,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      3400,
+      4000,
+      610,
+      870
+     ]
     },
     {
      "ref": "woningen",
@@ -5839,7 +6394,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      2670,
+      3920,
+      1240,
+      1060
+     ]
     },
     {
      "ref": "GZ",
@@ -5963,7 +6523,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      2220,
+      3390,
+      690,
+      730
+     ]
     },
     {
      "ref": "3205",
@@ -5971,7 +6536,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      830,
+      2230,
+      840,
+      1200
+     ]
     },
     {
      "ref": "3208",
@@ -5979,7 +6549,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      2670,
+      3920,
+      1240,
+      1060
+     ]
     },
     {
      "ref": "Rstaf",
@@ -6082,7 +6657,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      2960,
+      5350,
+      1060,
+      880
+     ]
     },
     {
      "ref": "3203",
@@ -6090,7 +6670,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      4710,
+      3240,
+      710,
+      610
+     ]
     },
     {
      "ref": "J1921",
@@ -6106,7 +6691,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      2930,
+      4430,
+      1840,
+      1950
+     ]
     },
     {
      "ref": "3203",
@@ -6114,7 +6704,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      4740,
+      3270,
+      1000,
+      680
+     ]
     },
     {
      "ref": "R2",
@@ -6185,7 +6780,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      2960,
+      5690,
+      1530,
+      690
+     ]
     },
     {
      "ref": "GN8178",
@@ -6206,7 +6806,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      4760,
+      3410,
+      990,
+      550
+     ]
     },
     {
      "ref": "N3",
@@ -6214,7 +6819,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      2930,
+      4430,
+      1840,
+      1950
+     ]
     },
     {
      "ref": "3203",
@@ -6222,7 +6832,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      4740,
+      3270,
+      1000,
+      680
+     ]
     },
     {
      "ref": "R2",
@@ -6291,7 +6906,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      3440,
+      5340,
+      700,
+      780
+     ]
     },
     {
      "ref": "3203",
@@ -6299,7 +6919,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      4990,
+      3280,
+      510,
+      490
+     ]
     },
     {
      "ref": "N3",
@@ -6307,7 +6932,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      2930,
+      4430,
+      1840,
+      1950
+     ]
     },
     {
      "ref": "3203",
@@ -6315,7 +6945,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      4740,
+      3270,
+      1000,
+      680
+     ]
     },
     {
      "ref": "WK",
@@ -6423,7 +7058,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      4730,
+      3440,
+      500,
+      570
+     ]
     },
     {
      "ref": "3211",
@@ -6431,7 +7071,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      5470,
+      3120,
+      720,
+      770
+     ]
     },
     {
      "ref": "GN8177",
@@ -6460,7 +7105,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 14,
-     "crop": []
+     "crop": [
+      2930,
+      4430,
+      1840,
+      1950
+     ]
     },
     {
      "ref": "3203",
@@ -6468,7 +7118,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 15,
-     "crop": []
+     "crop": [
+      4740,
+      3270,
+      1000,
+      680
+     ]
     },
     {
      "ref": "Wplan",
@@ -6577,7 +7232,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      5440,
+      3120,
+      780,
+      840
+     ]
     },
     {
      "ref": "3204",
@@ -6585,7 +7245,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      4330,
+      3760,
+      430,
+      420
+     ]
     },
     {
      "ref": "torens",
@@ -6617,7 +7282,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 12,
-     "crop": []
+     "crop": [
+      2930,
+      4430,
+      1840,
+      1950
+     ]
     },
     {
      "ref": "3203",
@@ -6625,7 +7295,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 13,
-     "crop": []
+     "crop": [
+      4740,
+      3270,
+      1000,
+      680
+     ]
     },
     {
      "ref": "WT",
@@ -6763,7 +7438,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      4600,
+      2380,
+      820,
+      1100
+     ]
     },
     {
      "ref": "GN8177",
@@ -6792,7 +7472,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 14,
-     "crop": []
+     "crop": [
+      2930,
+      4430,
+      1840,
+      1950
+     ]
     },
     {
      "ref": "3203",
@@ -6800,7 +7485,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 15,
-     "crop": []
+     "crop": [
+      4740,
+      3270,
+      1000,
+      680
+     ]
     },
     {
      "ref": "WS",
@@ -6946,7 +7636,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 11,
-     "crop": []
+     "crop": [
+      4550,
+      1660,
+      900,
+      1310
+     ]
     },
     {
      "ref": "GN8177",
@@ -6975,7 +7670,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 15,
-     "crop": []
+     "crop": [
+      2930,
+      4430,
+      1840,
+      1950
+     ]
     },
     {
      "ref": "3203",
@@ -6983,7 +7683,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 16,
-     "crop": []
+     "crop": [
+      4740,
+      3270,
+      1000,
+      680
+     ]
     },
     {
      "ref": "Rstaf",
@@ -7077,7 +7782,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      2920,
+      4390,
+      1510,
+      1270
+     ]
     },
     {
      "ref": "3203",
@@ -7085,7 +7795,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      4760,
+      2840,
+      920,
+      650
+     ]
     },
     {
      "ref": "J1906",
@@ -7101,7 +7816,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      2900,
+      4410,
+      4220,
+      1980
+     ]
     },
     {
      "ref": "3203",
@@ -7109,7 +7829,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      4770,
+      2830,
+      1910,
+      1050
+     ]
     },
     {
      "ref": "TE",
@@ -7179,7 +7904,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      3920,
+      4370,
+      1060,
+      1440
+     ]
     },
     {
      "ref": "N3",
@@ -7187,7 +7917,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      2900,
+      4410,
+      4220,
+      1980
+     ]
     },
     {
      "ref": "3203",
@@ -7195,7 +7930,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      4770,
+      2830,
+      1910,
+      1050
+     ]
     },
     {
      "ref": "R2",
@@ -7273,7 +8013,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      4350,
+      4400,
+      1020,
+      1280
+     ]
     },
     {
      "ref": "3203",
@@ -7281,7 +8026,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      5500,
+      2840,
+      540,
+      650
+     ]
     },
     {
      "ref": "J1896",
@@ -7297,7 +8047,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      2900,
+      4410,
+      4220,
+      1980
+     ]
     },
     {
      "ref": "3203",
@@ -7305,7 +8060,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      4770,
+      2830,
+      1910,
+      1050
+     ]
     },
     {
      "ref": "W1",
@@ -7383,7 +8143,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      4860,
+      4380,
+      1860,
+      1280
+     ]
     },
     {
      "ref": "3208",
@@ -7391,7 +8156,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      4210,
+      2590,
+      1140,
+      710
+     ]
     },
     {
      "ref": "J1903",
@@ -7415,7 +8185,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      2900,
+      4410,
+      4220,
+      1980
+     ]
     },
     {
      "ref": "3203",
@@ -7423,7 +8198,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      4770,
+      2830,
+      1910,
+      1050
+     ]
     },
     {
      "ref": "WK",
@@ -7492,7 +8272,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      4530,
+      5020,
+      2530,
+      790
+     ]
     },
     {
      "ref": "3208",
@@ -7500,7 +8285,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      4190,
+      2630,
+      770,
+      630
+     ]
     },
     {
      "ref": "J1903",
@@ -7524,7 +8314,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      2900,
+      4410,
+      4220,
+      1980
+     ]
     },
     {
      "ref": "3203",
@@ -7532,7 +8327,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      4770,
+      2830,
+      1910,
+      1050
+     ]
     },
     {
      "ref": "WK",
@@ -7602,7 +8402,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      6260,
+      4350,
+      940,
+      1380
+     ]
     },
     {
      "ref": "3203",
@@ -7610,7 +8415,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      6210,
+      2850,
+      530,
+      680
+     ]
     },
     {
      "ref": "N3",
@@ -7618,7 +8428,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      2900,
+      4410,
+      4220,
+      1980
+     ]
     },
     {
      "ref": "3203",
@@ -7626,7 +8441,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      4770,
+      2830,
+      1910,
+      1050
+     ]
     },
     {
      "ref": "WK",
@@ -7728,7 +8548,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      3480,
+      5180,
+      1320,
+      1240
+     ]
     },
     {
      "ref": "3203",
@@ -7736,7 +8561,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      5110,
+      3220,
+      730,
+      650
+     ]
     },
     {
      "ref": "J1896",
@@ -7752,7 +8582,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      2900,
+      4410,
+      4220,
+      1980
+     ]
     },
     {
      "ref": "3203",
@@ -7760,7 +8595,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 11,
-     "crop": []
+     "crop": [
+      4770,
+      2830,
+      1910,
+      1050
+     ]
     },
     {
      "ref": "W1",
@@ -7854,7 +8694,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      4380,
+      5310,
+      950,
+      1120
+     ]
     },
     {
      "ref": "GN8178",
@@ -7875,7 +8720,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      5480,
+      3270,
+      660,
+      600
+     ]
     },
     {
      "ref": "J1915",
@@ -7904,7 +8754,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      4420,
+      4380,
+      4020,
+      2080
+     ]
     },
     {
      "ref": "3203",
@@ -7912,7 +8767,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 11,
-     "crop": []
+     "crop": [
+      5510,
+      2790,
+      1860,
+      1140
+     ]
     },
     {
      "ref": "A2",
@@ -7982,7 +8842,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      4430,
+      5210,
+      860,
+      970
+     ]
     },
     {
      "ref": "J1915",
@@ -7998,7 +8863,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      4420,
+      4380,
+      4020,
+      2080
+     ]
     },
     {
      "ref": "3203",
@@ -8006,7 +8876,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      5510,
+      2790,
+      1860,
+      1140
+     ]
     },
     {
      "ref": "W1",
@@ -8123,7 +8998,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      4470,
+      5340,
+      820,
+      1030
+     ]
     },
     {
      "ref": "J1915",
@@ -8139,7 +9019,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      4420,
+      4380,
+      4020,
+      2080
+     ]
     },
     {
      "ref": "3203",
@@ -8147,7 +9032,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      5510,
+      2790,
+      1860,
+      1140
+     ]
     },
     {
      "ref": "TE",
@@ -8270,7 +9160,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      4470,
+      5340,
+      820,
+      1030
+     ]
     },
     {
      "ref": "J1915",
@@ -8286,7 +9181,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      4420,
+      4380,
+      4020,
+      2080
+     ]
     },
     {
      "ref": "3203",
@@ -8294,7 +9194,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      5510,
+      2790,
+      1860,
+      1140
+     ]
     },
     {
      "ref": "WK",
@@ -8362,7 +9267,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      4770,
+      5260,
+      1450,
+      1170
+     ]
     },
     {
      "ref": "3203",
@@ -8370,7 +9280,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      5550,
+      3240,
+      1110,
+      630
+     ]
     },
     {
      "ref": "J1915",
@@ -8394,7 +9309,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      4420,
+      4380,
+      4020,
+      2080
+     ]
     },
     {
      "ref": "3203",
@@ -8402,7 +9322,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      5510,
+      2790,
+      1860,
+      1140
+     ]
     },
     {
      "ref": "A2",
@@ -8487,7 +9412,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      5520,
+      5210,
+      1700,
+      1230
+     ]
     },
     {
      "ref": "3208",
@@ -8495,7 +9425,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      4210,
+      2600,
+      1190,
+      710
+     ]
     },
     {
      "ref": "J1915",
@@ -8527,7 +9462,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      4420,
+      4380,
+      4020,
+      2080
+     ]
     },
     {
      "ref": "3203",
@@ -8535,7 +9475,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 11,
-     "crop": []
+     "crop": [
+      5510,
+      2790,
+      1860,
+      1140
+     ]
     },
     {
      "ref": "Post38",
@@ -8628,7 +9573,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      6750,
+      4370,
+      1230,
+      2090
+     ]
     },
     {
      "ref": "3208",
@@ -8636,7 +9586,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      2580,
+      2350,
+      1280,
+      920
+     ]
     },
     {
      "ref": "3208",
@@ -8644,7 +9599,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      4160,
+      2550,
+      1180,
+      720
+     ]
     },
     {
      "ref": "brand",
@@ -8676,7 +9636,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      4420,
+      4380,
+      4020,
+      2080
+     ]
     },
     {
      "ref": "3203",
@@ -8684,7 +9649,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 11,
-     "crop": []
+     "crop": [
+      5510,
+      2790,
+      1860,
+      1140
+     ]
     },
     {
      "ref": "Post38",
@@ -8769,7 +9739,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      7510,
+      4390,
+      900,
+      1060
+     ]
     },
     {
      "ref": "3203",
@@ -8777,7 +9752,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      6840,
+      2790,
+      540,
+      730
+     ]
     },
     {
      "ref": "N3",
@@ -8785,7 +9765,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      4420,
+      4380,
+      4020,
+      2080
+     ]
     },
     {
      "ref": "3203",
@@ -8793,7 +9778,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      5510,
+      2790,
+      1860,
+      1140
+     ]
     },
     {
      "ref": "W1",
@@ -8862,7 +9852,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      7480,
+      4920,
+      960,
+      960
+     ]
     },
     {
      "ref": "3203",
@@ -8870,7 +9865,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      6810,
+      3050,
+      600,
+      650
+     ]
     },
     {
      "ref": "N3",
@@ -8878,7 +9878,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      4420,
+      4380,
+      4020,
+      2080
+     ]
     },
     {
      "ref": "3203",
@@ -8886,7 +9891,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      5510,
+      2790,
+      1860,
+      1140
+     ]
     },
     {
      "ref": "W1",
@@ -8955,7 +9965,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      7460,
+      5440,
+      1120,
+      980
+     ]
     },
     {
      "ref": "3203",
@@ -8963,7 +9978,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      6800,
+      3280,
+      630,
+      620
+     ]
     },
     {
      "ref": "3208",
@@ -8971,7 +9991,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      2540,
+      1970,
+      1120,
+      1380
+     ]
     },
     {
      "ref": "N3",
@@ -8979,7 +10004,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      4420,
+      4380,
+      4020,
+      2080
+     ]
     },
     {
      "ref": "3203",
@@ -8987,7 +10017,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      5510,
+      2790,
+      1860,
+      1140
+     ]
     },
     {
      "ref": "Wplan",
@@ -9096,7 +10131,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      7450,
+      5270,
+      1150,
+      1180
+     ]
     },
     {
      "ref": "3208",
@@ -9104,7 +10144,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      2490,
+      1940,
+      1060,
+      1390
+     ]
     },
     {
      "ref": "3207",
@@ -9112,7 +10157,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      2220,
+      2650,
+      730,
+      2160
+     ]
     },
     {
      "ref": "torens",
@@ -9136,7 +10186,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 12,
-     "crop": []
+     "crop": [
+      6730,
+      1320,
+      1760,
+      2140
+     ]
     },
     {
      "ref": "3208",
@@ -9144,7 +10199,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 13,
-     "crop": []
+     "crop": [
+      4150,
+      3870,
+      1240,
+      1170
+     ]
     },
     {
      "ref": "GT",
@@ -9230,7 +10290,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      7330,
+      2020,
+      1150,
+      1090
+     ]
     },
     {
      "ref": "3208",
@@ -9238,7 +10303,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      2540,
+      1750,
+      930,
+      1470
+     ]
     },
     {
      "ref": "N3",
@@ -9246,7 +10316,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      6730,
+      1320,
+      1760,
+      2140
+     ]
     },
     {
      "ref": "3208",
@@ -9254,7 +10329,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      4150,
+      3870,
+      1240,
+      1170
+     ]
     },
     {
      "ref": "GT",
@@ -9386,7 +10466,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      2500,
+      1370,
+      800,
+      1540
+     ]
     },
     {
      "ref": "3207",
@@ -9394,7 +10479,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      2210,
+      2600,
+      710,
+      1430
+     ]
     },
     {
      "ref": "3204",
@@ -9402,7 +10492,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 11,
-     "crop": []
+     "crop": [
+      5390,
+      3580,
+      510,
+      500
+     ]
     },
     {
      "ref": "bestek",
@@ -9418,7 +10513,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 14,
-     "crop": []
+     "crop": [
+      6730,
+      1320,
+      1760,
+      2140
+     ]
     },
     {
      "ref": "3208",
@@ -9426,7 +10526,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 15,
-     "crop": []
+     "crop": [
+      4150,
+      3870,
+      1240,
+      1170
+     ]
     },
     {
      "ref": "WS",
@@ -9573,7 +10678,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      2450,
+      1280,
+      900,
+      1100
+     ]
     },
     {
      "ref": "3207",
@@ -9581,7 +10691,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 11,
-     "crop": []
+     "crop": [
+      2160,
+      2450,
+      880,
+      1130
+     ]
     },
     {
      "ref": "N3",
@@ -9589,7 +10704,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 13,
-     "crop": []
+     "crop": [
+      6730,
+      1320,
+      1760,
+      2140
+     ]
     },
     {
      "ref": "3208",
@@ -9597,7 +10717,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 14,
-     "crop": []
+     "crop": [
+      4150,
+      3870,
+      1240,
+      1170
+     ]
     },
     {
      "ref": "Rstaf",
@@ -9678,7 +10803,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      7240,
+      1850,
+      1080,
+      1100
+     ]
     },
     {
      "ref": "N4",
@@ -9694,7 +10824,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      6730,
+      1320,
+      1760,
+      2140
+     ]
     },
     {
      "ref": "3208",
@@ -9702,7 +10837,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      4150,
+      3870,
+      1240,
+      1170
+     ]
     },
     {
      "ref": "BA",
@@ -9771,7 +10911,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      7500,
+      1290,
+      870,
+      1160
+     ]
     },
     {
      "ref": "3208",
@@ -9779,7 +10924,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      4760,
+      3870,
+      620,
+      730
+     ]
     },
     {
      "ref": "N3",
@@ -9787,7 +10937,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      6730,
+      1320,
+      1760,
+      2140
+     ]
     },
     {
      "ref": "3208",
@@ -9795,7 +10950,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      4150,
+      3870,
+      1240,
+      1170
+     ]
     },
     {
      "ref": "GK",
@@ -9873,7 +11033,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      6720,
+      1300,
+      1230,
+      1070
+     ]
     },
     {
      "ref": "N3",
@@ -9881,7 +11046,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      6730,
+      1320,
+      1760,
+      2140
+     ]
     },
     {
      "ref": "3208",
@@ -9889,7 +11059,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      4150,
+      3870,
+      1240,
+      1170
+     ]
     },
     {
      "ref": "GW",
@@ -9975,7 +11150,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      6520,
+      1830,
+      1330,
+      1000
+     ]
     },
     {
      "ref": "N4",
@@ -9999,7 +11179,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      6730,
+      1320,
+      1760,
+      2140
+     ]
     },
     {
      "ref": "3208",
@@ -10007,7 +11192,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      4150,
+      3870,
+      1240,
+      1170
+     ]
     },
     {
      "ref": "GW",
@@ -10099,7 +11289,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      6370,
+      1940,
+      1240,
+      830
+     ]
     },
     {
      "ref": "3208",
@@ -10107,7 +11302,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      4030,
+      4110,
+      970,
+      590
+     ]
     },
     {
      "ref": "N3",
@@ -10115,7 +11315,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      6730,
+      1320,
+      1760,
+      2140
+     ]
     },
     {
      "ref": "3208",
@@ -10123,7 +11328,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      4150,
+      3870,
+      1240,
+      1170
+     ]
     },
     {
      "ref": "WT",
@@ -10216,7 +11426,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      6710,
+      2280,
+      1280,
+      1120
+     ]
     },
     {
      "ref": "3208",
@@ -10224,7 +11439,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      2570,
+      1830,
+      1180,
+      1000
+     ]
     },
     {
      "ref": "wonen",
@@ -10248,7 +11468,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      6730,
+      1320,
+      1760,
+      2140
+     ]
     },
     {
      "ref": "3208",
@@ -10256,7 +11481,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      4150,
+      3870,
+      1240,
+      1170
+     ]
     },
     {
      "ref": "GW",
@@ -10341,7 +11571,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      7420,
+      2470,
+      940,
+      950
+     ]
     },
     {
      "ref": "3208",
@@ -10357,7 +11592,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      6730,
+      1320,
+      1760,
+      2140
+     ]
     },
     {
      "ref": "3208",
@@ -10365,7 +11605,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      4150,
+      3870,
+      1240,
+      1170
+     ]
     },
     {
      "ref": "GW",
@@ -10426,7 +11671,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      4870,
+      4100,
+      500,
+      570
+     ]
     },
     {
      "ref": "N3",
@@ -10434,7 +11684,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      7580,
+      1890,
+      770,
+      870
+     ]
     },
     {
      "ref": "N3",
@@ -10442,7 +11697,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      6730,
+      1320,
+      1760,
+      2140
+     ]
     },
     {
      "ref": "3208",
@@ -10450,7 +11710,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      4150,
+      3870,
+      1240,
+      1170
+     ]
     },
     {
      "ref": "WK",
@@ -10548,7 +11813,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      4870,
+      4100,
+      500,
+      570
+     ]
     },
     {
      "ref": "N3",
@@ -10556,7 +11826,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      7580,
+      1890,
+      770,
+      870
+     ]
     },
     {
      "ref": "N3",
@@ -10564,7 +11839,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      6730,
+      1320,
+      1760,
+      2140
+     ]
     },
     {
      "ref": "3208",
@@ -10572,7 +11852,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      4150,
+      3870,
+      1240,
+      1170
+     ]
     },
     {
      "ref": "BA",
@@ -10665,7 +11950,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      2840,
+      1300,
+      4420,
+      2170
+     ]
     },
     {
      "ref": "3208",
@@ -10673,7 +11963,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      4100,
+      2160,
+      1350,
+      880
+     ]
     },
     {
      "ref": "N3",
@@ -10681,7 +11976,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      6730,
+      1320,
+      1760,
+      2140
+     ]
     },
     {
      "ref": "3208",
@@ -10689,7 +11989,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      4150,
+      3870,
+      1240,
+      1170
+     ]
     },
     {
      "ref": "GZ",
@@ -10822,7 +12127,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      2510,
+      1570,
+      1260,
+      1160
+     ]
     },
     {
      "ref": "3204",
@@ -10830,7 +12140,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      5050,
+      3270,
+      810,
+      880
+     ]
     },
     {
      "ref": "N3",
@@ -10838,7 +12153,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 11,
-     "crop": []
+     "crop": [
+      6730,
+      1320,
+      1760,
+      2140
+     ]
     },
     {
      "ref": "3208",
@@ -10846,7 +12166,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 12,
-     "crop": []
+     "crop": [
+      4150,
+      3870,
+      1240,
+      1170
+     ]
     },
     {
      "ref": "Rstaf",
@@ -10910,7 +12235,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      6730,
+      1320,
+      1760,
+      2140
+     ]
     },
     {
      "ref": "J1904a",
@@ -10958,7 +12288,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      4150,
+      3870,
+      1240,
+      1170
+     ]
     },
     {
      "ref": "BA",
@@ -11069,7 +12404,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      4430,
+      3740,
+      1630,
+      1460
+     ]
     },
     {
      "ref": "3214",
@@ -11077,7 +12417,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      2210,
+      3820,
+      1720,
+      1040
+     ]
     },
     {
      "ref": "dou",
@@ -11133,7 +12478,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 16,
-     "crop": []
+     "crop": [
+      2060,
+      3770,
+      2380,
+      1470
+     ]
     },
     {
      "ref": "R1",
@@ -11250,7 +12600,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      3550,
+      4070,
+      930,
+      820
+     ]
     },
     {
      "ref": "Visit22",
@@ -11274,7 +12629,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 11,
-     "crop": []
+     "crop": [
+      2060,
+      3770,
+      2380,
+      1470
+     ]
     },
     {
      "ref": "R1",
@@ -11358,7 +12718,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      2010,
+      3790,
+      680,
+      720
+     ]
     },
     {
      "ref": "3214",
@@ -11366,7 +12731,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      2060,
+      3770,
+      2380,
+      1470
+     ]
     },
     {
      "ref": "W1",
@@ -11451,7 +12821,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      2020,
+      4090,
+      690,
+      680
+     ]
     },
     {
      "ref": "3214",
@@ -11459,7 +12834,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      2060,
+      3770,
+      2380,
+      1470
+     ]
     },
     {
      "ref": "W1",
@@ -11527,7 +12907,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      2030,
+      4320,
+      660,
+      540
+     ]
     },
     {
      "ref": "3214",
@@ -11535,7 +12920,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      2060,
+      3770,
+      2380,
+      1470
+     ]
     },
     {
      "ref": "R1",
@@ -11611,7 +13001,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      2220,
+      4500,
+      760,
+      820
+     ]
     },
     {
      "ref": "3214",
@@ -11619,7 +13014,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      2060,
+      3770,
+      2380,
+      1470
+     ]
     },
     {
      "ref": "Post38",
@@ -11712,7 +13112,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      2960,
+      4450,
+      660,
+      690
+     ]
     },
     {
      "ref": "3214",
@@ -11720,7 +13125,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      4550,
+      3870,
+      1430,
+      1290
+     ]
     },
     {
      "ref": "3214",
@@ -11728,7 +13138,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      2060,
+      3770,
+      2380,
+      1470
+     ]
     },
     {
      "ref": "WK",
@@ -11805,7 +13220,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      3140,
+      4480,
+      680,
+      660
+     ]
     },
     {
      "ref": "3214",
@@ -11813,7 +13233,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      2060,
+      3770,
+      2380,
+      1470
+     ]
     },
     {
      "ref": "W1",
@@ -11905,7 +13330,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      3360,
+      4430,
+      810,
+      700
+     ]
     },
     {
      "ref": "3214",
@@ -11913,7 +13343,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      2060,
+      3770,
+      2380,
+      1470
+     ]
     },
     {
      "ref": "W1",
@@ -11991,7 +13426,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      3590,
+      3800,
+      600,
+      520
+     ]
     },
     {
      "ref": "3201",
@@ -12007,7 +13447,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      3600,
+      3760,
+      920,
+      840
+     ]
     },
     {
      "ref": "3201",
@@ -12015,7 +13460,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      1700,
+      2050,
+      530,
+      460
+     ]
     },
     {
      "ref": "W2",
@@ -12083,7 +13533,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      3630,
+      3970,
+      580,
+      520
+     ]
     },
     {
      "ref": "3201",
@@ -12099,7 +13554,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      3600,
+      3760,
+      920,
+      840
+     ]
     },
     {
      "ref": "3201",
@@ -12107,7 +13567,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      1700,
+      2050,
+      530,
+      460
+     ]
     },
     {
      "ref": "A1",
@@ -12183,7 +13648,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      3750,
+      3810,
+      460,
+      440
+     ]
     },
     {
      "ref": "3201",
@@ -12199,7 +13669,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      3600,
+      3760,
+      920,
+      840
+     ]
     },
     {
      "ref": "3201",
@@ -12207,7 +13682,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      1700,
+      2050,
+      530,
+      460
+     ]
     },
     {
      "ref": "WK",
@@ -12268,7 +13748,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      1660,
+      2030,
+      590,
+      500
+     ]
     },
     {
      "ref": "3214",
@@ -12276,7 +13761,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      3700,
+      3760,
+      770,
+      530
+     ]
     },
     {
      "ref": "bestek",
@@ -12292,7 +13782,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      3600,
+      3760,
+      920,
+      840
+     ]
     },
     {
      "ref": "3201",
@@ -12300,7 +13795,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      1700,
+      2050,
+      530,
+      460
+     ]
     },
     {
      "ref": "W2",
@@ -12369,7 +13869,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      1660,
+      2030,
+      590,
+      500
+     ]
     },
     {
      "ref": "3214",
@@ -12377,7 +13882,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      3710,
+      3950,
+      750,
+      590
+     ]
     },
     {
      "ref": "3214",
@@ -12385,7 +13895,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      3600,
+      3760,
+      920,
+      840
+     ]
     },
     {
      "ref": "3201",
@@ -12393,7 +13908,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      1700,
+      2050,
+      530,
+      460
+     ]
     },
     {
      "ref": "W2",
@@ -12469,7 +13989,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      3980,
+      3750,
+      540,
+      580
+     ]
     },
     {
      "ref": "3201",
@@ -12485,7 +14010,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      3600,
+      3760,
+      920,
+      840
+     ]
     },
     {
      "ref": "3201",
@@ -12493,7 +14023,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      1700,
+      2050,
+      530,
+      460
+     ]
     },
     {
      "ref": "W1",
@@ -12571,7 +14106,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      3960,
+      3910,
+      550,
+      630
+     ]
     },
     {
      "ref": "J1909",
@@ -12595,7 +14135,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      3600,
+      3760,
+      920,
+      840
+     ]
     },
     {
      "ref": "3201",
@@ -12603,7 +14148,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      1700,
+      2050,
+      530,
+      460
+     ]
     },
     {
      "ref": "W2",
@@ -12673,7 +14223,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      1690,
+      800,
+      1250,
+      840
+     ]
     },
     {
      "ref": "N3",
@@ -12681,7 +14236,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      3450,
+      5180,
+      1400,
+      1260
+     ]
     },
     {
      "ref": "N2",
@@ -12689,7 +14249,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      1660,
+      740,
+      4620,
+      2820
+     ]
     },
     {
      "ref": "N1",
@@ -12697,7 +14262,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      7790,
+      3650,
+      2930,
+      2600
+     ]
     },
     {
      "ref": "W1",
@@ -12759,7 +14329,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      1690,
+      1100,
+      830,
+      880
+     ]
     },
     {
      "ref": "N2",
@@ -12767,7 +14342,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      1660,
+      740,
+      4620,
+      2820
+     ]
     },
     {
      "ref": "N1",
@@ -12775,7 +14355,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      7790,
+      3650,
+      2930,
+      2600
+     ]
     },
     {
      "ref": "W1",
@@ -12858,7 +14443,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      1880,
+      1190,
+      810,
+      770
+     ]
     },
     {
      "ref": "N2",
@@ -12866,7 +14456,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      1660,
+      740,
+      4620,
+      2820
+     ]
     },
     {
      "ref": "N1",
@@ -12874,7 +14469,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      7790,
+      3650,
+      2930,
+      2600
+     ]
     },
     {
      "ref": "Post38",
@@ -12973,7 +14573,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      2110,
+      1170,
+      820,
+      790
+     ]
     },
     {
      "ref": "N2",
@@ -12981,7 +14586,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      1660,
+      740,
+      4620,
+      2820
+     ]
     },
     {
      "ref": "N1",
@@ -12989,7 +14599,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      7790,
+      3650,
+      2930,
+      2600
+     ]
     },
     {
      "ref": "Post38",
@@ -13097,7 +14712,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      2380,
+      770,
+      850,
+      770
+     ]
     },
     {
      "ref": "N2",
@@ -13105,7 +14725,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      1660,
+      740,
+      4620,
+      2820
+     ]
     },
     {
      "ref": "N1",
@@ -13113,7 +14738,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      7790,
+      3650,
+      2930,
+      2600
+     ]
     },
     {
      "ref": "W2",
@@ -13189,7 +14819,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      2410,
+      1010,
+      830,
+      1000
+     ]
     },
     {
      "ref": "N2",
@@ -13197,7 +14832,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      1660,
+      740,
+      4620,
+      2820
+     ]
     },
     {
      "ref": "N1",
@@ -13205,7 +14845,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      7790,
+      3650,
+      2930,
+      2600
+     ]
     },
     {
      "ref": "W2",
@@ -13292,7 +14937,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      1680,
+      1520,
+      1150,
+      1230
+     ]
     },
     {
      "ref": "plpost",
@@ -13308,7 +14958,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      1660,
+      740,
+      4620,
+      2820
+     ]
     },
     {
      "ref": "N1",
@@ -13316,7 +14971,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      7790,
+      3650,
+      2930,
+      2600
+     ]
     },
     {
      "ref": "W1",
@@ -13386,7 +15046,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      2250,
+      1750,
+      1060,
+      1030
+     ]
     },
     {
      "ref": "N2",
@@ -13394,7 +15059,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      1660,
+      740,
+      4620,
+      2820
+     ]
     },
     {
      "ref": "N1",
@@ -13402,7 +15072,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      7790,
+      3650,
+      2930,
+      2600
+     ]
     },
     {
      "ref": "R2",
@@ -13480,7 +15155,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      2240,
+      1410,
+      1120,
+      1050
+     ]
     },
     {
      "ref": "N2",
@@ -13488,7 +15168,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      1660,
+      740,
+      4620,
+      2820
+     ]
     },
     {
      "ref": "N1",
@@ -13496,7 +15181,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      7790,
+      3650,
+      2930,
+      2600
+     ]
     },
     {
      "ref": "WK",
@@ -13629,7 +15319,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      2590,
+      770,
+      1140,
+      1950
+     ]
     },
     {
      "ref": "N2",
@@ -13637,7 +15332,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      1660,
+      740,
+      4620,
+      2820
+     ]
     },
     {
      "ref": "N1",
@@ -13645,7 +15345,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 11,
-     "crop": []
+     "crop": [
+      7790,
+      3650,
+      2930,
+      2600
+     ]
     },
     {
      "ref": "WT",
@@ -13756,7 +15461,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      2990,
+      720,
+      2700,
+      2080
+     ]
     },
     {
      "ref": "3213",
@@ -13764,7 +15474,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      2040,
+      3820,
+      2200,
+      1070
+     ]
     },
     {
      "ref": "brand",
@@ -13804,7 +15519,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 14,
-     "crop": []
+     "crop": [
+      1660,
+      740,
+      4620,
+      2820
+     ]
     },
     {
      "ref": "N1",
@@ -13812,7 +15532,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 15,
-     "crop": []
+     "crop": [
+      7790,
+      3650,
+      2930,
+      2600
+     ]
     }
    ]
   },
@@ -13874,7 +15599,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      5120,
+      710,
+      1110,
+      1240
+     ]
     },
     {
      "ref": "N2",
@@ -13882,7 +15612,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      1660,
+      740,
+      4620,
+      2820
+     ]
     },
     {
      "ref": "N1",
@@ -13890,7 +15625,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      7790,
+      3650,
+      2930,
+      2600
+     ]
     },
     {
      "ref": "W1",
@@ -13969,7 +15709,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      5140,
+      1480,
+      1090,
+      1280
+     ]
     },
     {
      "ref": "3215",
@@ -13977,7 +15722,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      3120,
+      4250,
+      760,
+      720
+     ]
     },
     {
      "ref": "DBrand",
@@ -14001,7 +15751,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      1660,
+      740,
+      4620,
+      2820
+     ]
     },
     {
      "ref": "N1",
@@ -14009,7 +15764,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      7790,
+      3650,
+      2930,
+      2600
+     ]
     },
     {
      "ref": "WK",
@@ -14103,7 +15863,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      4720,
+      1960,
+      970,
+      950
+     ]
     },
     {
      "ref": "N2",
@@ -14111,7 +15876,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      1660,
+      740,
+      4620,
+      2820
+     ]
     },
     {
      "ref": "N1",
@@ -14119,7 +15889,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      7790,
+      3650,
+      2930,
+      2600
+     ]
     },
     {
      "ref": "WK",
@@ -14181,7 +15956,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      4730,
+      2320,
+      1040,
+      940
+     ]
     },
     {
      "ref": "N2",
@@ -14189,7 +15969,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      1660,
+      740,
+      4620,
+      2820
+     ]
     },
     {
      "ref": "N1",
@@ -14197,7 +15982,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      7790,
+      3650,
+      2930,
+      2600
+     ]
     },
     {
      "ref": "R2",
@@ -14267,7 +16057,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      4720,
+      2610,
+      1260,
+      1000
+     ]
     },
     {
      "ref": "N2",
@@ -14275,7 +16070,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      1660,
+      740,
+      4620,
+      2820
+     ]
     },
     {
      "ref": "N1",
@@ -14283,7 +16083,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      7790,
+      3650,
+      2930,
+      2600
+     ]
     },
     {
      "ref": "W1",
@@ -14359,7 +16164,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      5340,
+      2860,
+      900,
+      740
+     ]
     },
     {
      "ref": "N2",
@@ -14367,7 +16177,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      1660,
+      740,
+      4620,
+      2820
+     ]
     },
     {
      "ref": "N1",
@@ -14375,7 +16190,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      7790,
+      3650,
+      2930,
+      2600
+     ]
     },
     {
      "ref": "BA",
@@ -14461,7 +16281,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      5090,
+      2160,
+      1190,
+      1060
+     ]
     },
     {
      "ref": "N1",
@@ -14477,7 +16302,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      1660,
+      740,
+      4620,
+      2820
+     ]
     },
     {
      "ref": "N1",
@@ -14485,7 +16315,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      7790,
+      3650,
+      2930,
+      2600
+     ]
     },
     {
      "ref": "Wplan",
@@ -14571,7 +16406,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      5050,
+      2170,
+      1180,
+      980
+     ]
     },
     {
      "ref": "N1",
@@ -14579,7 +16419,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      7790,
+      3650,
+      2930,
+      2600
+     ]
     },
     {
      "ref": "N2",
@@ -14587,7 +16432,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      1660,
+      740,
+      4620,
+      2820
+     ]
     },
     {
      "ref": "Wplan",
@@ -14665,7 +16515,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      7760,
+      3710,
+      2930,
+      2620
+     ]
     },
     {
      "ref": "N2",
@@ -14689,7 +16544,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      4270,
+      3860,
+      1540,
+      1400
+     ]
     },
     {
      "ref": "J1905",
@@ -14705,7 +16565,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      1660,
+      740,
+      4620,
+      2820
+     ]
     },
     {
      "ref": "N1",
@@ -14713,7 +16578,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      7790,
+      3650,
+      2930,
+      2600
+     ]
     },
     {
      "ref": "Wplan",
@@ -14799,7 +16669,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      5310,
+      2580,
+      940,
+      980
+     ]
     },
     {
      "ref": "N1",
@@ -14807,7 +16682,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      7760,
+      3710,
+      2930,
+      2620
+     ]
     },
     {
      "ref": "3213",
@@ -14815,7 +16695,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      3370,
+      4640,
+      850,
+      830
+     ]
     },
     {
      "ref": "N2",
@@ -14823,7 +16708,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      1660,
+      740,
+      4620,
+      2820
+     ]
     },
     {
      "ref": "N1",
@@ -14831,7 +16721,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      7790,
+      3650,
+      2930,
+      2600
+     ]
     },
     {
      "ref": "GT",
@@ -14949,7 +16844,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      3180,
+      4840,
+      520,
+      720
+     ]
     },
     {
      "ref": "N2",
@@ -14957,7 +16857,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      5320,
+      2590,
+      930,
+      1000
+     ]
     },
     {
      "ref": "zes",
@@ -14973,7 +16878,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      2870,
+      4670,
+      810,
+      890
+     ]
     },
     {
      "ref": "N1",
@@ -14981,7 +16891,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      7800,
+      3710,
+      2940,
+      2530
+     ]
     },
     {
      "ref": "brand",
@@ -15114,7 +17029,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      2910,
+      4680,
+      580,
+      620
+     ]
     },
     {
      "ref": "zes",
@@ -15130,7 +17050,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      2870,
+      4670,
+      810,
+      890
+     ]
     },
     {
      "ref": "N1",
@@ -15138,7 +17063,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      7800,
+      3710,
+      2940,
+      2530
+     ]
     },
     {
      "ref": "brand",
@@ -15262,7 +17192,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      2960,
+      4770,
+      640,
+      470
+     ]
     },
     {
      "ref": "J1903",
@@ -15286,7 +17221,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      2870,
+      4670,
+      810,
+      890
+     ]
     },
     {
      "ref": "N1",
@@ -15294,7 +17234,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      7800,
+      3710,
+      2940,
+      2530
+     ]
     },
     {
      "ref": "brand",
@@ -15410,7 +17355,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      3130,
+      4690,
+      600,
+      640
+     ]
     },
     {
      "ref": "DBrand",
@@ -15426,7 +17376,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      2870,
+      4670,
+      810,
+      890
+     ]
     },
     {
      "ref": "N1",
@@ -15434,7 +17389,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      7800,
+      3710,
+      2940,
+      2530
+     ]
     },
     {
      "ref": "brand",
@@ -15574,7 +17534,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      2960,
+      4770,
+      640,
+      700
+     ]
     },
     {
      "ref": "N1",
@@ -15582,7 +17547,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      4944,
+      1632,
+      1104,
+      770
+     ]
     },
     {
      "ref": "zes",
@@ -15598,7 +17568,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 11,
-     "crop": []
+     "crop": [
+      2870,
+      4670,
+      810,
+      890
+     ]
     },
     {
      "ref": "N1",
@@ -15606,7 +17581,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 12,
-     "crop": []
+     "crop": [
+      7800,
+      3710,
+      2940,
+      2530
+     ]
     },
     {
      "ref": "brand",
@@ -15702,7 +17682,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      7750,
+      3710,
+      2940,
+      2520
+     ]
     },
     {
      "ref": "N2",
@@ -15710,7 +17695,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      5320,
+      2600,
+      900,
+      960
+     ]
     },
     {
      "ref": "F67796",
@@ -15742,7 +17732,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      2870,
+      4670,
+      810,
+      890
+     ]
     },
     {
      "ref": "N1",
@@ -15750,7 +17745,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      7800,
+      3710,
+      2940,
+      2530
+     ]
     },
     {
      "ref": "brand",
@@ -15839,7 +17839,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      2870,
+      4670,
+      810,
+      890
+     ]
     },
     {
      "ref": "N1",
@@ -15847,7 +17852,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      7800,
+      3710,
+      2940,
+      2530
+     ]
     },
     {
      "ref": "brand",
@@ -15936,7 +17946,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      2870,
+      4670,
+      810,
+      890
+     ]
     },
     {
      "ref": "N1",
@@ -15944,7 +17959,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      7800,
+      3710,
+      2940,
+      2530
+     ]
     },
     {
      "ref": "brand",
@@ -16041,7 +18061,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      2870,
+      4670,
+      810,
+      890
+     ]
     },
     {
      "ref": "N1",
@@ -16049,7 +18074,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      7800,
+      3710,
+      2940,
+      2530
+     ]
     },
     {
      "ref": "WK",
@@ -16120,7 +18150,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      3160,
+      3490,
+      920,
+      930
+     ]
     },
     {
      "ref": "3215",
@@ -16128,7 +18163,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      4340,
+      3710,
+      990,
+      1240
+     ]
     },
     {
      "ref": "J1895b",
@@ -16152,7 +18192,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      2940,
+      3430,
+      1460,
+      1580
+     ]
     },
     {
      "ref": "3201",
@@ -16160,7 +18205,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      6360,
+      2080,
+      900,
+      980
+     ]
     },
     {
      "ref": "DE",
@@ -16270,7 +18320,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      4752,
+      3200,
+      1090,
+      480
+     ]
     },
     {
      "ref": "3215",
@@ -16278,7 +18333,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      3888,
+      4432,
+      1280,
+      590
+     ]
     },
     {
      "ref": "3212",
@@ -16286,7 +18346,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      5610,
+      4240,
+      635,
+      368
+     ]
     },
     {
      "ref": "3215",
@@ -16294,7 +18359,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      2720,
+      3650,
+      1008,
+      790
+     ]
     },
     {
      "ref": "N1",
@@ -16302,7 +18372,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      7830,
+      4870,
+      1910,
+      1280
+     ]
     },
     {
      "ref": "N2",
@@ -16318,7 +18393,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 12,
-     "crop": []
+     "crop": [
+      2940,
+      3430,
+      1460,
+      1580
+     ]
     },
     {
      "ref": "3201",
@@ -16326,7 +18406,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 13,
-     "crop": []
+     "crop": [
+      6360,
+      2080,
+      900,
+      980
+     ]
     },
     {
      "ref": "Wplan",
@@ -16396,7 +18481,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      3700,
+      3460,
+      960,
+      1040
+     ]
     },
     {
      "ref": "3215",
@@ -16404,7 +18494,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      4950,
+      2530,
+      870,
+      2670
+     ]
     },
     {
      "ref": "3215",
@@ -16412,7 +18507,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      2940,
+      3430,
+      1460,
+      1580
+     ]
     },
     {
      "ref": "3201",
@@ -16420,7 +18520,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      6360,
+      2080,
+      900,
+      980
+     ]
     },
     {
      "ref": "DE",
@@ -16487,7 +18592,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      3680,
+      3950,
+      650,
+      560
+     ]
     },
     {
      "ref": "3215",
@@ -16495,7 +18605,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      2940,
+      3430,
+      1460,
+      1580
+     ]
     },
     {
      "ref": "3201",
@@ -16503,7 +18618,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      6360,
+      2080,
+      900,
+      980
+     ]
     },
     {
      "ref": "W2",
@@ -16573,7 +18693,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      3050,
+      3990,
+      730,
+      690
+     ]
     },
     {
      "ref": "J1905",
@@ -16597,7 +18722,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      2940,
+      3430,
+      1460,
+      1580
+     ]
     },
     {
      "ref": "3201",
@@ -16605,7 +18735,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      6360,
+      2080,
+      900,
+      980
+     ]
     },
     {
      "ref": "WK",
@@ -16666,7 +18801,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      3190,
+      3990,
+      920,
+      680
+     ]
     },
     {
      "ref": "3215",
@@ -16674,7 +18814,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      2940,
+      3430,
+      1460,
+      1580
+     ]
     },
     {
      "ref": "3201",
@@ -16682,7 +18827,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      6360,
+      2080,
+      900,
+      980
+     ]
     },
     {
      "ref": "W1",
@@ -16769,7 +18919,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      3050,
+      4240,
+      870,
+      760
+     ]
     },
     {
      "ref": "N2",
@@ -16777,7 +18932,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      5150,
+      1430,
+      1050,
+      1260
+     ]
     },
     {
      "ref": "3215",
@@ -16785,7 +18945,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      2940,
+      3430,
+      1460,
+      1580
+     ]
     },
     {
      "ref": "3201",
@@ -16793,7 +18958,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      6360,
+      2080,
+      900,
+      980
+     ]
     },
     {
      "ref": "WK",
@@ -16854,7 +19024,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      3470,
+      4220,
+      680,
+      820
+     ]
     },
     {
      "ref": "3215",
@@ -16862,7 +19037,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      2940,
+      3430,
+      1460,
+      1580
+     ]
     },
     {
      "ref": "3201",
@@ -16870,7 +19050,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      6360,
+      2080,
+      900,
+      980
+     ]
     },
     {
      "ref": "W1",
@@ -16986,7 +19171,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      3024,
+      4100,
+      455,
+      380
+     ]
     },
     {
      "ref": "3212",
@@ -16994,7 +19184,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      4752,
+      3200,
+      1090,
+      480
+     ]
     },
     {
      "ref": "3215",
@@ -17002,7 +19197,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      2720,
+      3650,
+      1008,
+      790
+     ]
     },
     {
      "ref": "3201",
@@ -17010,7 +19210,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      6048,
+      2048,
+      1024,
+      944
+     ]
     },
     {
      "ref": "3215",
@@ -17018,7 +19223,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 11,
-     "crop": []
+     "crop": [
+      2940,
+      3430,
+      1460,
+      1580
+     ]
     },
     {
      "ref": "3201",
@@ -17026,7 +19236,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 12,
-     "crop": []
+     "crop": [
+      6360,
+      2080,
+      900,
+      980
+     ]
     },
     {
      "ref": "WT",
@@ -17089,7 +19304,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      2930,
+      4230,
+      640,
+      520
+     ]
     },
     {
      "ref": "3215",
@@ -17097,7 +19317,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      2940,
+      3430,
+      1460,
+      1580
+     ]
     },
     {
      "ref": "3201",
@@ -17105,7 +19330,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      6360,
+      2080,
+      900,
+      980
+     ]
     },
     {
      "ref": "WK",
@@ -17180,7 +19410,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      2950,
+      4250,
+      520,
+      410
+     ]
     },
     {
      "ref": "3215",
@@ -17188,7 +19423,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      2940,
+      3430,
+      1460,
+      1580
+     ]
     },
     {
      "ref": "3201",
@@ -17196,7 +19436,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      6360,
+      2080,
+      900,
+      980
+     ]
     },
     {
      "ref": "W2",
@@ -17258,7 +19503,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      2940,
+      4370,
+      640,
+      640
+     ]
     },
     {
      "ref": "3215",
@@ -17266,7 +19516,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      2940,
+      3430,
+      1460,
+      1580
+     ]
     },
     {
      "ref": "3201",
@@ -17274,7 +19529,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      6360,
+      2080,
+      900,
+      980
+     ]
     },
     {
      "ref": "WK",
@@ -17442,7 +19702,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 16,
-     "crop": []
+     "crop": [
+      1240,
+      3410,
+      3650,
+      1250
+     ]
     },
     {
      "ref": "3220",
@@ -17534,7 +19799,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      1280,
+      3500,
+      2620,
+      920
+     ]
     },
     {
      "ref": "rail1",
@@ -17558,7 +19828,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      1240,
+      3410,
+      3650,
+      1250
+     ]
     },
     {
      "ref": "3220",
@@ -17641,7 +19916,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      1860,
+      3730,
+      810,
+      800
+     ]
     },
     {
      "ref": "3219",
@@ -17649,7 +19929,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      1240,
+      3410,
+      3650,
+      1250
+     ]
     },
     {
      "ref": "3220",
@@ -17748,7 +20033,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 6,
-     "crop": []
+     "crop": [
+      3190,
+      3380,
+      1070,
+      920
+     ]
     },
     {
      "ref": "3219",
@@ -17756,7 +20046,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      1240,
+      3410,
+      3650,
+      1250
+     ]
     },
     {
      "ref": "3220",
@@ -17842,7 +20137,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      3020,
+      3380,
+      1160,
+      1110
+     ]
     },
     {
      "ref": "3195",
@@ -17882,7 +20182,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 12,
-     "crop": []
+     "crop": [
+      1240,
+      3410,
+      3650,
+      1250
+     ]
     },
     {
      "ref": "A1",
@@ -17951,7 +20256,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      3840,
+      3370,
+      1010,
+      1270
+     ]
     },
     {
      "ref": "glas4",
@@ -17999,7 +20309,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 9,
-     "crop": []
+     "crop": [
+      1240,
+      3410,
+      3650,
+      1250
+     ]
     },
     {
      "ref": "A1",
@@ -18113,7 +20428,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      3890,
+      3670,
+      960,
+      960
+     ]
     },
     {
      "ref": "3217",
@@ -18185,7 +20505,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 16,
-     "crop": []
+     "crop": [
+      1240,
+      3410,
+      3650,
+      1250
+     ]
     },
     {
      "ref": "3220",
@@ -18302,7 +20627,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      1240,
+      3410,
+      3650,
+      1250
+     ]
     },
     {
      "ref": "A1",
@@ -18380,7 +20710,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      3410,
+      2220,
+      870,
+      600
+     ]
     },
     {
      "ref": "3199",
@@ -18412,7 +20747,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      2120,
+      2190,
+      3870,
+      690
+     ]
     },
     {
      "ref": "A1",
@@ -18421,6 +20761,19 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "text": "",
      "slot": 10,
      "crop": []
+    },
+    {
+     "ref": "F58063",
+     "role": "Omgeving",
+     "origin": "Nijmegen",
+     "text": "Achter het hoofdgebouw loopt de lange, gebogen kap van het middenperron. De ruimtes eronder zijn op deze luchtfoto aan het oog onttrokken.",
+     "slot": 12,
+     "crop": [
+      790,
+      115,
+      1760,
+      998
+     ]
     }
    ]
   },
@@ -18488,7 +20841,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      2010,
+      2180,
+      1270,
+      680
+     ]
     },
     {
      "ref": "3199",
@@ -18512,7 +20870,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      2120,
+      2190,
+      3870,
+      690
+     ]
     },
     {
      "ref": "A1",
@@ -18521,6 +20884,19 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "text": "",
      "slot": 9,
      "crop": []
+    },
+    {
+     "ref": "F58063",
+     "role": "Omgeving",
+     "origin": "Nijmegen",
+     "text": "Achter het hoofdgebouw loopt de lange, gebogen kap van het middenperron. De ruimtes eronder zijn op deze luchtfoto aan het oog onttrokken.",
+     "slot": 10,
+     "crop": [
+      790,
+      115,
+      1760,
+      998
+     ]
     }
    ]
   },
@@ -18589,7 +20965,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      4530,
+      2160,
+      1490,
+      720
+     ]
     },
     {
      "ref": "3199",
@@ -18613,7 +20994,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      2120,
+      2190,
+      3870,
+      690
+     ]
     },
     {
      "ref": "A1",
@@ -18622,6 +21008,19 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "text": "",
      "slot": 9,
      "crop": []
+    },
+    {
+     "ref": "F58063",
+     "role": "Omgeving",
+     "origin": "Nijmegen",
+     "text": "Achter het hoofdgebouw loopt de lange, gebogen kap van het middenperron. De ruimtes eronder zijn op deze luchtfoto aan het oog onttrokken.",
+     "slot": 10,
+     "crop": [
+      790,
+      115,
+      1760,
+      998
+     ]
     }
    ]
   },
@@ -18754,7 +21153,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 12,
-     "crop": []
+     "crop": [
+      2720,
+      2130,
+      730,
+      710
+     ]
     },
     {
      "ref": "PR",
@@ -18794,7 +21198,25 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 19,
-     "crop": []
+     "crop": [
+      2120,
+      2190,
+      3870,
+      690
+     ]
+    },
+    {
+     "ref": "F58063",
+     "role": "Omgeving",
+     "origin": "Nijmegen",
+     "text": "Achter het hoofdgebouw loopt de lange, gebogen kap van het middenperron. De ruimtes eronder zijn op deze luchtfoto aan het oog onttrokken.",
+     "slot": 22,
+     "crop": [
+      790,
+      115,
+      1760,
+      998
+     ]
     }
    ]
   },
@@ -18927,7 +21349,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 12,
-     "crop": []
+     "crop": [
+      3190,
+      2130,
+      760,
+      710
+     ]
     },
     {
      "ref": "wacht29",
@@ -18967,7 +21394,25 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 19,
-     "crop": []
+     "crop": [
+      2120,
+      2190,
+      3870,
+      690
+     ]
+    },
+    {
+     "ref": "F58063",
+     "role": "Omgeving",
+     "origin": "Nijmegen",
+     "text": "Achter het hoofdgebouw loopt de lange, gebogen kap van het middenperron. De ruimtes eronder zijn op deze luchtfoto aan het oog onttrokken.",
+     "slot": 22,
+     "crop": [
+      790,
+      115,
+      1760,
+      998
+     ]
     }
    ]
   },
@@ -19082,7 +21527,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      3710,
+      2140,
+      790,
+      740
+     ]
     },
     {
      "ref": "3199",
@@ -19146,7 +21596,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 16,
-     "crop": []
+     "crop": [
+      2120,
+      2190,
+      3870,
+      690
+     ]
     },
     {
      "ref": "Rlift",
@@ -19163,6 +21618,19 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "text": "",
      "slot": 19,
      "crop": []
+    },
+    {
+     "ref": "F58063",
+     "role": "Omgeving",
+     "origin": "Nijmegen",
+     "text": "Achter het hoofdgebouw loopt de lange, gebogen kap van het middenperron. De ruimtes eronder zijn op deze luchtfoto aan het oog onttrokken.",
+     "slot": 20,
+     "crop": [
+      790,
+      115,
+      1760,
+      998
+     ]
     }
    ],
    "guide": "kelders"
@@ -19255,7 +21723,25 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 7,
-     "crop": []
+     "crop": [
+      2120,
+      2190,
+      3870,
+      690
+     ]
+    },
+    {
+     "ref": "F58063",
+     "role": "Omgeving",
+     "origin": "Nijmegen",
+     "text": "Achter het hoofdgebouw loopt de lange, gebogen kap van het middenperron. De ruimtes eronder zijn op deze luchtfoto aan het oog onttrokken.",
+     "slot": 11,
+     "crop": [
+      790,
+      115,
+      1760,
+      998
+     ]
     }
    ]
   },
@@ -19372,7 +21858,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 10,
-     "crop": []
+     "crop": [
+      2120,
+      2190,
+      3870,
+      690
+     ]
     },
     {
      "ref": "TE",
@@ -19381,6 +21872,19 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "text": "",
      "slot": 12,
      "crop": []
+    },
+    {
+     "ref": "F58063",
+     "role": "Omgeving",
+     "origin": "Nijmegen",
+     "text": "Achter het hoofdgebouw loopt de lange, gebogen kap van het middenperron. De ruimtes eronder zijn op deze luchtfoto aan het oog onttrokken.",
+     "slot": 13,
+     "crop": [
+      790,
+      115,
+      1760,
+      998
+     ]
     }
    ]
   },
@@ -19441,7 +21945,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      4440,
+      2130,
+      720,
+      740
+     ]
     },
     {
      "ref": "3217",
@@ -19449,7 +21958,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      2120,
+      2190,
+      3870,
+      690
+     ]
     },
     {
      "ref": "A1",
@@ -19466,6 +21980,19 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "text": "",
      "slot": 7,
      "crop": []
+    },
+    {
+     "ref": "F58063",
+     "role": "Omgeving",
+     "origin": "Nijmegen",
+     "text": "Achter het hoofdgebouw loopt de lange, gebogen kap van het middenperron. De ruimtes eronder zijn op deze luchtfoto aan het oog onttrokken.",
+     "slot": 9,
+     "crop": [
+      790,
+      115,
+      1760,
+      998
+     ]
     }
    ]
   },
@@ -19525,7 +22052,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      4490,
+      2190,
+      590,
+      570
+     ]
     },
     {
      "ref": "3217",
@@ -19533,7 +22065,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      2120,
+      2190,
+      3870,
+      690
+     ]
     },
     {
      "ref": "W2",
@@ -19550,6 +22087,19 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "text": "",
      "slot": 7,
      "crop": []
+    },
+    {
+     "ref": "F58063",
+     "role": "Omgeving",
+     "origin": "Nijmegen",
+     "text": "Achter het hoofdgebouw loopt de lange, gebogen kap van het middenperron. De ruimtes eronder zijn op deze luchtfoto aan het oog onttrokken.",
+     "slot": 8,
+     "crop": [
+      790,
+      115,
+      1760,
+      998
+     ]
     }
    ]
   },
@@ -19609,7 +22159,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      4530,
+      2190,
+      590,
+      570
+     ]
     },
     {
      "ref": "3217",
@@ -19617,7 +22172,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      2120,
+      2190,
+      3870,
+      690
+     ]
     },
     {
      "ref": "W2",
@@ -19634,6 +22194,19 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "text": "",
      "slot": 7,
      "crop": []
+    },
+    {
+     "ref": "F58063",
+     "role": "Omgeving",
+     "origin": "Nijmegen",
+     "text": "Achter het hoofdgebouw loopt de lange, gebogen kap van het middenperron. De ruimtes eronder zijn op deze luchtfoto aan het oog onttrokken.",
+     "slot": 8,
+     "crop": [
+      790,
+      115,
+      1760,
+      998
+     ]
     }
    ]
   },
@@ -19693,7 +22266,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      4460,
+      2160,
+      680,
+      660
+     ]
     },
     {
      "ref": "3217",
@@ -19701,7 +22279,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      2120,
+      2190,
+      3870,
+      690
+     ]
     },
     {
      "ref": "A1",
@@ -19718,6 +22301,19 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "text": "",
      "slot": 7,
      "crop": []
+    },
+    {
+     "ref": "F58063",
+     "role": "Omgeving",
+     "origin": "Nijmegen",
+     "text": "Achter het hoofdgebouw loopt de lange, gebogen kap van het middenperron. De ruimtes eronder zijn op deze luchtfoto aan het oog onttrokken.",
+     "slot": 8,
+     "crop": [
+      790,
+      115,
+      1760,
+      998
+     ]
     }
    ]
   },
@@ -19797,7 +22393,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 8,
-     "crop": []
+     "crop": [
+      2120,
+      2190,
+      3870,
+      690
+     ]
     },
     {
      "ref": "166080",
@@ -19944,7 +22545,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      4480,
+      4350,
+      2640,
+      1390
+     ]
     },
     {
      "ref": "3201",
@@ -20023,7 +22629,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      5110,
+      720,
+      1090,
+      1260
+     ]
     },
     {
      "ref": "N3",
@@ -20031,7 +22642,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      6230,
+      4400,
+      980,
+      1340
+     ]
     },
     {
      "ref": "3201",
@@ -20349,7 +22965,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      5070,
+      1380,
+      1210,
+      1360
+     ]
     },
     {
      "ref": "3201",
@@ -20499,7 +23120,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      2710,
+      3970,
+      1160,
+      950
+     ]
     },
     {
      "ref": "3201",
@@ -20647,7 +23273,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      2620,
+      3180,
+      550,
+      450
+     ]
     },
     {
      "ref": "3209",
@@ -20655,7 +23286,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      3100,
+      4110,
+      930,
+      900
+     ]
     },
     {
      "ref": "3203",
@@ -20663,7 +23299,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      2630,
+      3130,
+      560,
+      780
+     ]
     },
     {
      "ref": "kap",
@@ -20733,7 +23374,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      2740,
+      3180,
+      500,
+      450
+     ]
     },
     {
      "ref": "3203",
@@ -20741,7 +23387,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      2630,
+      3130,
+      560,
+      780
+     ]
     },
     {
      "ref": "kap",
@@ -20810,7 +23461,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      2660,
+      3140,
+      550,
+      470
+     ]
     },
     {
      "ref": "3203",
@@ -20818,7 +23474,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      2630,
+      3130,
+      560,
+      780
+     ]
     },
     {
      "ref": "kap",
@@ -20879,7 +23540,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      2660,
+      3210,
+      550,
+      470
+     ]
     },
     {
      "ref": "3203",
@@ -20887,7 +23553,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      2630,
+      3130,
+      560,
+      780
+     ]
     },
     {
      "ref": "kap",
@@ -20949,7 +23620,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      2600,
+      3280,
+      540,
+      570
+     ]
     },
     {
      "ref": "3203",
@@ -20957,7 +23633,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      2630,
+      3130,
+      560,
+      780
+     ]
     },
     {
      "ref": "kap",
@@ -21027,7 +23708,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      2710,
+      3280,
+      550,
+      570
+     ]
     },
     {
      "ref": "3203",
@@ -21035,7 +23721,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      2630,
+      3130,
+      560,
+      780
+     ]
     },
     {
      "ref": "kap",
@@ -21106,7 +23797,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      2010,
+      4230,
+      660,
+      690
+     ]
     },
     {
      "ref": "3213",
@@ -21114,7 +23810,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      1990,
+      3800,
+      2270,
+      1540
+     ]
     },
     {
      "ref": "N2",
@@ -21122,7 +23823,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      1650,
+      740,
+      4540,
+      2850
+     ]
     },
     {
      "ref": "W1",
@@ -21169,7 +23875,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      2280,
+      4160,
+      550,
+      720
+     ]
     },
     {
      "ref": "J1904a",
@@ -21193,7 +23904,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      1990,
+      3800,
+      2270,
+      1540
+     ]
     },
     {
      "ref": "N2",
@@ -21201,7 +23917,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 5,
-     "crop": []
+     "crop": [
+      1650,
+      740,
+      4540,
+      2850
+     ]
     },
     {
      "ref": "W1",
@@ -21247,7 +23968,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      2470,
+      3860,
+      760,
+      1020
+     ]
     },
     {
      "ref": "3213",
@@ -21255,7 +23981,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      1990,
+      3800,
+      2270,
+      1540
+     ]
     },
     {
      "ref": "N2",
@@ -21263,7 +23994,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      1650,
+      740,
+      4540,
+      2850
+     ]
     },
     {
      "ref": "166321",
@@ -21310,7 +24046,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      2880,
+      3860,
+      760,
+      1020
+     ]
     },
     {
      "ref": "3213",
@@ -21318,7 +24059,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      1990,
+      3800,
+      2270,
+      1540
+     ]
     },
     {
      "ref": "N2",
@@ -21326,7 +24072,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      1650,
+      740,
+      4540,
+      2850
+     ]
     },
     {
      "ref": "166321",
@@ -21373,7 +24124,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      3250,
+      3780,
+      1040,
+      790
+     ]
     },
     {
      "ref": "3213",
@@ -21381,7 +24137,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      1990,
+      3800,
+      2270,
+      1540
+     ]
     },
     {
      "ref": "N2",
@@ -21389,7 +24150,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      1650,
+      740,
+      4540,
+      2850
+     ]
     },
     {
      "ref": "WK",
@@ -21436,7 +24202,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      3290,
+      4150,
+      570,
+      730
+     ]
     },
     {
      "ref": "3213",
@@ -21444,7 +24215,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      1990,
+      3800,
+      2270,
+      1540
+     ]
     },
     {
      "ref": "N2",
@@ -21452,7 +24228,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      1650,
+      740,
+      4540,
+      2850
+     ]
     },
     {
      "ref": "W1",
@@ -21499,7 +24280,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      3480,
+      4140,
+      820,
+      790
+     ]
     },
     {
      "ref": "3213",
@@ -21507,7 +24293,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      1990,
+      3800,
+      2270,
+      1540
+     ]
     },
     {
      "ref": "N2",
@@ -21515,7 +24306,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      1650,
+      740,
+      4540,
+      2850
+     ]
     },
     {
      "ref": "WK",
@@ -21563,7 +24359,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      3430,
+      4430,
+      740,
+      690
+     ]
     },
     {
      "ref": "3213",
@@ -21571,7 +24372,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      1990,
+      3800,
+      2270,
+      1540
+     ]
     },
     {
      "ref": "N2",
@@ -21579,7 +24385,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      1650,
+      740,
+      4540,
+      2850
+     ]
     },
     {
      "ref": "W1",
@@ -21626,7 +24437,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      3590,
+      4560,
+      730,
+      650
+     ]
     },
     {
      "ref": "3213",
@@ -21634,7 +24450,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      1990,
+      3800,
+      2270,
+      1540
+     ]
     },
     {
      "ref": "N2",
@@ -21642,7 +24463,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      1650,
+      740,
+      4540,
+      2850
+     ]
     },
     {
      "ref": "WK",
@@ -21690,7 +24516,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      3490,
+      4760,
+      700,
+      600
+     ]
     },
     {
      "ref": "3213",
@@ -21698,7 +24529,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      1990,
+      3800,
+      2270,
+      1540
+     ]
     },
     {
      "ref": "N2",
@@ -21706,7 +24542,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      1650,
+      740,
+      4540,
+      2850
+     ]
     },
     {
      "ref": "WK",
@@ -21754,7 +24595,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      3720,
+      4760,
+      570,
+      610
+     ]
     },
     {
      "ref": "3213",
@@ -21762,7 +24608,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      1990,
+      3800,
+      2270,
+      1540
+     ]
     },
     {
      "ref": "N2",
@@ -21770,7 +24621,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      1650,
+      740,
+      4540,
+      2850
+     ]
     },
     {
      "ref": "BA",
@@ -21825,7 +24681,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      3720,
+      4820,
+      570,
+      530
+     ]
     },
     {
      "ref": "3213",
@@ -21833,7 +24694,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      1990,
+      3800,
+      2270,
+      1540
+     ]
     },
     {
      "ref": "N2",
@@ -21841,7 +24707,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      1650,
+      740,
+      4540,
+      2850
+     ]
     },
     {
      "ref": "BA",
@@ -21888,7 +24759,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      1930,
+      3730,
+      620,
+      640
+     ]
     },
     {
      "ref": "3213",
@@ -21896,7 +24772,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      1990,
+      3800,
+      2270,
+      1540
+     ]
     },
     {
      "ref": "N2",
@@ -21904,7 +24785,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      1650,
+      740,
+      4540,
+      2850
+     ]
     },
     {
      "ref": "W1",
@@ -21951,7 +24837,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      1940,
+      3920,
+      610,
+      620
+     ]
     },
     {
      "ref": "3213",
@@ -21959,7 +24850,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      1990,
+      3800,
+      2270,
+      1540
+     ]
     },
     {
      "ref": "N2",
@@ -21967,7 +24863,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      1650,
+      740,
+      4540,
+      2850
+     ]
     },
     {
      "ref": "W2",
@@ -22014,7 +24915,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      2040,
+      3750,
+      710,
+      640
+     ]
     },
     {
      "ref": "3213",
@@ -22022,7 +24928,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      1990,
+      3800,
+      2270,
+      1540
+     ]
     },
     {
      "ref": "N2",
@@ -22030,7 +24941,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      1650,
+      740,
+      4540,
+      2850
+     ]
     },
     {
      "ref": "W2",
@@ -22085,7 +25001,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      2040,
+      3870,
+      710,
+      660
+     ]
     },
     {
      "ref": "3213",
@@ -22093,7 +25014,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      1990,
+      3800,
+      2270,
+      1540
+     ]
     },
     {
      "ref": "N2",
@@ -22101,7 +25027,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      1650,
+      740,
+      4540,
+      2850
+     ]
     },
     {
      "ref": "W2",
@@ -22155,7 +25086,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      2290,
+      3760,
+      590,
+      570
+     ]
     },
     {
      "ref": "3213",
@@ -22163,7 +25099,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      1990,
+      3800,
+      2270,
+      1540
+     ]
     },
     {
      "ref": "N2",
@@ -22171,7 +25112,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      1650,
+      740,
+      4540,
+      2850
+     ]
     },
     {
      "ref": "W2",
@@ -22217,7 +25163,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      2290,
+      3880,
+      590,
+      650
+     ]
     },
     {
      "ref": "3213",
@@ -22225,7 +25176,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      1990,
+      3800,
+      2270,
+      1540
+     ]
     },
     {
      "ref": "N2",
@@ -22233,7 +25189,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      1650,
+      740,
+      4540,
+      2850
+     ]
     },
     {
      "ref": "W2",
@@ -22288,7 +25249,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      3120,
+      4050,
+      990,
+      1000
+     ]
     },
     {
      "ref": "3201",
@@ -22296,7 +25262,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      6310,
+      2060,
+      1010,
+      1030
+     ]
     },
     {
      "ref": "3215",
@@ -22304,7 +25275,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 4,
-     "crop": []
+     "crop": [
+      2940,
+      3460,
+      1540,
+      1520
+     ]
     },
     {
      "ref": "DE",
@@ -22351,7 +25327,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      6360,
+      2180,
+      840,
+      970
+     ]
     },
     {
      "ref": "3201",
@@ -22359,7 +25340,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 2,
-     "crop": []
+     "crop": [
+      6310,
+      2060,
+      1010,
+      1030
+     ]
     },
     {
      "ref": "3215",
@@ -22367,7 +25353,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 3,
-     "crop": []
+     "crop": [
+      2940,
+      3460,
+      1540,
+      1520
+     ]
     },
     {
      "ref": "WK",
@@ -22411,7 +25402,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      4080,
+      2140,
+      730,
+      670
+     ]
     },
     {
      "ref": "3350",
@@ -22487,7 +25483,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "",
      "slot": 1,
-     "crop": []
+     "crop": [
+      4080,
+      2140,
+      730,
+      670
+     ]
     },
     {
      "ref": "3350",
@@ -22691,7 +25692,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "Plantsoen in het oorspronkelijke plan. Gebruik dit voor de vroegere terreinindeling.",
      "slot": 12,
-     "crop": []
+     "crop": [
+      4110,
+      3020,
+      1420,
+      1020
+     ]
     },
     {
      "ref": "F93155",
@@ -23535,7 +26541,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "Voorgevel van het douanegebouw, blad 20.",
      "slot": 3,
-     "crop": []
+     "crop": [
+      2100,
+      2700,
+      2300,
+      1000
+     ]
     },
     {
      "ref": "3214",
@@ -23543,7 +26554,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "Noordelijke eindgevel. Vergelijk met de dubbele deur op GN166.",
      "slot": 4,
-     "crop": []
+     "crop": [
+      4550,
+      1530,
+      1350,
+      1120
+     ]
     },
     {
      "ref": "3214",
@@ -23551,7 +26567,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "Perrongevel en posities van de opleggingen.",
      "slot": 5,
-     "crop": []
+     "crop": [
+      2200,
+      1600,
+      2450,
+      1000
+     ]
     },
     {
      "ref": "3214",
@@ -23559,7 +26580,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "Zuidelijke eindgevel en aansluiting van het lage deel.",
      "slot": 6,
-     "crop": []
+     "crop": [
+      4550,
+      2650,
+      1350,
+      1050
+     ]
     },
     {
      "ref": "3214",
@@ -23567,7 +26593,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "Plattegrond. Kijk naar de doorlopende binnenwanden achter de gevels.",
      "slot": 7,
-     "crop": []
+     "crop": [
+      2100,
+      3850,
+      2300,
+      1300
+     ]
     },
     {
      "ref": "3214",
@@ -23575,7 +26606,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "A–B door de hoge zaal en de lage uitbouw.",
      "slot": 8,
-     "crop": []
+     "crop": [
+      4600,
+      3900,
+      1300,
+      1200
+     ]
     },
     {
      "ref": "3201",
@@ -23583,7 +26619,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "Oorspronkelijke omtrek en relatie met het perron.",
      "slot": 9,
-     "crop": []
+     "crop": [
+      900,
+      2050,
+      2000,
+      900
+     ]
     },
     {
      "ref": "3204",
@@ -23746,7 +26787,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "Vroegere voorgevel langs de rijbaan.",
      "slot": 5,
-     "crop": []
+     "crop": [
+      2060,
+      2770,
+      2150,
+      1000
+     ]
     },
     {
      "ref": "3213",
@@ -23754,7 +26800,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "Perrongevel van de loods.",
      "slot": 6,
-     "crop": []
+     "crop": [
+      2150,
+      1660,
+      2200,
+      940
+     ]
     },
     {
      "ref": "3213",
@@ -23762,7 +26813,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "Zuidkop aan de overdekte perronhal.",
      "slot": 7,
-     "crop": []
+     "crop": [
+      4600,
+      1570,
+      1000,
+      1080
+     ]
     },
     {
      "ref": "3213",
@@ -23770,7 +26826,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "Noordkop aan de kant van de centrale.",
      "slot": 8,
-     "crop": []
+     "crop": [
+      4340,
+      2700,
+      1400,
+      1100
+     ]
     },
     {
      "ref": "3213",
@@ -23778,7 +26839,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "Doorsnede A–B. Controleer vloer en kelderbogen.",
      "slot": 9,
-     "crop": []
+     "crop": [
+      4340,
+      4000,
+      1400,
+      1150
+     ]
     },
     {
      "ref": "3212",
@@ -23904,7 +26970,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "Vier gevels van het machine- en ketelgebouw.",
      "slot": 2,
-     "crop": []
+     "crop": [
+      2750,
+      1650,
+      2750,
+      1750
+     ]
     },
     {
      "ref": "3215",
@@ -23912,7 +26983,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "Bijgewerkte plattegrond en snede A–B. Controleer het opschrift op het hele blad.",
      "slot": 3,
-     "crop": []
+     "crop": [
+      2750,
+      3450,
+      2500,
+      1700
+     ]
     },
     {
      "ref": "161887",
@@ -23928,7 +27004,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "Ligging van beide noordelijke gebouwen vóór de herindeling.",
      "slot": 5,
-     "crop": []
+     "crop": [
+      5200,
+      2100,
+      2100,
+      900
+     ]
     },
     {
      "ref": "3218",
@@ -24009,7 +27090,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "Getekend profiel en ornamenten, aanzicht op 1 op 50.",
      "slot": 3,
-     "crop": []
+     "crop": [
+      1950,
+      1250,
+      1300,
+      3900
+     ]
     },
     {
      "ref": "3215",
@@ -24017,7 +27103,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "Doorsnede met wanddikten en peil. Gebruik de geschreven cijfers.",
      "slot": 4,
-     "crop": []
+     "crop": [
+      5050,
+      2650,
+      600,
+      2600
+     ]
     },
     {
      "ref": "F93148",
@@ -24261,7 +27352,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "Remise en het aansluitende talud op de situatie.",
      "slot": 2,
-     "crop": []
+     "crop": [
+      5490,
+      3040,
+      1110,
+      860
+     ]
     },
     {
      "ref": "809779",
@@ -24333,7 +27429,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
      "origin": "Nijmegen",
      "text": "Bureau bij de Spoorstraat in de oorspronkelijke situatie.",
      "slot": 1,
-     "crop": []
+     "crop": [
+      4580,
+      4540,
+      525,
+      505
+     ]
     },
     {
      "ref": "809779",
@@ -24458,15 +27559,19 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "kind": "Tekening",
    "info": "Station Nijmegen: Bestek 1014: gegoten ijzeren ramen in tunneltoegang en perronmuur (blad 45), met maatcijfers",
    "origin": "Nijmegen",
-   "archive": "",
+   "archive": "Het Utrechts Archief",
    "date": "",
-   "more": "",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "C4-04"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969601",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183919/NL-UtHUA_A183919_000001.jpg?format=thumb&miadt=39&miahd=645022067&mivast=39&rdt=20150829&open=24190",
+   "size": [
+    7974,
+    5922
+   ],
+   "blad": true
   },
   "3199": {
    "code": "3199",
@@ -24474,9 +27579,9 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "kind": "Tekening",
    "info": "Station Nijmegen, bestek 1014: plattegronden van de ijzeren hekken en trapleuningen op het middenperron (blad 73)",
    "origin": "Nijmegen",
-   "archive": "",
+   "archive": "Het Utrechts Archief",
    "date": "",
-   "more": "",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "C5-01",
     "C5-02",
@@ -24485,8 +27590,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     "C5-06"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969605",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183923/NL-UtHUA_A183923_000001.jpg?format=thumb&miadt=39&miahd=645022077&mivast=39&rdt=20150829&open=8F09B",
+   "size": [
+    7977,
+    5902
+   ],
+   "blad": true
   },
   "3201": {
    "code": "3201",
@@ -24496,7 +27605,7 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "origin": "Nijmegen",
    "archive": "Het Utrechts Archief",
    "date": "1892",
-   "more": "Het Utrechts Archief: inventaris CC BY 4.0, scan vrij te downloaden via de viewer; geen aparte licentie bij de scan vermeld (tekening 1890-1892)",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "B3-01",
     "B3-02",
@@ -24538,8 +27647,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     "BUREAU"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969608",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183925/NL-UtHUA_A183925_000001.jpg?format=thumb&miadt=39&miahd=645022082&mivast=39&rdt=20150829&open=779AA",
+   "size": [
+    7851,
+    5933
+   ],
+   "blad": true
   },
   "3202": {
    "code": "3202",
@@ -24547,9 +27660,9 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "kind": "Tekening",
    "info": "Fundering van het hoofdgebouw (blad 2), 1:200",
    "origin": "Nijmegen",
-   "archive": "",
+   "archive": "Het Utrechts Archief",
    "date": "",
-   "more": "",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "B3-04",
     "B3-05",
@@ -24559,8 +27672,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     "B4-02"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969609",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183926/NL-UtHUA_A183926_000001.jpg?format=thumb&miadt=39&miahd=645022084&mivast=39&rdt=20150829&open=CDC3F",
+   "size": [
+    7923,
+    5880
+   ],
+   "blad": true
   },
   "3203": {
    "code": "3203",
@@ -24568,9 +27685,9 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "kind": "Tekening",
    "info": "Plattegrond van het hoofdgebouw (blad 3), 1:100",
    "origin": "Nijmegen",
-   "archive": "",
+   "archive": "Het Utrechts Archief",
    "date": "",
-   "more": "",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "B2-01",
     "B3-01",
@@ -24622,8 +27739,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     "H6-06"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969610",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183927/NL-UtHUA_A183927_000001.jpg?format=thumb&miadt=39&miahd=645022086&mivast=39&rdt=20150829&open=09E6C",
+   "size": [
+    7977,
+    5923
+   ],
+   "blad": true
   },
   "3204": {
    "code": "3204",
@@ -24633,7 +27754,7 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "origin": "Nijmegen",
    "archive": "Het Utrechts Archief",
    "date": "1892",
-   "more": "Het Utrechts Archief: inventaris CC BY 4.0, scan vrij te downloaden via de viewer; geen aparte licentie bij de scan vermeld (tekening 1890-1892)",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "B1-11",
     "Z-03",
@@ -24645,8 +27766,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     "D1"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969611",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183928/NL-UtHUA_A183928_000001.jpg?format=thumb&miadt=39&miahd=645022088&mivast=39&rdt=20150829&open=E44B0",
+   "size": [
+    7981,
+    5934
+   ],
+   "blad": true
   },
   "3205": {
    "code": "3205",
@@ -24654,9 +27779,9 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "kind": "Tekening",
    "info": "Voorgevel hoofdgebouw (blad 0), 1:100",
    "origin": "Nijmegen",
-   "archive": "",
+   "archive": "Het Utrechts Archief",
    "date": "",
-   "more": "",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "B3-06",
     "Z-01",
@@ -24667,8 +27792,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     "A4-04"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969612",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183929/NL-UtHUA_A183929_000001.jpg?format=thumb&miadt=39&miahd=645022090&mivast=39&rdt=20150829&open=3C0BF",
+   "size": [
+    7976,
+    5664
+   ],
+   "blad": true
   },
   "3206": {
    "code": "3206",
@@ -24676,15 +27805,19 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "kind": "Tekening",
    "info": "Perrongevel hoofdgebouw, 1:100",
    "origin": "Nijmegen",
-   "archive": "",
+   "archive": "Het Utrechts Archief",
    "date": "",
-   "more": "",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "C2-01"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969613",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183930/NL-UtHUA_A183930_000001.jpg?format=thumb&miadt=39&miahd=645022092&mivast=39&rdt=20150829&open=DC3CE",
+   "size": [
+    7979,
+    5806
+   ],
+   "blad": true
   },
   "3207": {
    "code": "3207",
@@ -24692,9 +27825,9 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "kind": "Tekening",
    "info": "Eindgevels hoofdgebouw (noordelijk en zuidelijk), 1:100",
    "origin": "Nijmegen",
-   "archive": "",
+   "archive": "Het Utrechts Archief",
    "date": "",
-   "more": "",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "B3-06",
     "N-01",
@@ -24702,8 +27835,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     "N-04"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969614",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183931/NL-UtHUA_A183931_000001.jpg?format=thumb&miadt=39&miahd=645022094&mivast=39&rdt=20150829&open=EDFBF",
+   "size": [
+    7980,
+    5942
+   ],
+   "blad": true
   },
   "3208": {
    "code": "3208",
@@ -24711,9 +27848,9 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "kind": "Tekening",
    "info": "Doorsneden NO en PR; plattegronden woning restaurateur en spoorwegbeambte (blad 8)",
    "origin": "Nijmegen",
-   "archive": "",
+   "archive": "Het Utrechts Archief",
    "date": "",
-   "more": "",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "B3-01",
     "B3-03",
@@ -24760,8 +27897,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     "X-09"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969615",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183932/NL-UtHUA_A183932_000001.jpg?format=thumb&miadt=39&miahd=645022096&mivast=39&rdt=20150829&open=1B5B8",
+   "size": [
+    7978,
+    5918
+   ],
+   "blad": true
   },
   "3209": {
    "code": "3209",
@@ -24769,9 +27910,9 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "kind": "Tekening",
    "info": "Doorsnede GH (blad 9), 1:50",
    "origin": "Nijmegen",
-   "archive": "",
+   "archive": "Het Utrechts Archief",
    "date": "",
-   "more": "",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "B5-01",
     "B6-01",
@@ -24779,8 +27920,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     "H6-01"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969616",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183933/NL-UtHUA_A183933_000001.jpg?format=thumb&miadt=39&miahd=645022098&mivast=39&rdt=20150829&open=C5FEC",
+   "size": [
+    7981,
+    5933
+   ],
+   "blad": true
   },
   "3210": {
    "code": "3210",
@@ -24788,9 +27933,9 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "kind": "Tekening",
    "info": "Plattegrond van de vestibule gelijkstraats (blad 10), 1:50",
    "origin": "Nijmegen",
-   "archive": "",
+   "archive": "Het Utrechts Archief",
    "date": "",
-   "more": "",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "B1-01",
     "B1-02",
@@ -24805,8 +27950,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     "B1-07"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969617",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183934/NL-UtHUA_A183934_000001.jpg?format=thumb&miadt=39&miahd=645022100&mivast=39&rdt=20150829&open=5786A",
+   "size": [
+    7977,
+    5931
+   ],
+   "blad": true
   },
   "3211": {
    "code": "3211",
@@ -24814,9 +27963,9 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "kind": "Tekening",
    "info": "Plattegrond van de vestibule: gaanderijplan en gewelfplan (blad 11), 1:50",
    "origin": "Nijmegen",
-   "archive": "",
+   "archive": "Het Utrechts Archief",
    "date": "",
-   "more": "",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "B1-01",
     "B1-02",
@@ -24828,8 +27977,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     "A4-02"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969618",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183935/NL-UtHUA_A183935_000001.jpg?format=thumb&miadt=39&miahd=645022102&mivast=39&rdt=20150829&open=24EAE",
+   "size": [
+    7978,
+    5898
+   ],
+   "blad": true
   },
   "3212": {
    "code": "3212",
@@ -24839,7 +27992,7 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "origin": "Nijmegen",
    "archive": "Het Utrechts Archief",
    "date": "1892",
-   "more": "Het Utrechts Archief: inventaris CC BY 4.0, scan vrij te downloaden via de viewer; geen aparte licentie bij de scan vermeld (tekening 1890-1892)",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "D2-20",
     "D3-02",
@@ -24847,8 +28000,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     "D2"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969619",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183936/NL-UtHUA_A183936_000001.jpg?format=thumb&miadt=39&miahd=645022104&mivast=39&rdt=20150829&open=9088E",
+   "size": [
+    7976,
+    5929
+   ],
+   "blad": true
   },
   "3213": {
    "code": "3213",
@@ -24858,7 +28015,7 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "origin": "Nijmegen",
    "archive": "Het Utrechts Archief",
    "date": "1892",
-   "more": "Het Utrechts Archief: inventaris CC BY 4.0, scan vrij te downloaden via de viewer; geen aparte licentie bij de scan vermeld (tekening 1890-1892)",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "D2-11",
     "D2-20",
@@ -24893,8 +28050,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     "D2"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969620",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183937/NL-UtHUA_A183937_000001.jpg?format=thumb&miadt=39&miahd=645022106&mivast=39&rdt=20150829&open=D87A4",
+   "size": [
+    7973,
+    5913
+   ],
+   "blad": true
   },
   "3214": {
    "code": "3214",
@@ -24904,7 +28065,7 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "origin": "Nijmegen",
    "archive": "Het Utrechts Archief",
    "date": "1892",
-   "more": "Het Utrechts Archief: inventaris CC BY 4.0, scan vrij te downloaden via de viewer; geen aparte licentie bij de scan vermeld (tekening 1890-1892)",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "D1-01",
     "D1-02",
@@ -24925,8 +28086,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     "D1"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969621",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183938/NL-UtHUA_A183938_000001.jpg?format=thumb&miadt=39&miahd=645022108&mivast=39&rdt=20150829&open=C79E6",
+   "size": [
+    7978,
+    5928
+   ],
+   "blad": true
   },
   "3215": {
    "code": "3215",
@@ -24936,7 +28101,7 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "origin": "Nijmegen",
    "archive": "Het Utrechts Archief",
    "date": "1892 · revisie 1926",
-   "more": "Het Utrechts Archief: inventaris CC BY 4.0, scan vrij te downloaden via de viewer; geen aparte licentie bij de scan vermeld (tekening 1890-1892)",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "D2-13",
     "D3-01",
@@ -24957,8 +28122,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     "PIJP"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969622",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183939/NL-UtHUA_A183939_000001.jpg?format=thumb&miadt=39&miahd=645022110&mivast=39&rdt=20150829&open=8A5E4",
+   "size": [
+    7978,
+    5585
+   ],
+   "blad": true
   },
   "3216": {
    "code": "3216",
@@ -24968,14 +28137,18 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "origin": "Nijmegen",
    "archive": "Het Utrechts Archief",
    "date": "1892",
-   "more": "Het Utrechts Archief: inventaris CC BY 4.0, scan vrij te downloaden via de viewer; geen aparte licentie bij de scan vermeld (tekening 1890-1892)",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "C5-02",
     "LAAG"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969624",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183940/NL-UtHUA_A183940_000001.jpg?format=thumb&miadt=39&miahd=645022112&mivast=39&rdt=20150829&open=EF838",
+   "size": [
+    7976,
+    5934
+   ],
+   "blad": true
   },
   "3217": {
    "code": "3217",
@@ -24983,9 +28156,9 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "kind": "Tekening",
    "info": "Situatie met riolering van de perrons (blad 2)",
    "origin": "Nijmegen",
-   "archive": "",
+   "archive": "Het Utrechts Archief",
    "date": "",
-   "more": "",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "C2-01",
     "C4-06",
@@ -25008,8 +28181,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     "H5-02"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969625",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183941/NL-UtHUA_A183941_000001.jpg?format=thumb&miadt=39&miahd=645022114&mivast=39&rdt=20150829&open=D4698",
+   "size": [
+    7977,
+    5931
+   ],
+   "blad": true
   },
   "3218": {
    "code": "3218",
@@ -25019,14 +28196,18 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "origin": "Nijmegen",
    "archive": "Het Utrechts Archief",
    "date": "1892",
-   "more": "Het Utrechts Archief: inventaris CC BY 4.0, scan vrij te downloaden via de viewer; geen aparte licentie bij de scan vermeld (tekening 1890-1892)",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "C5-03",
     "D3"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969626",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183942/NL-UtHUA_A183942_000001.jpg?format=thumb&miadt=39&miahd=645022116&mivast=39&rdt=20150829&open=FD019",
+   "size": [
+    7975,
+    5907
+   ],
+   "blad": true
   },
   "3219": {
    "code": "3219",
@@ -25034,9 +28215,9 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "kind": "Tekening",
    "info": "Tunnels en toegang (blad 4)",
    "origin": "Nijmegen",
-   "archive": "",
+   "archive": "Het Utrechts Archief",
    "date": "",
-   "more": "",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "C2-01",
     "C4-01",
@@ -25048,8 +28229,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     "C4-07"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969628",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183943/NL-UtHUA_A183943_000001.jpg?format=thumb&miadt=39&miahd=645022118&mivast=39&rdt=20150829&open=E3421",
+   "size": [
+    7981,
+    5940
+   ],
+   "blad": true
   },
   "3220": {
    "code": "3220",
@@ -25057,9 +28242,9 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "kind": "Tekening",
    "info": "Tunnels en toegang (blad 5)",
    "origin": "Nijmegen",
-   "archive": "",
+   "archive": "Het Utrechts Archief",
    "date": "",
-   "more": "",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "C2-01",
     "C4-01",
@@ -25071,8 +28256,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     "C4-07"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969629",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183944/NL-UtHUA_A183944_000001.jpg?format=thumb&miadt=39&miahd=645022120&mivast=39&rdt=20150829&open=3B601",
+   "size": [
+    7981,
+    5940
+   ],
+   "blad": true
   },
   "3221": {
    "code": "3221",
@@ -25082,7 +28271,7 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "origin": "Nijmegen",
    "archive": "Het Utrechts Archief",
    "date": "1892",
-   "more": "Het Utrechts Archief: inventaris CC BY 4.0, scan vrij te downloaden via de viewer; geen aparte licentie bij de scan vermeld (tekening 1890-1892)",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "C2-01",
     "D1",
@@ -25090,8 +28279,12 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     "LAAG"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969630",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183945/NL-UtHUA_A183945_000001.jpg?format=thumb&miadt=39&miahd=645022122&mivast=39&rdt=20150829&open=AA34E",
+   "size": [
+    7977,
+    5932
+   ],
+   "blad": true
   },
   "N1": {
    "code": "N1",
@@ -25137,8 +28330,15 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     "D2"
    ],
    "url": "https://www.nationaalarchief.nl/onderzoeken/archief/4.RGD/invnr/983.1",
-   "img": "",
-   "size": []
+   "img": "https://service.archief.nl/iip/iipsrv?IIIF=5f/73/26/90/19/69/43/38/80/e2/d7/8d/1c/9c/fb/a7/7da62003-a5b6-4369-808a-bef27df12e5d.jp2/full/400,/0/default.jpg",
+   "size": [
+    11471,
+    7759
+   ],
+   "fullImage": "https://service.archief.nl/iip/iipsrv?IIIF=5f/73/26/90/19/69/43/38/80/e2/d7/8d/1c/9c/fb/a7/7da62003-a5b6-4369-808a-bef27df12e5d.jp2/full/1800,/0/default.jpg",
+   "iiif": "https://service.archief.nl/iip/iipsrv?IIIF=5f/73/26/90/19/69/43/38/80/e2/d7/8d/1c/9c/fb/a7/7da62003-a5b6-4369-808a-bef27df12e5d.jp2/",
+   "credit": "Publiek domein",
+   "rights": "https://creativecommons.org/publicdomain/mark/1.0/"
   },
   "N2": {
    "code": "N2",
@@ -25199,8 +28399,15 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     "D2"
    ],
    "url": "https://www.nationaalarchief.nl/onderzoeken/archief/4.RGD/invnr/983.2",
-   "img": "",
-   "size": []
+   "img": "https://service.archief.nl/iip/iipsrv?IIIF=be/d5/38/e2/b9/7c/43/be/94/29/7e/35/aa/18/bd/a3/5f609627-e7ac-4c32-a49c-3e7b0dba4065.jp2/full/400,/0/default.jpg",
+   "size": [
+    11659,
+    7842
+   ],
+   "fullImage": "https://service.archief.nl/iip/iipsrv?IIIF=be/d5/38/e2/b9/7c/43/be/94/29/7e/35/aa/18/bd/a3/5f609627-e7ac-4c32-a49c-3e7b0dba4065.jp2/full/1800,/0/default.jpg",
+   "iiif": "https://service.archief.nl/iip/iipsrv?IIIF=be/d5/38/e2/b9/7c/43/be/94/29/7e/35/aa/18/bd/a3/5f609627-e7ac-4c32-a49c-3e7b0dba4065.jp2/",
+   "credit": "Publiek domein",
+   "rights": "https://creativecommons.org/publicdomain/mark/1.0/"
   },
   "N3": {
    "code": "N3",
@@ -25257,8 +28464,15 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     "X-03"
    ],
    "url": "https://www.nationaalarchief.nl/onderzoeken/archief/4.RGD/invnr/983.3",
-   "img": "",
-   "size": []
+   "img": "https://service.archief.nl/iip/iipsrv?IIIF=f9/f1/ff/e0/d9/10/4f/7e/95/93/bc/75/ed/1e/b3/7f/94b92ac6-bd80-4721-b080-59fb90a2eaab.jp2/full/400,/0/default.jpg",
+   "size": [
+    11476,
+    7756
+   ],
+   "fullImage": "https://service.archief.nl/iip/iipsrv?IIIF=f9/f1/ff/e0/d9/10/4f/7e/95/93/bc/75/ed/1e/b3/7f/94b92ac6-bd80-4721-b080-59fb90a2eaab.jp2/full/1800,/0/default.jpg",
+   "iiif": "https://service.archief.nl/iip/iipsrv?IIIF=f9/f1/ff/e0/d9/10/4f/7e/95/93/bc/75/ed/1e/b3/7f/94b92ac6-bd80-4721-b080-59fb90a2eaab.jp2/",
+   "credit": "Publiek domein",
+   "rights": "https://creativecommons.org/publicdomain/mark/1.0/"
   },
   "N4": {
    "code": "N4",
@@ -25274,8 +28488,15 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     "N-08"
    ],
    "url": "https://www.nationaalarchief.nl/onderzoeken/archief/4.RGD/invnr/983.4",
-   "img": "",
-   "size": []
+   "img": "https://service.archief.nl/iip/iipsrv?IIIF=8b/5b/49/08/64/62/40/d5/88/d3/05/14/9c/9d/5b/3f/f07e514f-68b7-4aaa-8780-2865de20bbae.jp2/full/400,/0/default.jpg",
+   "size": [
+    11477,
+    7754
+   ],
+   "fullImage": "https://service.archief.nl/iip/iipsrv?IIIF=8b/5b/49/08/64/62/40/d5/88/d3/05/14/9c/9d/5b/3f/f07e514f-68b7-4aaa-8780-2865de20bbae.jp2/full/1800,/0/default.jpg",
+   "iiif": "https://service.archief.nl/iip/iipsrv?IIIF=8b/5b/49/08/64/62/40/d5/88/d3/05/14/9c/9d/5b/3f/f07e514f-68b7-4aaa-8780-2865de20bbae.jp2/",
+   "credit": "Publiek domein",
+   "rights": "https://creativecommons.org/publicdomain/mark/1.0/"
   },
   "1919": {
    "code": "1919",
@@ -25338,7 +28559,7 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "origin": "Nijmegen",
    "archive": "HUA 161887",
    "date": "1930-1940",
-   "more": "Bekijk de foto via de vindplaats bij Het Utrechts Archief.",
+   "more": "Beeld via Regionaal Archief Nijmegen, F58063 · KLM Aerocarto",
    "cards": [
     "B4-01",
     "N-01",
@@ -25377,8 +28598,14 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    ],
    "subject": "De gebouwen aan de noordkant",
    "url": "https://hetutrechtsarchief.nl/beeldmateriaal/detail/daf3517d-f952-55dc-89be-025e0a1df2c3",
-   "img": "",
-   "size": []
+   "img": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?icoon=13662470",
+   "size": [
+    2706,
+    2013
+   ],
+   "credit": "Publiek domein",
+   "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13662470"
   },
   "809779": {
    "code": "809779",
@@ -25532,7 +28759,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     2069
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13917161"
   },
   "F65729": {
    "code": "F65729",
@@ -25560,7 +28788,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     2844
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=14001975"
   },
   "F33161": {
    "code": "F33161",
@@ -25586,7 +28815,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     2820
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13917153"
   },
   "F65730": {
    "code": "F65730",
@@ -25611,7 +28841,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     2563
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13929657"
   },
   "F65731": {
    "code": "F65731",
@@ -25636,7 +28867,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     2604
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13919537"
   },
   "ZN36252": {
    "code": "ZN36252",
@@ -25659,7 +28891,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     2094
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2349506772"
   },
   "F65733": {
    "code": "F65733",
@@ -25684,7 +28917,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     2520
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13917145"
   },
   "GN8178": {
    "code": "GN8178",
@@ -25715,7 +28949,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     2671
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13678982"
   },
   "GN8177": {
    "code": "GN8177",
@@ -25749,7 +28984,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     2688
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13678974"
   },
   "F33007": {
    "code": "F33007",
@@ -25772,7 +29008,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     1315
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=14001935"
   },
   "F33035": {
    "code": "F33035",
@@ -25796,7 +29033,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     1045
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13805526"
   },
   "F67796": {
    "code": "F67796",
@@ -25820,7 +29058,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     2012
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=14042839"
   },
   "GN166": {
    "code": "GN166",
@@ -25846,7 +29085,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     3291
    ],
    "rights": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "credit": "CC0"
+   "credit": "CC0",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=14079247"
   },
   "F65722": {
    "code": "F65722",
@@ -25868,7 +29108,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "img": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?icoon=13972433",
    "size": [],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13972433"
   },
   "GN2935": {
    "code": "GN2935",
@@ -25890,7 +29131,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "img": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?icoon=14002775",
    "size": [],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=14002775"
   },
   "F65727": {
    "code": "F65727",
@@ -25910,9 +29152,13 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "subject": "RAN · F65727",
    "url": "https://hdl.handle.net/21.12122/224287",
    "img": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?icoon=13949393",
-   "size": [],
+   "size": [
+    2640,
+    3252
+   ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13949393"
   },
   "F65726": {
    "code": "F65726",
@@ -25933,9 +29179,13 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "subject": "RAN · F65726",
    "url": "https://hdl.handle.net/21.12122/266063",
    "img": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?icoon=14002055",
-   "size": [],
+   "size": [
+    3336,
+    2544
+   ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=14002055"
   },
   "F40456": {
    "code": "F40456",
@@ -25955,7 +29205,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "img": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?icoon=1731153419",
    "size": [],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=1731153419"
   },
   "F86868": {
    "code": "F86868",
@@ -25980,7 +29231,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     649
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2427605038"
   },
   "PostP": {
    "code": "PostP",
@@ -25999,9 +29251,13 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "subject": "RAN · seinhuis",
    "url": "https://hdl.handle.net/21.12122/2167896695",
    "img": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?icoon=2169662000",
-   "size": [],
+   "size": [
+    1930,
+    2680
+   ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2169662000"
   },
   "HuisIII": {
    "code": "HuisIII",
@@ -26018,9 +29274,13 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "subject": "RAN · wachthuis III",
    "url": "https://hdl.handle.net/21.12122/2112764332",
    "img": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?icoon=2119893744",
-   "size": [],
+   "size": [
+    3108,
+    2143
+   ],
    "rights": "https://creativecommons.org/licenses/by-sa/4.0/",
-   "credit": "CC BY-SA 4.0"
+   "credit": "CC BY-SA 4.0",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2119893744"
   },
   "UVA": {
    "code": "UVA",
@@ -27691,16 +30951,20 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "kind": "Tekening",
    "info": "Station Nijmegen, bestek 1014: gesmeed ijzeren beweegbaar hek (blad 72a)",
    "origin": "Nijmegen",
-   "archive": "",
+   "archive": "Het Utrechts Archief",
    "date": "",
-   "more": "",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "C4-05",
     "C4-07"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969604",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183922/NL-UtHUA_A183922_000001.jpg?format=thumb&miadt=39&miahd=645022074&mivast=39&rdt=20150829&open=B1456",
+   "size": [
+    7979,
+    5926
+   ],
+   "blad": true
   },
   "hek2": {
    "code": "hek2",
@@ -27708,16 +30972,20 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "kind": "Tekening",
    "info": "Station Nijmegen, bestek 1014: gesmeed ijzeren beweegbaar hek (blad 72b)",
    "origin": "Nijmegen",
-   "archive": "",
+   "archive": "Het Utrechts Archief",
    "date": "",
-   "more": "",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "C4-05",
     "C4-07"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969604",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183922/NL-UtHUA_A183922_000002.jpg?format=thumb&miadt=39&miahd=645022075&mivast=39&rdt=20150829&open=6A0C6",
+   "size": [
+    7980,
+    5935
+   ],
+   "blad": true
   },
   "rail1": {
    "code": "rail1",
@@ -27725,16 +30993,20 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "kind": "Tekening",
    "info": "Station Nijmegen, bestek 1014: details van ijzeren hekken en leuningen (blad 75), scan 1",
    "origin": "Nijmegen",
-   "archive": "",
+   "archive": "Het Utrechts Archief",
    "date": "",
-   "more": "",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "C4-01",
     "C5-01"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969606",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183924/NL-UtHUA_A183924_000001.jpg?format=thumb&miadt=39&miahd=645022079&mivast=39&rdt=20150829&open=92EAA",
+   "size": [
+    7981,
+    5937
+   ],
+   "blad": true
   },
   "rail2": {
    "code": "rail2",
@@ -27742,16 +31014,20 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "kind": "Tekening",
    "info": "Station Nijmegen, bestek 1014: details van ijzeren hekken en leuningen (blad 75), scan 2",
    "origin": "Nijmegen",
-   "archive": "",
+   "archive": "Het Utrechts Archief",
    "date": "",
-   "more": "",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "C4-01",
     "C5-01"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969606",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183924/NL-UtHUA_A183924_000002.jpg?format=thumb&miadt=39&miahd=645022080&mivast=39&rdt=20150829&open=60074",
+   "size": [
+    7975,
+    5861
+   ],
+   "blad": true
   },
   "glas4": {
    "code": "glas4",
@@ -28102,7 +31378,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     1034
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13949385"
   },
   "bestek": {
    "code": "bestek",
@@ -28150,9 +31427,13 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "subject": "RAN · F65728",
    "url": "https://hdl.handle.net/21.12122/241553",
    "img": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?icoon=13972401",
-   "size": [],
+   "size": [
+    3204,
+    2268
+   ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13972401"
   },
   "F45949": {
    "code": "F45949",
@@ -28174,9 +31455,13 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "subject": "RAN · F45949",
    "url": "https://hdl.handle.net/21.12122/364436",
    "img": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?icoon=14130327",
-   "size": [],
+   "size": [
+    3084,
+    2448
+   ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=14130327"
   },
   "GN285": {
    "code": "GN285",
@@ -28200,7 +31485,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     3096
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13706222"
   },
   "F58063": {
    "code": "F58063",
@@ -28218,7 +31504,19 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     "MBS",
     "HOK",
     "LAAG",
-    "LOODS"
+    "LOODS",
+    "C5-01",
+    "C5-02",
+    "C5-03",
+    "C5-04",
+    "C5-05",
+    "C5-06",
+    "C5-07",
+    "C5-08",
+    "C5-09",
+    "C5-10",
+    "C5-11",
+    "C5-12"
    ],
    "url": "https://hdl.handle.net/21.12122/4004",
    "img": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?icoon=13662470",
@@ -28227,7 +31525,9 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     2013
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "subject": "Het station en de perronkappen vanuit de lucht",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13662470"
   },
   "172173": {
    "code": "172173",
@@ -28789,7 +32089,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     4041
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=14019367"
   },
   "GN11219": {
    "code": "GN11219",
@@ -28813,7 +32114,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     4009
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=14019375"
   },
   "F71013": {
    "code": "F71013",
@@ -28837,7 +32139,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     620
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13915569"
   },
   "SPM-29897": {
    "code": "SPM-29897",
@@ -28951,7 +32254,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     1711
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13972409"
   },
   "F45955": {
    "code": "F45955",
@@ -28973,7 +32277,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     1317
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13937553"
   },
   "GN44447": {
    "code": "GN44447",
@@ -28995,7 +32300,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     3913
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13826974"
   },
   "170130": {
    "code": "170130",
@@ -29290,7 +32596,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     200
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13967409"
   },
   "RCE-20337066": {
    "code": "RCE-20337066",
@@ -30212,7 +33519,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     139
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2182470270"
   },
   "RCE-20409758": {
    "code": "RCE-20409758",
@@ -30297,7 +33605,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     130
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=14182391"
   },
   "RAN-F75023": {
    "code": "RAN-F75023",
@@ -30320,7 +33629,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     131
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=14182367"
   },
   "RAN-F28704": {
    "code": "RAN-F28704",
@@ -30342,7 +33652,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     140
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13787406"
   },
   "RCE-20295601": {
    "code": "RCE-20295601",
@@ -30561,7 +33872,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     781
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2528052614"
   },
   "SPM-32351": {
    "code": "SPM-32351",
@@ -30625,7 +33937,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     137
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2427605007"
   },
   "GA-1501-04-4845": {
    "code": "GA-1501-04-4845",
@@ -30893,7 +34206,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     816
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2528052618"
   },
   "roos-kap": {
    "code": "roos-kap",
@@ -31093,7 +34407,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     146
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=14044287"
   },
   "166320": {
    "code": "166320",
@@ -31215,7 +34530,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     142
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2276166160"
   },
   "RAN-F38590": {
    "code": "RAN-F38590",
@@ -31237,7 +34553,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     146
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2276166172"
   },
   "RAN-F12191": {
    "code": "RAN-F12191",
@@ -31260,7 +34577,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     142
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13753334"
   },
   "GA-1501-04-6782": {
    "code": "GA-1501-04-6782",
@@ -31356,7 +34674,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     149
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2276166178"
   },
   "RAN-F5518": {
    "code": "RAN-F5518",
@@ -31378,7 +34697,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     150
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=14011495"
   },
   "GA-1501-04-6781": {
    "code": "GA-1501-04-6781",
@@ -31418,7 +34738,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     153
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=14008055"
   },
   "SPM-w_33977": {
    "code": "SPM-w_33977",
@@ -31694,7 +35015,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     953
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2427605038"
   },
   "F91740": {
    "code": "F91740",
@@ -31716,7 +35038,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     1045
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2528331442"
   },
   "F93153": {
    "code": "F93153",
@@ -31738,7 +35061,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     1043
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2528052619"
   },
   "LU36": {
    "code": "LU36",
@@ -31799,7 +35123,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "img": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?icoon=2528052621",
    "size": [],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2528052621"
   },
   "PG21977": {
    "code": "PG21977",
@@ -32109,7 +35434,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     964
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13731246"
   },
   "F91747": {
    "code": "F91747",
@@ -32131,7 +35457,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     1043
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2528331449"
   },
   "F93257": {
    "code": "F93257",
@@ -32152,7 +35479,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     775
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2528147090"
   },
   "GN1169-A": {
    "code": "GN1169-A",
@@ -32189,7 +35517,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     1434
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13937545"
   },
   "GN8179": {
    "code": "GN8179",
@@ -32210,7 +35539,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     4025
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13678990"
   },
   "F33104": {
    "code": "F33104",
@@ -32313,7 +35643,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "img": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?icoon=2528331445",
    "size": [],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2528331445"
   },
   "F91746": {
    "code": "F91746",
@@ -32329,9 +35660,13 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    ],
    "url": "https://hdl.handle.net/21.12122/2529069418",
    "img": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?icoon=2528331448",
-   "size": [],
+   "size": [
+    1632,
+    1037
+   ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2528331448"
   },
   "F93495": {
    "code": "F93495",
@@ -32347,9 +35682,13 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    ],
    "url": "https://hdl.handle.net/21.12122/2528957527",
    "img": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?icoon=2528340520",
-   "size": [],
+   "size": [
+    1625,
+    1046
+   ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2528340520"
   },
   "GTN1": {
    "code": "GTN1",
@@ -32386,7 +35725,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     2692
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2290997746"
   },
   "F26986": {
    "code": "F26986",
@@ -32408,7 +35748,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     886
    ],
    "rights": "https://creativecommons.org/licenses/by-sa/4.0/",
-   "credit": "CC BY-SA 4.0"
+   "credit": "CC BY-SA 4.0",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2178143114"
   },
   "D610": {
    "code": "D610",
@@ -32430,7 +35771,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     1015
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2007985567"
   },
   "MBSPLAN": {
    "code": "MBSPLAN",
@@ -32479,13 +35821,17 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "origin": "Nijmegen",
    "archive": "Het Utrechts Archief",
    "date": "1892",
-   "more": "Het Utrechts Archief: inventaris CC BY 4.0, scan vrij te downloaden via de viewer; geen aparte licentie bij de scan vermeld (tekening 1890-1892)",
+   "more": "Bekijk het volledige blad en zoom in bij Het Utrechts Archief.",
    "cards": [
     "D3"
    ],
    "url": "https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969631",
-   "img": "",
-   "size": []
+   "img": "https://img.hetutrechtsarchief.nl/mi-39/hua/archiefbank/_Projecten2015/BatchNS3_T959_Objecten/A183946/NL-UtHUA_A183946_000001.jpg?format=thumb&miadt=39&miahd=645022124&mivast=39&rdt=20150829&open=98F13",
+   "size": [
+    7977,
+    5929
+   ],
+   "blad": true
   },
   "F33181": {
    "code": "F33181",
@@ -32503,7 +35849,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "img": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?icoon=2328925577",
    "size": [],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2328925577"
   },
   "GN11107": {
    "code": "GN11107",
@@ -32524,7 +35871,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     2248
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13723958"
   },
   "NTM": {
    "code": "NTM",
@@ -32562,7 +35910,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
     1034
    ],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2528340523"
   },
   "F25998": {
    "code": "F25998",
@@ -32580,7 +35929,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "img": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?icoon=2265043695",
    "size": [],
    "rights": "https://creativecommons.org/licenses/by-sa/4.0/",
-   "credit": "CC BY-SA 4.0"
+   "credit": "CC BY-SA 4.0",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2265043695"
   },
   "F32797": {
    "code": "F32797",
@@ -32598,7 +35948,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "img": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?icoon=14041367",
    "size": [],
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=14041367"
   },
   "F56450": {
    "code": "F56450",
@@ -33055,7 +36406,8 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    ],
    "paper": "stadstram",
    "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "credit": "Publiek domein"
+   "credit": "Publiek domein",
+   "fullImage": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13909145"
   },
   "MBS34": {
    "code": "MBS34",
@@ -35461,7 +38813,7 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
   "leeswijzer": {
    "title": "Zo lees je de plattegrond",
    "group": "Werkwijze",
-   "body": "Verken station Nijmegen zoals het er tussen 1935 en 1939 uitzag. Kies een ruimte op de kaart of in de lijst. Onder **Foto’s** vind je opnamen uit Nijmegen en voorbeelden van elders. Onder **Andere bronnen** staan bijvoorbeeld bouwtekeningen, kranten en jaarverslagen. De kaart is schematisch. Als twee ruimtes naast elkaar liggen, betekent dat nog niet dat er een deur tussen zat.\n## Kies een niveau\n- [Kelders en tunnels](#niveau/ondergronds) toont de reizigers- en bagagetunnel, de kelders en de bekende opgangen. De afzonderlijke tekeningen bewijzen geen verbinding.\n- [Begane grond](#niveau/begane-grond) toont het plein, het hoofdgebouw, de dienstgebouwen en de perrons.\n- [Eerste verdieping](#niveau/verdieping) toont de woningen en de twee gaanderijen langs de hal.\n- [Daken en zolders](#niveau/kap) groepeert dakruimtes van verschillende hoogten.\n- [Torens](#niveau/torens) vergelijkt de voet, het bordes, de bovenbouw en de spits van de drie torens.\nKies bijvoorbeeld Zuidvleugel in de lijst onder de niveaus. Wissel tussen Kelders en tunnels, Begane grond en Eerste verdieping om de kelder, de wachtkamer derde klasse en de restaurateurswoning boven elkaar te zien. Ook na inzoomen en slepen blijft dezelfde uitsnede in beeld. De lichte contouren geven de begane grond aan.\n\nVia **Detailtekening kiezen** onder de kaart open je een tekening op een andere schaal. Kies **Terug naar de kaart** om dezelfde plek weer te zien. De links boven de naam van een ruimte tonen haar op de bijbehorende niveaus. Trappen en openingen kunnen op meerdere kaarten staan.\n## Wat betekenen de kleuren?\n- **Alleen station Nijmegen** laat zien hoeveel er over de kamer zelf is vastgelegd.\n- **Nijmegen en andere stations** telt ook voorbeelden van andere stations mee. Groen duidt op sterke Nijmeegse bronnen. Blauw geeft aan dat voorbeelden helpen. Oranje betekent dat een deel bekend is. Rood wijst op te weinig bewijs.\n- **Beschikbare foto’s** maakt onderscheid tussen een binnenfoto, een zicht op de route of een detail, en indirect beeldmateriaal.\n- **Andere gebouwen** vergelijkt de 24 ruimtes waarover de stationsbronnen het minst vertellen met bijvoorbeeld woningen en hotels uit die tijd. De andere ruimtes zijn grijs.\nKlik op een kleur om de lijst te filteren. In het overzicht telt de legenda alle 156 binnenruimtes van 1935–1939. Kies je een verdieping, dan tellen alleen de ruimtes op die kaart mee. De lijst bevat ook bijgebouwen, eerdere indelingen en ruimtes waarvan de ligging onzeker is.\n## Beelden en herkomst\nOpen **Foto’s** bij een kamer om Nijmegen en vergelijkingen apart te bekijken. Een opname kan meerdere archiefnummers hebben. Een uitsnede kan vaker terugkomen met een andere toelichting.\nHet [bronnenregister](#bronnen) verwijst naar de oorspronkelijke collecties. Voorbeelden komen rechtstreeks van de beeldbanken. Bij storingen of ontbrekende voorvertoningen kun je via **Open de bron** het origineel opzoeken. De voorwaarden van de collectie staan bij de betreffende bron.",
+   "body": "Verken station Nijmegen zoals het er tussen 1935 en 1939 uitzag. Kies een ruimte op de kaart of in de lijst. Onder **Foto’s** vind je opnamen uit Nijmegen en voorbeelden van elders. Onder **Bronnen** staan bijvoorbeeld bouwtekeningen, kranten en jaarverslagen. De maquette is schematisch. Als twee ruimtes naast elkaar liggen, betekent dat nog niet dat er een deur tussen zat.\n## De maquette verkennen\n- **Plattegrond** opent de maquette. Zoek een code, kies een locatie in de lijst of tik op de kaart. Open met de balk onderaan het dossier of tik nogmaals op de gekozen ruimte.\n- **Buitenkant** houdt de daken zichtbaar tijdens het inzoomen. Kies de pleinzijde of de spoorzijde en tik op een gevel of een dak. Met **Naar binnen** krijg je de doorsnede. Draai met twee vingers, met de rechtermuisknop of met Q en E. Tik op het kompas voor de beginhoek.\n- Bij **Ruimtes en gebouwen** heeft elk gebouwdeel een eigen overzicht. Kies bijvoorbeeld **Stationsplein** voor alle gebouwen op het plein, de bijbehorende foto’s en de bronnen. De kaart opent met de lijst van dit gebouwdeel. **Alle ruimtes** toont ook de losse dossiers.\n- Bij **Inzoomen op gebied** spring je naar bijvoorbeeld de zuidvleugel. Wissel van verdieping om de kelder, de wachtkamer en de restaurateurswoning boven elkaar te zien. Je kunt ook zoomen met het muiswiel, de plus en min of twee vingers. Sleep om de kaart te verplaatsen. De kleine overzichtskaart volgt de uitsnede.\n- **Bronlagen** kleurt ruimtes volgens de onderzoeksgegevens. Kies bewijs voor de reconstructie, alleen station Nijmegen, beschikbare foto’s of andere gebouwen. De laatste laag toont welke details van de 24 minst bekende ruimtes vergelijkbaar zijn met andere panden. Kies een kleur om te filteren. Kies bij de lijst alle dossiers voor alle verdiepingen samen.\n- **Torens** bevat vier hoogtes. Onder de kaart kun je de voet, het bordes, de bovenbouw en de spits van elk van de drie traptorens kiezen. **Tekeningen** brengt je bij de oorspronkelijke bouwbladen van het gekozen niveau.\n- **Vorige uitsnede** brengt je na een keuze in de gebieds- of ruimtelijst terug naar de vorige positie. Met de linkknop deel je de huidige stand.\n- Een stippellijn markeert een zoekgebied of een ligging uit de schematische plattegrond. Een vraagteken op het plein duidt een benadering aan. **Zonder vaste positie** toont de dossiers waarvoor geen plaats op de maquette is aangewezen. Bij **Vroegere bijgebouwen** kijk je naar een andere periode.\n## Kies een niveau\n- [Kelders en tunnels](#niveau/ondergronds) toont de reizigers- en bagagetunnel, de kelders en de bekende opgangen. De afzonderlijke tekeningen bewijzen geen verbinding.\n- [Begane grond](#niveau/begane-grond) toont het plein, het hoofdgebouw, de dienstgebouwen en de perrons.\n- [Eerste verdieping](#niveau/verdieping) toont de woningen en de twee gaanderijen langs de hal.\n- [Daken en zolders](#niveau/kap) groepeert dakruimtes van verschillende hoogten.\n- [Torens](#niveau/torens) vergelijkt de voet, het bordes, de bovenbouw en de spits van de drie torens.\n## Wat betekenen de kleuren?\n- **Alleen station Nijmegen** laat zien hoeveel er over de kamer zelf is vastgelegd.\n- **Nijmegen en andere stations** telt ook voorbeelden van andere stations mee. Groen duidt op sterke Nijmeegse bronnen. Blauw geeft aan dat voorbeelden helpen. Oranje betekent dat een deel bekend is. Rood wijst op te weinig bewijs.\n- **Beschikbare foto’s** maakt onderscheid tussen een binnenfoto, een zicht op de route of een detail, en indirect beeldmateriaal.\n- **Andere gebouwen** vergelijkt de 24 ruimtes waarover de stationsbronnen het minst vertellen met bijvoorbeeld woningen en hotels uit die tijd. De andere ruimtes zijn grijs.\nKlik op een kleur om de lijst te filteren. Er zijn 156 beoordeelde binnenruimtes uit 1935–1939. Kies je een verdieping, dan tellen alleen de ruimtes op die kaart mee. De lijst bevat ook bijgebouwen, eerdere indelingen en ruimtes waarvan de ligging onzeker is.\n## Beelden en herkomst\nOpen **Foto’s** bij een kamer om Nijmegen en vergelijkingen apart te bekijken. Een opname kan meerdere archiefnummers hebben. Een uitsnede kan vaker terugkomen met een andere toelichting.\nHet [bronnenregister](#bronnen) verwijst naar de oorspronkelijke collecties. Voorbeelden komen rechtstreeks van de beeldbanken. Bij storingen of ontbrekende voorvertoningen kun je via **Open de bron** het origineel opzoeken. De voorwaarden van de collectie staan bij de betreffende bron.",
    "action": "Kaartlagen en bronnen"
   },
   "groep-B1-01": {
@@ -35844,6 +39196,4725 @@ const {cards:C,sources:S,docs:D,facts,names,publicSite}={
    "tab": "Modellen en archieven",
    "album": [],
    "action": "Lees het onderzoek"
+  },
+  "Bronnen.csv": {
+   "title": "Bronnen bij tram en trein",
+   "group": "Gegevensbestanden",
+   "action": "Open tabel",
+   "rows": [
+    [
+     "code",
+     "dossier",
+     "soort",
+     "titel",
+     "plaats",
+     "datum",
+     "maker",
+     "rechten",
+     "vindplaats",
+     "toelichting"
+    ],
+    [
+     "F56450",
+     "GTN",
+     "Foto",
+     "Lijn 1 · motorwagen 23",
+     "Nijmegen · stad",
+     "1936",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/10415",
+     "De zijruiten, het front en de treeplank zijn hier beter te onderscheiden dan op het plein. Let op het losse koersbord."
+    ],
+    [
+     "F56449",
+     "GTN",
+     "Foto",
+     "Lijn 1 · motorwagen 25",
+     "Nijmegen · stad",
+     "1936",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/10422",
+     "Hengstdal en lijncijfer 1 zijn leesbaar. De auto maskeert een deel van de kop. Vergelijk met 23."
+    ],
+    [
+     "GTN21",
+     "GTN",
+     "Foto",
+     "Salon van motorwagen 21 na verwijdering van banken",
+     "GTN",
+     "15 mei 1942",
+     "J. Voerman via Gemeente Tram Nijmegen",
+     "Controleer hergebruik bij de collectie",
+     "https://www.gemeentetramnijmegen.nl/gtn-oorlog.html#u3399-76",
+     "Vrije strook rechts is oorlogstoestand. Vergelijk lattenvloer, gebogen handgrepen, bovenbouw en de afscheiding naar het balkon."
+    ],
+    [
+     "MB203",
+     "MBS",
+     "Foto",
+     "Diesel III langs de stationsvleugel",
+     "Nijmegen",
+     "17 januari 1937",
+     "Collectie NVBS via R. Liebrand, afb. 2-03",
+     "Controleer hergebruik bij de collectie",
+     "http://limburgseondernemersgeschiedenis.nl/wp-content/uploads/2017/08/2_het_bedrijf_DEF1.pdf#page=3",
+     "Motorwagen en stuurstandrijtuig tegen de stationsgevel. Kijk naar de aansluiting tussen de twee bakken."
+    ],
+    [
+     "MB242",
+     "MBS",
+     "Foto",
+     "Diesel III · flank van motorwagen 104",
+     "Nijmegen",
+     "17 januari 1937",
+     "Collectie NVBS via R. Liebrand, afb. 2-42",
+     "Controleer hergebruik bij de collectie",
+     "http://limburgseondernemersgeschiedenis.nl/wp-content/uploads/2017/08/2_het_bedrijf_DEF1.pdf#page=12",
+     "Driehoek, zijdeur, planken en ruitvormig veld op de flank. Zelfde datum als 2-03. Geen tweede datering."
+    ],
+    [
+     "MB249",
+     "MBS",
+     "Foto",
+     "AB1 bij aflevering",
+     "Rotterdam",
+     "1913",
+     "Allan & Co, collectie NVBS via R. Liebrand, afb. 2-49",
+     "Controleer hergebruik bij de collectie",
+     "http://limburgseondernemersgeschiedenis.nl/wp-content/uploads/2017/08/2_het_bedrijf_DEF1.pdf#page=14",
+     "Fabrieksaanzicht voor raamritme, balkons en draaistellen. Dit rijtuig heeft geen stuurstand."
+    ],
+    [
+     "MB252",
+     "MBS",
+     "Foto",
+     "AB13 vóór de verbouwing",
+     "Plasmolen",
+     "23 augustus 1932",
+     "Collectie NVBS via R. Liebrand, afb. 2-52",
+     "Controleer hergebruik bij de collectie",
+     "http://limburgseondernemersgeschiedenis.nl/wp-content/uploads/2017/08/2_het_bedrijf_DEF1.pdf#page=15",
+     "Klassecijfers, lichtkap, lang naambord en het oorspronkelijke eindbalkon. Later gekoppeld aan DI."
+    ],
+    [
+     "MB253",
+     "MBS",
+     "Foto",
+     "AB13 met stuurstand",
+     "Gennep",
+     "vermoedelijk oorlogsjaren",
+     "Collectie NVBS via R. Liebrand, afb. 2-53",
+     "Controleer hergebruik bij de collectie",
+     "http://limburgseondernemersgeschiedenis.nl/wp-content/uploads/2017/08/2_het_bedrijf_DEF1.pdf#page=15",
+     "Front van het rijtuig van DI met lampen en bel. Laat de afscherming voor verduistering weg bij een eerdere datum."
+    ],
+    [
+     "MB257",
+     "MBS",
+     "Foto",
+     "Interieur in opbouw · RTM 414, voormalig AB4",
+     "Ouddorp",
+     "11 augustus 2012",
+     "R. Liebrand, afb. 2-57",
+     "Controleer hergebruik bij de collectie",
+     "http://limburgseondernemersgeschiedenis.nl/wp-content/uploads/2017/08/2_het_bedrijf_DEF1.pdf#page=15",
+     "Nieuwe banken tijdens restauratie. Gebruik de ruimtewerking van de lichtkap en de tussendeur als vergelijking."
+    ],
+    [
+     "MB204H",
+     "Dienst",
+     "Dienstregeling",
+     "Van Nijmegen naar Gennep en Venlo",
+     "Nijmegen",
+     "dienst 1937",
+     "MBS, verzameling Sch via R. Liebrand, afb. 2-04 boven",
+     "Controleer hergebruik bij de collectie",
+     "http://limburgseondernemersgeschiedenis.nl/wp-content/uploads/2017/08/2_het_bedrijf_DEF1.pdf#page=3",
+     "Bus en tram in dezelfde tabel. De twee bovenste halteregels horen bij de Molenstraat en het Stationsplein. Kleine reproductie."
+    ],
+    [
+     "MB204T",
+     "Dienst",
+     "Dienstregeling",
+     "Van Venlo en Gennep naar Nijmegen",
+     "Nijmegen",
+     "dienst 1937",
+     "MBS, verzameling Sch via R. Liebrand, afb. 2-04 onder",
+     "Controleer hergebruik bij de collectie",
+     "http://limburgseondernemersgeschiedenis.nl/wp-content/uploads/2017/08/2_het_bedrijf_DEF1.pdf#page=3",
+     "Lees de onderste twee regels afzonderlijk. De terugweg vraagt een eigen lezing. Geen tijden spiegelen."
+    ],
+    [
+     "HUA160306",
+     "Trein",
+     "Foto",
+     "NS 3607 met trein 384",
+     "Amersfoort",
+     "maart 1937",
+     "Het Utrechts Archief 160306 via Wikimedia Commons",
+     "CC0 volgens Commons",
+     "https://commons.wikimedia.org/wiki/File:NS_3600_-_NS_3607_-.jpg",
+     "Spitse rookkastdeur, gekoppelde assen, kolen en een bagagewagen achter de tender. De perronkap is die van Amersfoort."
+    ],
+    [
+     "AB9Z",
+     "Trein",
+     "Tekening",
+     "AB 7521 · coupézijde",
+     "NS · materieel",
+     "uitvoering 1932",
+     "Gerard van de Weerd, Seinarm",
+     "Controleer hergebruik bij de collectie",
+     "https://www.seinarm.nl/Staal/D-trein-rijtuigen",
+     "Negen coupéramen. Zes klasseborden. Let op de einddeuren en het aantal dakventilatoren."
+    ],
+    [
+     "AB9P",
+     "Trein",
+     "Tekening",
+     "ABd9 · zijgang en negen coupés",
+     "NS · materieel",
+     "serie 1932–1933",
+     "Gerard van de Weerd, Seinarm",
+     "Controleer hergebruik bij de collectie",
+     "https://www.seinarm.nl/Staal/D-trein-rijtuigen",
+     "Eén toilet aan de kop, gang langs de lange wand en een gemengde klasse in het midden. Schematische kleuren."
+    ],
+    [
+     "C12Z",
+     "Trein",
+     "Tekening",
+     "C 6400 · zijaanzicht bij levering",
+     "NS · materieel",
+     "uitvoering 1930",
+     "Gerard van de Weerd, Seinarm",
+     "Controleer hergebruik bij de collectie",
+     "https://www.seinarm.nl/Staal/Coupe-rijtuigen",
+     "Deuren en brede vensters wisselen elkaar af. Doorlopende treeplanken langs de bak."
+    ],
+    [
+     "C12P",
+     "Trein",
+     "Tekening",
+     "C12c · derde klasse",
+     "NS · materieel",
+     "serie vanaf 1930",
+     "Gerard van de Weerd, Seinarm",
+     "Controleer hergebruik bij de collectie",
+     "https://www.seinarm.nl/Staal/Coupe-rijtuigen",
+     "De middengang loopt langs twee centrale toiletten. De kopwanden geven geen doorgang naar een volgend rijtuig."
+    ],
+    [
+     "NZHBEL",
+     "Geluid",
+     "Geluid",
+     "Vier belsignalen van de Blauwe Tram",
+     "Amsterdam – Zandvoort",
+     "1955",
+     "Nederlands Instituut voor Beeld en Geluid · Het Geluid van Nederland",
+     "CC BY-SA 3.0 • ongewijzigd",
+     "https://commons.wikimedia.org/wiki/File:Het_bellen_van_de_Blauwe_Tram_-_SoundCloud_-_Beeld_en_Geluid.ogg",
+     "NZH, buitenopname van circa 33 seconden. Vergelijk aanslag en uitklinken. Geen identificatie van de GTN-bel."
+    ],
+    [
+     "NS3700G",
+     "Geluid",
+     "Geluid",
+     "Vertrek van een NS 3700 met reizigerstrein",
+     "Amsterdam CS",
+     "1955",
+     "Opname Luud Albers, collectie Dick van Aggelen (Dick.1952) · Het Geluid van Nederland",
+     "CC BY 3.0 • ongewijzigd",
+     "https://commons.wikimedia.org/wiki/File:Geluid_vertrekkende_stoomloc_NS_3700_met_een_personentrein_te_Amsterdam_1955_-_SoundCloud_-_Dick.1952.ogg",
+     "Trein naar Enkhuizen, circa 97 seconden. Het bijschrift noemt doorslaan van de wielen. Ander loctype en andere locatie."
+    ],
+    [
+     "NS3610",
+     "Dienst",
+     "Dienstregeling",
+     "Officieele Reisgids · groote uitgave",
+     "Nijmegen",
+     "4 oktober 1936",
+     "Nederlandsche Spoorwegen · boek P. Northover, scans Ivybridge",
+     "Online raadplegen bij Timetable World",
+     "https://timetableworld.com/ttw-viewer.php?token=b9b952ea-e649-44f2-a8c6-c65dee7cd4ca",
+     "Blad 1–3 voor tekens en tijd. Tabellen 23–25 en 115 voor de Nijmeegse dienst."
+    ],
+    [
+     "NVBS123",
+     "GTN",
+     "Inventaris",
+     "GTN · wissels, voertuigen en dienstregelingen",
+     "Nijmegen",
+     "inventaris 2019",
+     "NVBS Railverzamelingen",
+     "Online inventaris",
+     "https://nvbs.com/app/uploads/2019/10/20190606-documentatie-tram-Rivierenland.pdf#page=5",
+     "Rivierenland, dozen 123, 124 en 126. De inventaris noemt een wisselschema uit 1936. De stukken zelf zijn niet ingezien."
+    ],
+    [
+     "NVBSMBS",
+     "MBS",
+     "Foto",
+     "Dieseltrams op het Stationsplein · reeks 02 en 03",
+     "Nijmegen",
+     "1937 en circa 1938",
+     "NVBS en collectie Van Donselaar",
+     "Online bekijken",
+     "https://nvbs.com/wisselexpositie/maas-buurtspoorweg/",
+     "Excursie met DIV en DIII met goederenwagen 212. Controleer het afwijkende nummer van het stuurstandrijtuig."
+    ],
+    [
+     "SPM7205",
+     "Trein",
+     "Model",
+     "Ovaalramer AB 7205 op schaal 1 op 15",
+     "NS · materieel",
+     "serie vanaf 1928",
+     "Spoorwegmuseum",
+     "Museumobject, online bekijken",
+     "https://www.spoorwegmuseum.nl/ontdek/de-collectie/modeltreinen/stalen-rijtuig/",
+     "Controle voor venstervorm en opbouw van een stalen rijtuig. Andere uitvoering dan AB 7521."
+    ],
+    [
+     "NSVRM",
+     "Trein",
+     "Document",
+     "Rijtuigvolgorde trein 384",
+     "NS · materieel",
+     "1937",
+     "Gerard van de Weerd naar de materieelvoorschriften",
+     "Online bekijken",
+     "https://www.seinarm.nl/Treinsamenstellingen/TreinsamStalD",
+     "Secundaire weergave van de trein uit Maastricht naar Amsterdam. De oorspronkelijke voorschriften en uitzonderingsdagen nog naslaan."
+    ],
+    [
+     "MBSFILM",
+     "Geluid",
+     "Film",
+     "Diesel II in Plasmolen en een museumrit",
+     "Plasmolen en Ouddorp",
+     "oorlog en museumtijd",
+     "Maas-Buurtspoorweg · R. Liebrand",
+     "Online bekijken",
+     "https://www.maas-buurtspoorweg.nl/filmpjes.html",
+     "Twee verschillende referenties voor beweging. De oorlogstoestand met houtgasinstallatie en de latere motorisering apart houden."
+    ],
+    [
+     "NS3747",
+     "Trein",
+     "Foto",
+     "NS 3747 vertrekt naar ’s-Hertogenbosch",
+     "Nijmegen",
+     "Juli 1935",
+     "NVBS Railverzamelingen, expositie 67 foto 14, toegeschreven aan J. Quanjer",
+     "Controleer hergebruik bij de collectie",
+     "https://nvbs.com/wisselexpositie/reizend-door-nederland-per-stoomtrein/",
+     "De loc is het uitrijsein voorbij. Gebruik de wisselbordjes, seinarmen, het lage gebouwtje en de draaiende delen om de kijkrichting op het emplacement te controleren."
+    ],
+    [
+     "NS1832",
+     "Trein",
+     "Foto",
+     "NS 1832 voor de locloods",
+     "Nijmegen · depot",
+     "Juni 1935",
+     "Fotograaf onbekend, collectie Paul Henken via NVBS-kalender 2017, PDF-blad 13",
+     "Controleer hergebruik bij de collectie",
+     "https://nvbs.com/app/uploads/2020/10/NVBS-kalender-2017.pdf#page=13",
+     "Een machine uit de serie 1700 met lage ketel en twee grote gekoppelde drijfassen. Voor dit nummer vermeldt de NVBS dat een oververhitter ontbrak."
+    ],
+    [
+     "MBSDI",
+     "MBS",
+     "Foto",
+     "Stuurstandrijtuig AB14 voorop bij D I",
+     "Nijmegen · Van Diemerbroeckstraat",
+     "1934–1936",
+     "Collectie NVBS via Gemeente Tram Nijmegen",
+     "Controleer hergebruik bij de collectie",
+     "https://www.gemeentetramnijmegen.nl/mbs.html#u1855-214",
+     "Bij het oude eindpunt zijn beide lage lampen, de treden, de overgang naar de bagagewagen en de dakopbouw zichtbaar. AB14 rijdt hier nog met 106."
+    ],
+    [
+     "MBSROUTE",
+     "MBS",
+     "Tekening",
+     "Ligging van het tramspoor in Nijmegen",
+     "Nijmegen",
+     "1989 over 1913–1944",
+     "M.C.J. Broos in P.J.M. Rutten via Gemeente Tram Nijmegen",
+     "Controleer hergebruik bij de collectie",
+     "https://www.gemeentetramnijmegen.nl/mbs.html#u1855-234",
+     "De grote kaart toont de vroegste toestand. Gebruik voor het latere eindpunt de inzet linksonder. De aparte aanduiding voor het laadspoor in de Thijmstraat geldt pas vanaf juni 1940."
+    ],
+    [
+     "F54748",
+     "GTN",
+     "Tekening",
+     "T 1131 · het tramnet van de gemeente Nijmegen",
+     "Nijmegen",
+     "1940",
+     "Gemeente Electriciteitswerken, afdeling Tram · Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/194860",
+     "De legenda rechtsonder geeft elke lijn een eigen haltesymbool. Volg de driehoekjes voor lijn 1. Het blad toont ook de remise. Datering volgens het archief."
+    ],
+    [
+     "MBS34",
+     "MBS",
+     "Tekening",
+     "Tramsporen in de Van Diemerbroeckstraat",
+     "Nijmegen",
+     "1934",
+     "Collectie Maas-Buurtspoorweg, R. Liebrand",
+     "Controleer hergebruik bij de collectie",
+     "https://www.maas-buurtspoorweg.nl/bouwtekeningen.html",
+     "Op de blauwdruk ligt de rood gestippelde lijn nog aan de overkant van de straat ten opzichte van de NS-losweg. De andere sporen horen bij Maas en Waal."
+    ],
+    [
+     "MBS36",
+     "MBS",
+     "Tekening",
+     "MBS · nieuwe ligging bij het wachthuis",
+     "Nijmegen",
+     "1936",
+     "Maasbuurtspoorweg via R. Liebrand",
+     "Controleer hergebruik bij de collectie",
+     "https://www.maas-buurtspoorweg.nl/bouwtekeningen.html",
+     "Schaal op het blad 1 op 1.000. Volg het rode tracé van de Graafschebrug rechts tot het wachthuis links. De zijtak naar de voormalige remise werd volgens de toelichting nooit gebruikt."
+    ],
+    [
+     "NCSKETEL",
+     "Bouwtekeningen",
+     "Tekening",
+     "Fabrieksblad van de ketel · NCS 71 en 72",
+     "München · NVBS",
+     "1910, foto 2026",
+     "J.A. Maffei, foto FritsT · Beneluxspoor, bijdrage 47",
+     "Controleer hergebruik bij de collectie",
+     "https://forum.beneluxspoor.net/index.php?topic=114300.45#msg_3222598585",
+     "Let op de keteldoorsnede links en de langsdoorsnede rechts. De titelstrook geeft 71–72. De koppeling aan Maffei 50722 volgt uit onderwerp en inventaris. Het stempel is hier te klein om het nummer zelfstandig te lezen."
+    ],
+    [
+     "NCSTENDER",
+     "Bouwtekeningen",
+     "Tekening",
+     "Tender voor de twee eerste NCS-machines",
+     "München · NVBS",
+     "1910, foto 2026",
+     "J.A. Maffei, foto FritsT · Beneluxspoor, bijdrage 42",
+     "Controleer hergebruik bij de collectie",
+     "https://forum.beneluxspoor.net/index.php?topic=114300.30#msg_3222598239",
+     "Zijaanzicht, kop en inwendige indeling staan op één blauwdruk. De opschriftregel vermeldt de tender voor 71–72. De inventaris noemt hiervoor 51070."
+    ],
+    [
+     "NCSFRAME",
+     "Bouwtekeningen",
+     "Tekening",
+     "Frame langs de volledige lengte",
+     "NVBS",
+     "Foto gepubliceerd 29 maart 2026",
+     "Foto FritsT · Beneluxspoor, bijdrage 48",
+     "Controleer hergebruik bij de collectie",
+     "https://forum.beneluxspoor.net/index.php?topic=114300.45#msg_3222598640",
+     "Overzicht met verschillende aanzichten van de framedelen. Het blad ligt schuin en de vouw vervormt de horizontale lijnen. Het fabrieksnummer is niet vastgesteld."
+    ],
+    [
+     "NCSMAAT",
+     "Bouwtekeningen",
+     "Tekening",
+     "Detail van de frameplaat en maatketens",
+     "NVBS",
+     "Foto gepubliceerd 29 maart 2026",
+     "Foto FritsT · Beneluxspoor, bijdrage 48",
+     "Controleer hergebruik bij de collectie",
+     "https://forum.beneluxspoor.net/index.php?topic=114300.45#msg_3222598640",
+     "Rechts is 2250 leesbaar. Controleer de hulplijnen en ascentra op het volledige blad alvorens deze maat te gebruiken. De getekende rechthoeken tonen vrije ruimte voor de aspotten."
+    ],
+    [
+     "NSH286",
+     "Bouwtekeningen",
+     "Tekening",
+     "Een 3700-ketel op het frame van een 3600",
+     "Het Utrechts Archief",
+     "Bewerking gepubliceerd 28 maart 2026",
+     "HUA volgens FritsT · ingekleurde uitsnede, Beneluxspoor, bijdrage 45",
+     "Controleer hergebruik bij de collectie",
+     "https://forum.beneluxspoor.net/index.php?topic=114300.45#msg_3222598373",
+     "H 286 in de onderhoek. Rood, roze, groen en blauw zijn latere aantekeningen bij vuurkist, steunpunten en dwarsverbindingen. De blauwe lijnen verbinden de beide aanzichten."
+    ],
+    [
+     "NZHSTEM",
+     "Geluid",
+     "Geluid",
+     "Een conducteur roept de halte af",
+     "Amsterdam – Edam",
+     "1955",
+     "Nederlands Instituut voor Beeld en Geluid · Het Geluid van Nederland",
+     "CC BY-SA 3.0 • ongewijzigd",
+     "https://commons.wikimedia.org/wiki/File:Het_omroepen_door_een_conducteur_-_SoundCloud_-_Beeld_en_Geluid.ogg",
+     "Opname in een elektrische NZH-tram. De stem komt boven gesprekken en wagenruis uit. De genoemde halte is Broek in Waterland."
+    ],
+    [
+     "STOOMRIT",
+     "Geluid",
+     "Geluid",
+     "Vertrek, rit en passage van een stoomtrein",
+     "Plaats niet gespecificeerd",
+     "1978",
+     "Nederlands Instituut voor Beeld en Geluid · Het Geluid van Nederland",
+     "CC BY-SA 3.0 • ongewijzigd",
+     "https://commons.wikimedia.org/wiki/File:Het_rijden_van_een_stoomtrein_met_fluiten_-_SoundCloud_-_Beeld_en_Geluid.ogg",
+     "Ruim zeven minuten met binnen- en buitengeluid. De verzameling noemt geen locnummer. Luister bij 03.20 naar het rollende rijtuig en vanaf 06.28 naar de fluit en passage."
+    ],
+    [
+     "SNRGTN",
+     "Bouwtekeningen",
+     "Inventaris",
+     "NVBS · elektrische motorwagens serie 21–30, T3156, T3132 en T4001",
+     "Nijmegen",
+     "9 juni 2022",
+     "Stichting NVBS-Railverzamelingen · Rivierenland",
+     "Inventaris",
+     "https://nvbs.com/app/uploads/2022/06/20220609-materieeltekeningen-tram-Rivierenland.pdf#page=6",
+     "Pagina 5–6 voor wagens en elektrische schema’s. Naast de 21–25 staan de afwijkende schakelaars van de 26–30."
+    ],
+    [
+     "SNRMBS",
+     "Bouwtekeningen",
+     "Inventaris",
+     "NVBS · Allan, dieselstellen en stuurstandrijtuigen AB12–14",
+     "MBS",
+     "Bestand 2022",
+     "Stichting NVBS-Railverzamelingen · Limburg",
+     "Inventaris",
+     "https://nvbs.com/app/uploads/2022/06/20220609-materieeltekeningen-tram-Limburg.pdf#page=3",
+     "Blad 3 draagt zelf het jaar 2020. Aandrijving en stuurstand zijn apart beschreven. De nieuwe inventaris vermeldt 18 juli 1939 als briefdatum bij het verbouwde rijtuig."
+    ],
+    [
+     "SNRNS",
+     "Bouwtekeningen",
+     "Inventaris",
+     "NVBS · fabrieksbladen Maffei, Beyer Peacock en NS-rijtuigen",
+     "NS · materieel",
+     "2 april 2019",
+     "Stichting NVBS-Railverzamelingen · Nederland",
+     "Inventaris",
+     "https://nvbs.com/app/uploads/2019/04/20190402-materieeltekeningen-spoorwegen-Nederland.pdf#page=34",
+     "Bladen 24, 25, 34, 60 en 63. Onderscheid leverancier, nummer van de tekening en vindplaats."
+    ],
+    [
+     "GEN366",
+     "Dienst",
+     "Inventaris",
+     "Gemeente Electriciteitswerken · tramdiensten 1935–1939",
+     "Nijmegen",
+     "Inventaris 1985",
+     "H.B. Gielink · Regionaal Archief Nijmegen",
+     "Inventaris",
+     "https://studiezaal.nijmegen.nl/AtlantisPubliek/Inventaris/Pdf/2133818859#page=36",
+     "Toegang 366, omslag 572. Zie ook 576 voor afwijkingen, 541–542 voor het net en 506–508 voor de contacten met Düsseldorf."
+    ],
+    [
+     "MBS166",
+     "Dienst",
+     "Inventaris",
+     "NVBS · reizigersdienst Nijmegen–Venlo 1937",
+     "MBS",
+     "18 februari 2020",
+     "Stichting NVBS-Railverzamelingen · documentatie Limburg",
+     "Inventaris",
+     "https://nvbs.com/app/uploads/2020/02/20200218-documentatie-tram-Limburg.pdf#page=2",
+     "Doos 166 bevat de dienst voor reizigers, aparte notities over 1937 en een Stork-brief. De map met boekjes slaat 1937 over."
+    ],
+    [
+     "HUA921",
+     "Bouwtekeningen",
+     "Inventaris",
+     "Tekeningen van het rollend materieel · toegang 921",
+     "NS · materieel",
+     "1837–1970",
+     "Het Utrechts Archief en Nederlands Spoorwegmuseum",
+     "Inventarisgegevens CC BY 4.0 volgens dataset",
+     "https://opendata.archieven.nl/index.php/nl/datasets/dataset?guid=609C5B9C4BE44642E0534701000A17FD",
+     "Circa 7.000 tekenbladen. Controleer per stuk het recht op reproductie. Een fabrieksnummer is geen HUA-inventarisnummer."
+    ],
+    [
+     "SNRKLANK",
+     "Geluid",
+     "Inventaris",
+     "NVBS · film- en geluidsarchief",
+     "Nederland",
+     "Collectie",
+     "Stichting NVBS-Railverzamelingen",
+     "Online collectieomschrijving",
+     "https://nvbs.com/kennis/verzamelingen/beeld-geluid/",
+     "De beheerder vermeldt een geluidsverzameling. Voor GTN en MBS ontbreken vooralsnog verifieerbare bandnummers."
+    ],
+    [
+     "MW37",
+     "Dienst",
+     "Dienstregeling",
+     "Winterdienst · beide richtingen vanaf 4 oktober 1936",
+     "Nijmegen – Gennep – Venlo",
+     "6 oktober 1936",
+     "Nieuwe Venlosche courant, blz. 7 · Delpher",
+     "Controleer hergebruik bij de collectie",
+     "https://resolver.kb.nl/resolve?urn=MMGAVL01:000025629:mpeg21:p007",
+     "Uitsnede van blad 7. Boven naar Nijmegen, onder uit Nijmegen. De regel Stationsplein staat direct naast de Molenstraat. Vergroot voor de kleine kolomtekens."
+    ],
+    [
+     "MWKOP",
+     "Dienst",
+     "Dienstregeling",
+     "Winterdienst · datering en legenda",
+     "Nijmegen – Gennep – Venlo",
+     "6 oktober 1936",
+     "Nieuwe Venlosche courant, blz. 6 · Delpher",
+     "Controleer hergebruik bij de collectie",
+     "https://resolver.kb.nl/resolve?urn=MMGAVL01:000025629:mpeg21:p006",
+     "Hele bladzijde. De geldigheidsdatum staat bovenaan. Het kader met de verklaring van de tekens staat rechts van het midden."
+    ],
+    [
+     "MZ37",
+     "Dienst",
+     "Dienstregeling",
+     "Zomerdienst · beide richtingen vanaf 22 mei 1937",
+     "Nijmegen – Gennep – Venlo",
+     "26 mei 1937",
+     "Nieuwe Venlosche courant, blz. 7 · Delpher",
+     "Controleer hergebruik bij de collectie",
+     "https://resolver.kb.nl/resolve?urn=MMGAVL01:000025801:mpeg21:p007",
+     "Uitsnede van blad 7. Boven naar Nijmegen, onder uit Nijmegen. De regel Stationsplein staat direct naast de Molenstraat. Vergroot voor de kleine kolomtekens."
+    ],
+    [
+     "MZKOP",
+     "Dienst",
+     "Dienstregeling",
+     "Zomerdienst · datering en legenda",
+     "Nijmegen – Gennep – Venlo",
+     "26 mei 1937",
+     "Nieuwe Venlosche courant, blz. 6 · Delpher",
+     "Controleer hergebruik bij de collectie",
+     "https://resolver.kb.nl/resolve?urn=MMGAVL01:000025801:mpeg21:p006",
+     "Hele bladzijde. De geldigheidsdatum staat bovenaan. Het kader met de verklaring van de tekens staat rechts van het midden."
+    ],
+    [
+     "MWADV",
+     "Dienst",
+     "Dienstregeling",
+     "De MBS kondigt de nieuwe winterdienst aan",
+     "Nijmegen – Gennep – Venlo",
+     "28 september 1936",
+     "MBS · Provinciale Geldersche en Nijmeegsche courant, blz. 4 · Delpher",
+     "Controleer hergebruik bij de collectie",
+     "https://resolver.kb.nl/resolve?urn=MMRANM02:000036060:mpeg21:a0026",
+     "Advertentie van de maatschappij, gedateerd 25 september. Vanaf 2 oktober af te halen, ingaand 4 oktober. Uitsnede."
+    ],
+    [
+     "MZADV",
+     "Dienst",
+     "Dienstregeling",
+     "Nieuwe MBS-dienst vanaf 22 mei",
+     "Nijmegen – Gennep – Venlo",
+     "15 mei 1937",
+     "MBS · Provinciale Geldersche en Nijmeegsche courant, blz. 8 · Delpher",
+     "Controleer hergebruik bij de collectie",
+     "https://resolver.kb.nl/resolve?urn=MMRANM02:000035557:mpeg21:a0062",
+     "Uitsnede uit de advertentiekolom. De datum van uitgifte van de exemplaren is 20 mei."
+    ],
+    [
+     "GTNV35",
+     "Dienst",
+     "Dienstregeling",
+     "Vertrekuren voor aansluiting op de treinen",
+     "Nijmegen",
+     "15 mei 1935",
+     "Gemeente Tram Nijmegen · Provinciale Geldersche en Nijmeegsche courant, blz. 4 · Delpher",
+     "Controleer hergebruik bij de collectie",
+     "https://resolver.kb.nl/resolve?urn=MMRANM02:000033599:mpeg21:a0018",
+     "De eerste vijf vertrekken van lijn I per eindpunt. Daaronder de vroege trams van II en III. Uitsnede."
+    ],
+    [
+     "GTNF36",
+     "Dienst",
+     "Krant",
+     "Pak de tram · overstappen bij de Korenbeurs",
+     "Nijmegen",
+     "1 februari 1936",
+     "Abonné · Provinciale Geldersche en Nijmeegsche courant, blz. 3 · Delpher",
+     "Controleer hergebruik bij de collectie",
+     "https://resolver.kb.nl/resolve?urn=MMRANM02:000036012:mpeg21:a0015",
+     "Ingezonden brief van 31 januari. De schrijver beschrijft het interval op lijn I en het missen van een aansluiting uit Hees. Uitsnede."
+    ],
+    [
+     "NCSI",
+     "Bouwtekeningen",
+     "Tekening",
+     "Plaat I · locomotief en horizontale doorsnede",
+     "NCS 71 en 72",
+     "31 december 1910",
+     "A. G. P. Harting · De Ingenieur 25, nr. 53 · Delpher",
+     "Controleer hergebruik bij de collectie",
+     "https://resolver.kb.nl/resolve?urn=dts:2953067:mpeg21:0004",
+     "Figuren 2 en 3 op schaal 1 op 30. Volg van het voorste draaistel naar de eerste gekoppelde as en de cilinders in de doorsnede."
+    ],
+    [
+     "NCSP1",
+     "Bouwtekeningen",
+     "Tekening",
+     "Blz. 1029 · de nieuwe locomotief met tender",
+     "NCS 71 en 72",
+     "31 december 1910",
+     "A. G. P. Harting · De Ingenieur 25, nr. 53 · Delpher",
+     "Controleer hergebruik bij de collectie",
+     "https://resolver.kb.nl/resolve?urn=dts:2953067:mpeg21:0005",
+     "Figuur 1 bij het begin van de bijdrage rechtsonder. Let op de vorm van de rookkastdeur en de spits toelopende cabine."
+    ],
+    [
+     "NCSX",
+     "Bouwtekeningen",
+     "Tekening",
+     "Blz. 1030 · drie dwarsdoorsneden",
+     "NCS 71 en 72",
+     "31 december 1910",
+     "A. G. P. Harting · De Ingenieur 25, nr. 53 · Delpher",
+     "Controleer hergebruik bij de collectie",
+     "https://resolver.kb.nl/resolve?urn=dts:2953067:mpeg21:0006",
+     "Figuren 4–6 op schaal 1 op 30. De gedrukte bladzijde ligt dwars. Draai bij het lezen een kwartslag rechtsom."
+    ],
+    [
+     "NCSII",
+     "Bouwtekeningen",
+     "Tekening",
+     "Plaat II · schuifkast en stoompoorten",
+     "NCS 71 en 72",
+     "31 december 1910",
+     "A. G. P. Harting · De Ingenieur 25, nr. 53 · Delpher",
+     "Controleer hergebruik bij de collectie",
+     "https://resolver.kb.nl/resolve?urn=dts:2953067:mpeg21:0007",
+     "Figuren 7–9. Lengte- en dwarsdoorsnede op 1 op 3 en de uitgeslagen poorten op 1 op 6. Let op de pijltjes voor de stroomrichting."
+    ],
+    [
+     "NCSIII",
+     "Bouwtekeningen",
+     "Tekening",
+     "Plaat III · frame en twee snelheidslijnen",
+     "NCS 71 en 72",
+     "31 december 1910",
+     "A. G. P. Harting · De Ingenieur 25, nr. 53 · Delpher",
+     "Controleer hergebruik bij de collectie",
+     "https://resolver.kb.nl/resolve?urn=dts:2953067:mpeg21:0009",
+     "Figuren 10 en 11 met lengtematen en bovenaanzicht op 1 op 30. Figuur 12 onderaan betreft de treinen 144 en 145 van 9 juli 1910."
+    ],
+    [
+     "NCSMAT",
+     "Bouwtekeningen",
+     "Tekening",
+     "Blz. 1031 · maatstaat en proefritten",
+     "NCS 71 en 72",
+     "31 december 1910",
+     "A. G. P. Harting · De Ingenieur 25, nr. 53 · Delpher",
+     "Controleer hergebruik bij de collectie",
+     "https://resolver.kb.nl/resolve?urn=dts:2953067:mpeg21:0011",
+     "Linkerkolom voor drijfwielen, slag, ketel, radstanden en tender. Rechterkolom voor de verklaring van het snelheidsdiagram."
+    ],
+    [
+     "NCSFRONT",
+     "Bouwtekeningen",
+     "Foto",
+     "Front en flank van de eerste NCS-machines",
+     "NCS 71 en 72",
+     "14 januari 1911",
+     "De Ingenieur 26, nr. 2, blz. 149 · Delpher",
+     "Controleer hergebruik bij de collectie",
+     "https://resolver.kb.nl/resolve?urn=dts:2954003:mpeg21:0005",
+     "Figuur 14 links onder en 15 rechts boven. De twee andere afbeeldingen horen bij andere series."
+    ],
+    [
+     "SS272",
+     "Bouwtekeningen",
+     "Tekening",
+     "Blz. 272 · Foto en vier standen van de automaat",
+     "SS 700 · vroege NS 3700",
+     "25 februari 1911",
+     "F. Westendorp · De Ingenieur 26, nr. 8 · Delpher",
+     "Controleer hergebruik bij de collectie",
+     "https://resolver.kb.nl/resolve?urn=dts:2954009:mpeg21:0004",
+     "Figuren 4–8. Vergelijk bij de oververhitter de stand van de kleppen bij gesloten en geopende regulateur."
+    ],
+    [
+     "SS273",
+     "Bouwtekeningen",
+     "Tekening",
+     "Blz. 273 · Aschbak en klepbediening",
+     "SS 700 · vroege NS 3700",
+     "25 februari 1911",
+     "F. Westendorp · De Ingenieur 26, nr. 8 · Delpher",
+     "Controleer hergebruik bij de collectie",
+     "https://resolver.kb.nl/resolve?urn=dts:2954009:mpeg21:0005",
+     "Figuur 9 op schaal 1 op 20 toont de omtrek en de bewegende verbindingen."
+    ],
+    [
+     "SS274",
+     "Bouwtekeningen",
+     "Tekening",
+     "Blz. 274 · Veiligheidsklep en geleiding van de zuigerstang",
+     "SS 700 · vroege NS 3700",
+     "25 februari 1911",
+     "F. Westendorp · De Ingenieur 26, nr. 8 · Delpher",
+     "Controleer hergebruik bij de collectie",
+     "https://resolver.kb.nl/resolve?urn=dts:2954009:mpeg21:0006",
+     "Figuren 10 en 11 op schaal 1 op 5. Rechts staan de fasehoeken en de verbinding met de eerste gekoppelde as."
+    ],
+    [
+     "SS275",
+     "Bouwtekeningen",
+     "Tekening",
+     "Blz. 275 · Kruk en contragewicht bij de drijfwielen",
+     "SS 700 · vroege NS 3700",
+     "25 februari 1911",
+     "F. Westendorp · De Ingenieur 26, nr. 8 · Delpher",
+     "Controleer hergebruik bij de collectie",
+     "https://resolver.kb.nl/resolve?urn=dts:2954009:mpeg21:0007",
+     "Figuur 12, 1 op 20. De tekst bespreekt ook machinistenhuis, rem en tender. Figuur 13 vergelijkt twee series."
+    ],
+    [
+     "SS276",
+     "Bouwtekeningen",
+     "Tekening",
+     "Blz. 276 · Snelheid en stoomtemperatuur bij een rit",
+     "SS 700 · vroege NS 3700",
+     "25 februari 1911",
+     "F. Westendorp · De Ingenieur 26, nr. 8 · Delpher",
+     "Controleer hergebruik bij de collectie",
+     "https://resolver.kb.nl/resolve?urn=dts:2954009:mpeg21:0008",
+     "Figuur 14. Meting bij een andere trein. De onderbreking in de rit is ook in de grafiek te zien."
+    ],
+    [
+     "C284",
+     "Bouwtekeningen",
+     "Tekening",
+     "Blz. 284 · Buitenkant en onderstel",
+     "NS · stalen coupérijtuig",
+     "13 mei 1930",
+     "E. Bolleman Kijlstra · Spoor- en tramwegen 3, nr. 10 · Delpher",
+     "Controleer hergebruik bij de collectie",
+     "https://resolver.kb.nl/resolve?urn=MMUTRA03:004495011:00012",
+     "De onderste twee foto’s zijn figuren 1 en 3. De brugfoto’s bovenaan horen bij de vorige bijdrage."
+    ],
+    [
+     "C285",
+     "Bouwtekeningen",
+     "Tekening",
+     "Blz. 285 · Plattegrond, zijaanzicht, bakgeraamte en interieur",
+     "NS · stalen coupérijtuig",
+     "13 mei 1930",
+     "E. Bolleman Kijlstra · Spoor- en tramwegen 3, nr. 10 · Delpher",
+     "Controleer hergebruik bij de collectie",
+     "https://resolver.kb.nl/resolve?urn=MMUTRA03:004495011:00013",
+     "Figuren 2, 4 en 5. Tel de zes zijdeuren en de bankenparen langs de middengang. In het midden zitten twee toiletten."
+    ],
+    [
+     "C286",
+     "Bouwtekeningen",
+     "Tekening",
+     "Blz. 286 · Portier in doorsnede en veerbuffer",
+     "NS · stalen coupérijtuig",
+     "13 mei 1930",
+     "E. Bolleman Kijlstra · Spoor- en tramwegen 3, nr. 10 · Delpher",
+     "Controleer hergebruik bij de collectie",
+     "https://resolver.kb.nl/resolve?urn=MMUTRA03:004495011:00014",
+     "Figuren 6 en 7. De kleine dwarsdoorsnede hoort bij de deurrand. Rechtsonder begint een ander artikel."
+    ],
+    [
+     "WOLF13",
+     "MBS",
+     "Tijdschrift",
+     "Blz. 13 · krachtbron en overbrenging",
+     "Gennep · MBS",
+     "5 januari 1937",
+     "L. G. Wolf · Spoor- en tramwegen 10, nr. 1 · Delpher",
+     "Controleer hergebruik bij de collectie",
+     "https://resolver.kb.nl/resolve?urn=MMUTRA03:004504002:00013",
+     "Onder aan de pagina begint de bijdrage van de oud-directeur. De viercilinder en tractiemotoren horen bij de eerste uitvoering."
+    ],
+    [
+     "WOLF14",
+     "MBS",
+     "Tijdschrift",
+     "Blz. 14 · de installatie van Diesel III",
+     "Gennep · MBS",
+     "5 januari 1937",
+     "L. G. Wolf · Spoor- en tramwegen 10, nr. 1 · Delpher",
+     "Controleer hergebruik bij de collectie",
+     "https://resolver.kb.nl/resolve?urn=MMUTRA03:004504002:00014",
+     "Bovenaan het stel met 120 epk. De afzonderlijke Stork-motor onderaan heeft acht cilinders en hoort bij een andere uitvoering."
+    ],
+    [
+     "GTN506",
+     "Bouwtekeningen",
+     "Inventaris",
+     "Inkoop van trammaterieel · Weyer, Siemens, Linke-Hofmann, Bergmann en Allan",
+     "Nijmegen",
+     "1910–1936",
+     "Regionaal Archief Nijmegen · Gemeente Electriciteitswerken · 366",
+     "Inventaris",
+     "https://studiezaal.nijmegen.nl/AtlantisPubliek/Inventaris/Pdf/2133818859#page=32",
+     "Nrs. 506–508 op Düsseldorfer Eisenbahnbedarf en 527 op Westwaggon. Voor Siemens-Schuckert 521–522. Bijlagen nog te controleren."
+    ],
+    [
+     "GTNWERK",
+     "Bouwtekeningen",
+     "Materieelstaat",
+     "Bouwers van de elektrische motorwagens en hun uitrusting",
+     "Nijmegen",
+     "1911–1951",
+     "Gemeente Tram Nijmegen",
+     "Online raadpleging",
+     "https://www.gemeentetramnijmegen.nl/gtn-materieel.html",
+     "Wagens 23 en 25 horen bij de serie 21–26 van Carl Weyer. De schakeling wijkt af vanaf nummer 26."
+    ],
+    [
+     "RWWA107",
+     "Bouwtekeningen",
+     "Inventaris",
+     "Westwaggon · glasnegatieven",
+     "Keulen",
+     "Collectie",
+     "Rheinisch-Westfälisches Wirtschaftsarchiv · Abt. 107 Deutz AG",
+     "Online collectieomschrijving",
+     "https://www.rwwa.de/recherche/",
+     "De glasnegatieven 107-GN28, 54, 61 en 62 zijn bekeken. Geen daarvan is geïdentificeerd als Nijmeegse wagen."
+    ],
+    [
+     "MBSHEIJS",
+     "Bouwtekeningen",
+     "Bedrijfsgeschiedenis",
+     "J.W. Heijs en de ontwikkeling van de dieseltrams",
+     "Gennep",
+     "1932–1937",
+     "R. Liebrand · Het bedrijf",
+     "Online raadpleging",
+     "http://limburgseondernemersgeschiedenis.nl/wp-content/uploads/2017/08/2_het_bedrijf_DEF1.pdf#page=12",
+     "Paragraaf 2.8.3 beschrijft de opdracht. Zie ook de wagenbestellingen en paragraaf 2.10 over de werkplaats."
+    ],
+    [
+     "NA1475",
+     "Bouwtekeningen",
+     "Inventaris",
+     "MBS · tekeningen van locomotieven en dieselelektrische treinstellen",
+     "Nijmegen–Venlo",
+     "1912–1939",
+     "Nationaal Archief · Inspecteur-Generaal van het Verkeer en voorgangers · 2.16.82",
+     "Inventaris",
+     "https://www.nationaalarchief.nl/onderzoeken/archief/2.16.82/invnr/1475",
+     "Afdeling II, O/T 114, nr. 1475. Fysieke omslag. Zoek naar D III, LE104, EL104 en AB14. Fabrieksstempels en wagenreeksen nog te controleren."
+    ],
+    [
+     "STORKMBS",
+     "Bouwtekeningen",
+     "Inventaris",
+     "Stork · technische tekeningen van motoren",
+     "Hengelo",
+     "1883–1975",
+     "Collectie Overijssel",
+     "Online collectieomschrijving",
+     "https://collectieoverijssel.nl/nieuws/archief-stork-hengelo-formeel-overgedragen/",
+     "Selectie van 6.654 tekeningen. Combineer de opdrachtgever met een eventueel ordernummer uit de brief van 1937 in NVBS-doos 166."
+    ],
+    [
+     "GN15946",
+     "GTN",
+     "Foto",
+     "Glasnegatief · aspot, bladveer, schroefveren en instap",
+     "Nijmegen",
+     "1946",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/175735",
+     "Glasnegatief van 8.032 bij 5.844 pixels. De beschadiging aan de zijwand loopt door tot de instap. Wagen en serie onbekend."
+    ],
+    [
+     "F93133",
+     "GTN",
+     "Foto",
+     "Wielas en tandwiel van bovenaf",
+     "Nijmegen",
+     "1950–1960",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/2528659861",
+     "Vrij zicht op het grote tandwiel. Geen sluitend bewijs voor de tandverhouding of voor de serie."
+    ],
+    [
+     "F93122",
+     "GTN",
+     "Foto",
+     "Gedemonteerde wagenbak bij de remise",
+     "Nijmegen",
+     "1950–1955",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/2493106343",
+     "Balkon, greep en doorgang aan het kopeinde. De wagen staat buiten dienst. Gebruik dit beeld niet voor de rijhoogte."
+    ],
+    [
+     "F93304",
+     "GTN",
+     "Foto",
+     "Van de salon naar het balkon",
+     "Nijmegen",
+     "1940–1955",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/2528682893",
+     "Lattenvloer, gangpad en conducteur. Wagennummer onbekend. Vergelijk met de opname van 21 uit 1942."
+    ],
+    [
+     "F56593",
+     "GTN",
+     "Foto",
+     "Houten banken en hanglussen",
+     "Nijmegen",
+     "1950",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/242711",
+     "Achter de rijen is een dwarse bank zichtbaar. Late datering en onbekende serie."
+    ],
+    [
+     "F56327",
+     "MBS",
+     "Foto",
+     "Diesel II · bel en koplampen",
+     "Nijmegen",
+     "1935",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/273148",
+     "1935 volgens het archief, 1936 volgens Liebrand (MBSL63). De bel hangt op de hartlijn tussen de lampen. Kijk ook naar de driehoekige zijvlakken en de greep naast de instap."
+    ],
+    [
+     "F89553",
+     "MBS",
+     "Foto",
+     "Streektram ter hoogte van de Dr. Jan Berendsstraat",
+     "Nijmegen",
+     "1936–1938",
+     "Photomatic Hatfield, Hertfordshire · Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/2480764124",
+     "Zijaanzicht vanaf het spoorwegemplacement. Vergelijk de dakhoogten, de ramen en de overgang tussen beide bakken. Nummer onzeker."
+    ],
+    [
+     "GTN49",
+     "Bouwtekeningen",
+     "Tekening",
+     "Studietekening · drieasser voor één rijrichting",
+     "Nijmegen",
+     "januari 1949",
+     "Verzameling Gerard Stoer via Gemeente Tram Nijmegen",
+     "Controleer hergebruik bij de collectie",
+     "https://www.gemeentetramnijmegen.nl/gtn-1945---1950.html#u3556-192",
+     "Deurzijde en kop van een voorgestelde verbouwing. Let op de middenas en de schaarbeugel. Vooroorlogse maatvoering ontbreekt."
+    ],
+    [
+     "TF36",
+     "MBS",
+     "Tijdschrift",
+     "Diesel II en III aan het Nijmeegse station",
+     "Nijmegen",
+     "1938 en 1937",
+     "TramFan Magazine 2001 nr. 2, blz. 36 · NVBS, G.J. de Swart en F.F.C. Bruining, verz. J.W.A. Jekel",
+     "Controleer hergebruik bij de collectie",
+     "https://www.tassignon.be/trains/PDF/TramFan%20Magazine%202001-2.pdf#page=36",
+     "Boven D II, EL105 en AB12 in juli 1938. Onder D III, EL104 en AB14 op 17 januari 1937. De scan bevat beide bijschriften."
+    ],
+    [
+     "TF37",
+     "MBS",
+     "Tijdschrift",
+     "De bel van D III en de wisseling van stuurstandrijtuigen",
+     "Nijmegen en Venlo",
+     "1942 en 1936",
+     "TramFan Magazine 2001 nr. 2, blz. 37 · Jan Voerman en L.J. Biezeveld, NVBS, verz. J.W.A. Jekel",
+     "Controleer hergebruik bij de collectie",
+     "https://www.tassignon.be/trains/PDF/TramFan%20Magazine%202001-2.pdf#page=37",
+     "Boven D III in Nijmegen met houtgasinstallatie. Onder D I met AB13 en D III in Venlo. Scheid de latere verbouwing van het beeld uit 1936."
+    ],
+    [
+     "RAN38",
+     "Bouwtekeningen",
+     "Inventaris",
+     "Commissie van Bijstand voor de Electriciteitswerken",
+     "Nijmegen",
+     "1907–1954",
+     "Regionaal Archief Nijmegen · archief 38",
+     "Openbare archiefbeschrijving",
+     "https://hdl.handle.net/21.12122/2126490250",
+     "Zoek de behandeling van de aankoop ook via 366 nr. 182. De aanwezigheid van tekeningen in 38 is onbevestigd."
+    ],
+    [
+     "RAN2027",
+     "Hergebruik",
+     "Tarieven",
+     "Nijmegen · onderzoek en toezending van materiaal",
+     "Nijmegen",
+     "vanaf 1 januari 2027",
+     "Gemeente Nijmegen · Legesverordening 2027",
+     "Openbare tarieventabel",
+     "https://lokaleregelgeving.overheid.nl/CVDR774499/1",
+     "Artikelen 1.26.1 en 1.27.5. Vraag een prijsopgave voor het scannen van grote voertuigbladen."
+    ],
+    [
+     "NAKOST",
+     "Hergebruik",
+     "Tarieven",
+     "Nationaal Archief · scans op verzoek",
+     "Den Haag",
+     "geraadpleegd 1 januari 2027",
+     "Nationaal Archief",
+     "Online tarieventabel",
+     "https://www.nationaalarchief.nl/onderzoeken/tarieven",
+     "Standaard tot en met A2. Laat controleren of omslag 1475 binnen deze dienst valt."
+    ],
+    [
+     "GTN2026",
+     "Bouwtekeningen",
+     "Inventaris",
+     "NVBS · GTN, wagenbakken en schakelschema’s",
+     "Nijmegen",
+     "10 november 2026",
+     "Ton Dijkers en Frits Spee · SNR",
+     "Inventaris",
+     "https://nvbs.com/app/uploads/2026/11/20261110-materieeltekeningen-tram-Rivierenland.pdf#page=6",
+     "Blz. 6–7. T3132 vermeldt bij 2b en 2c Weyer met een vraagteken. De PDF bevat geen reproductie van de witdrukken."
+    ],
+    [
+     "BMAT1128-703",
+     "Bouwtekeningen",
+     "Tekening",
+     "BMAT1128-703 · Motorwagen 25 · vier salonramen en twee lyrabeugels",
+     "Nijmegen",
+     "15 september 1967 · toestand 1915",
+     "W.J.M. Leideritz · NVBS Railatlas",
+     "Controleer hergebruik bij de collectie",
+     "https://nvbs.com/zoekresultaten-2-2/?qr=GTN&ca=nvbstop&pn=1&li=20&ocr=true&es=true&lt=grid&di=6",
+     "Schaal 1 op 45. Zijaanzicht, kop en plattegrond met smalle en brede banken. De wijzigingsdata staan bij het record van 25."
+    ],
+    [
+     "STA044-201-A",
+     "Bouwtekeningen",
+     "Tekening",
+     "STA044-201-A · Motorwagens 1–8, 21–25, 26–30 en 31–33",
+     "Nijmegen",
+     "oktober 1943",
+     "J.H.E. Reeskamp · NVBS Railatlas",
+     "Controleer hergebruik bij de collectie",
+     "https://nvbs.com/zoekresultaten-2-2/?qr=GTN&ca=nvbstop&pn=1&li=20&ocr=true&es=true&lt=grid&di=2",
+     "Schaal 1 op 100. Boven twee lyrabeugels. De onderste rij toont latere schaarbeugels. De indeling volgt andere grenzen dan de besteljaren."
+    ],
+    [
+     "STA044-201-B",
+     "Bouwtekeningen",
+     "Tekening",
+     "STA044-201-B · Motorwagens 1–8 en 21–30 · twee uitvoeringen van het dak",
+     "Nijmegen",
+     "oktober 1945",
+     "H.F. Enter · NVBS Railatlas",
+     "Controleer hergebruik bij de collectie",
+     "https://nvbs.com/zoekresultaten-2-2/?qr=GTN&ca=nvbstop&pn=1&li=20&ocr=true&es=true&lt=grid&di=3",
+     "Schaal 1 op 100. Vergelijk bij de grote wagen linksonder de twee beugels met de schaarbeugel rechtsonder."
+    ],
+    [
+     "BMAT1128-707",
+     "Bouwtekeningen",
+     "Tekening",
+     "BMAT1128-707 · Gesloten bijwagen 101 · kop, bak en indeling",
+     "Nijmegen",
+     "8 september 1965 · toestand 1915",
+     "W.J.M. Leideritz · NVBS Railatlas",
+     "Controleer hergebruik bij de collectie",
+     "https://nvbs.com/zoekresultaten-2-2/?qr=GTN&ca=nvbstop&pn=1&li=20&ocr=true&es=true&lt=grid&di=7",
+     "Schaal 1 op 45. Het bijschrift noemt Weyer voor 101–106. De fabrikant verschilt per catalogusrecord."
+    ],
+    [
+     "STA044-202-A",
+     "Bouwtekeningen",
+     "Tekening",
+     "STA044-202-A · Bijwagens 101–106 en 121–126",
+     "Nijmegen",
+     "oktober 1943",
+     "J.H.E. Reeskamp · NVBS Railatlas",
+     "Controleer hergebruik bij de collectie",
+     "https://nvbs.com/zoekresultaten-2-2/?qr=GTN&ca=nvbstop&pn=1&li=20&ocr=true&es=true&lt=grid&di=4",
+     "Schaal 1 op 100. Vier en drie salonramen. Het catalogusbijschrift koppelt Weyer aan 121–126."
+    ],
+    [
+     "STA044-211",
+     "Bouwtekeningen",
+     "Tekening",
+     "STA044-211 · Gesloten en open bijwagens",
+     "Nijmegen",
+     "november 1945",
+     "H.F. Enter · NVBS Railatlas",
+     "Controleer hergebruik bij de collectie",
+     "https://nvbs.com/zoekresultaten-2-2/?qr=GTN&ca=nvbstop&pn=1&li=20&ocr=true&es=true&lt=grid&di=1",
+     "Schaal 1 op 100. Het bijschrift koppelt Weyer aan 121–126. De open wagens 201–205 kwamen pas in 1944 naar Nijmegen."
+    ],
+    [
+     "NRW1206",
+     "Bouwtekeningen",
+     "Tekening",
+     "Weyer · stempel op een blauwdruk van een werkwagen",
+     "Düsseldorf-Oberbilk",
+     "13 januari 1899",
+     "Landesarchiv NRW Abteilung Rheinland · BR 0092 nr. 1206",
+     "Controleer hergebruik bij de collectie",
+     "https://www.archive.nrw.de/archivsuche?link=VERZEICHUNGSEINHEIT-Vz_0ae5eb72-b740-456c-ac2f-9f31342f444f",
+     "Voorzijde. Rechtsonder het ovale bedrijfsstempel. Andere opdrachtgever en 1.000 mm spoor. Geen maatbron voor de GTN."
+    ],
+    [
+     "NRW1360",
+     "Bouwtekeningen",
+     "Inventaris",
+     "Motorwagen met 20 zitplaatsen en 24 staanplaatsen",
+     "Bahndirektion Wuppertal",
+     "1913",
+     "Landesarchiv NRW Abteilung Rheinland · BR 1201 nr. 1360",
+     "Openbare beschrijving",
+     "https://www.archive.nrw.de/archivsuche?link=VERZEICHUNGSEINHEIT-Vz_631f5015-21ae-4acd-9085-04f1b716bffb",
+     "Fte (5/2), schaal 1 op 10. C. Meyer in de titel. Geen aangetoonde koppeling met Nijmegen."
+    ],
+    [
+     "NRW1359",
+     "Bouwtekeningen",
+     "Inventaris",
+     "Remberekening voor een motorwagen van Düsseldorfer Eisenbahnbedarf",
+     "Bahndirektion Wuppertal",
+     "1913",
+     "Landesarchiv NRW Abteilung Rheinland · BR 1201 nr. 1359",
+     "Openbare beschrijving",
+     "https://www.archive.nrw.de/archivsuche?link=VERZEICHUNGSEINHEIT-Vz_fe654a7b-6765-4d6f-8099-487edeb5cb0a",
+     "Fte (5/1). Afnemer en overeenstemming met de GTN niet vastgesteld."
+    ],
+    [
+     "RWWAGN28",
+     "Bouwtekeningen",
+     "Foto",
+     "107-GN28 · Plattegrond van een motorwagen",
+     "Keulen · collectie Westwaggon",
+     "1920",
+     "RWWA · Abt. 107 KHD · iDAI.objects Arachne",
+     "Controleer hergebruik bij de collectie",
+     "https://arachne.dainst.org/entity/3657030",
+     "Negatief 26. Schuine einden en maatlijnen, geen vastgestelde stad of maker."
+    ],
+    [
+     "RWWAGN54",
+     "Bouwtekeningen",
+     "Foto",
+     "107-GN54 · Lengtebank en dwarsbanken",
+     "Keulen · collectie Westwaggon",
+     "1926",
+     "RWWA · Abt. 107 KHD · iDAI.objects Arachne",
+     "Controleer hergebruik bij de collectie",
+     "https://arachne.dainst.org/entity/3658811",
+     "Negatief 76. Weyer staat in het veld voor de fotograaf. Geen Nijmeegs wagennummer."
+    ],
+    [
+     "RWWAGN61",
+     "Bouwtekeningen",
+     "Foto",
+     "107-GN61 · Wagen 234 · doorkijk naar het balkon",
+     "Keulen · collectie Westwaggon",
+     "1926",
+     "RWWA · Abt. 107 KHD · iDAI.objects Arachne",
+     "Controleer hergebruik bij de collectie",
+     "https://arachne.dainst.org/entity/3658889",
+     "Negatief 86. Houten banken, lussen en vloer. Alleen als materiaalvergelijking."
+    ],
+    [
+     "RWWAGN62",
+     "Bouwtekeningen",
+     "Foto",
+     "107-GN62 · Wagen 234 · tussendeur dicht",
+     "Keulen · collectie Westwaggon",
+     "1926",
+     "RWWA · Abt. 107 KHD · iDAI.objects Arachne",
+     "Controleer hergebruik bij de collectie",
+     "https://arachne.dainst.org/entity/3658900",
+     "Negatief 87. Vergelijk met 107-GN61. Geen voertuig van de Nijmeegse serie."
+    ],
+    [
+     "MBS2026",
+     "Bouwtekeningen",
+     "Inventaris",
+     "NVBS · Limburg · oorspronkelijke Allan-bakken en de verbouwingen in Gennep",
+     "MBS",
+     "10 november 2026",
+     "Ton Dijkers en Frits Spee · SNR",
+     "Inventaris",
+     "https://nvbs.com/app/uploads/2026/12/20261110-materieeltekeningen-tram-Limburg.pdf#page=3",
+     "Blz. 3–4. Het blad ST842 17001 staat bij twee afdrukken van LE101–106. De brief van 18 juli 1939 dateert de tekeningen zelf niet."
+    ],
+    [
+     "RTM2026",
+     "Bouwtekeningen",
+     "Inventaris",
+     "NVBS · RTM en Zeeland · twee wagens met nummer M 68",
+     "RTM",
+     "10 november 2026",
+     "Ton Dijkers en Frits Spee · SNR",
+     "Inventaris",
+     "https://nvbs.com/app/uploads/2026/12/20261110-materieeltekeningen-tram-RTM-Eilandennet-en-Zeeland.pdf#page=6",
+     "Blz. 6 en 8. Tweede M 68 uit D III bij 2.69.211-1. Ook een verwijzing naar modeltekening 20.75.021 bij 2.69.311-4."
+    ],
+    [
+     "BMAT1128-706",
+     "Bouwtekeningen",
+     "Tekening",
+     "BMAT1128-706 · GTN 40, de vroegere 24",
+     "Nijmegen",
+     "25 september 1967 · toestand 1950",
+     "W.J.M. Leideritz · NVBS Railatlas",
+     "Controleer hergebruik bij de collectie",
+     "https://nvbs.com/zoekresultaten-2-2/?qr=Nijmegen&ca=nvbstop&pn=1&li=20&ocr=true&es=true&lt=grid&di=14",
+     "Schaal 1 op 45. Twee assen, één schaarbeugel, ongelijke deuren en gewijzigde zitplaatsen. Vergelijk met wagen 25 en het plan voor een drieasser."
+    ],
+    [
+     "BMAT1114-006",
+     "Bouwtekeningen",
+     "Tekening",
+     "BMAT1114-006 · De tweede RTM M 68 uit Diesel III",
+     "RTM",
+     "1 januari 1961 · toestand 1949",
+     "J.H. Niehorster · NVBS Railatlas",
+     "Controleer hergebruik bij de collectie",
+     "https://nvbs.com/zoekresultaten-2-2/?qr=MBS&ca=nvbstop&pn=1&li=20&ocr=true&es=true&lt=grid&di=13",
+     "Schaal 1 op 65. De voormalige LE104 met een stuurstand aan ieder uiteinde. De plattegrond toont de ruimte tussen de cabines."
+    ],
+    [
+     "BMAT1114-005",
+     "Bouwtekeningen",
+     "Tekening",
+     "BMAT1114-005 · RTM M 67 uit de eerste M 68",
+     "RTM",
+     "14 juni 1959 · toestand 1949",
+     "J.H. Niehorster · NVBS Railatlas",
+     "Controleer hergebruik bij de collectie",
+     "https://nvbs.com/zoekresultaten-2-2/?qr=MBS&ca=nvbstop&pn=1&li=20&ocr=true&es=true&lt=grid&di=12",
+     "Schaal 1 op 65. Afkomstig uit D IV. Let op de extra dwarswand in de plattegrond."
+    ],
+    [
+     "BMAT1114-018",
+     "Bouwtekeningen",
+     "Tekening",
+     "BMAT1114-018 · M 1806 Bergeend na de herbouw",
+     "RTM",
+     "24 mei 1959 · toestand 1954",
+     "J.H. Niehorster · NVBS Railatlas",
+     "Controleer hergebruik bij de collectie",
+     "https://nvbs.com/zoekresultaten-2-2/?qr=Bergeend&ca=nvbstop&pn=1&li=20&ocr=true&es=true&lt=grid&di=2",
+     "Schaal 1 op 65. Na het ongeval van de tweede M 68. De nieuwe stalen wagenbak verschilt van de houten bak in Nijmegen."
+    ],
+    [
+     "BMAT1114-003",
+     "Bouwtekeningen",
+     "Tekening",
+     "BMAT1114-003 · RTM M 65 en ABP 422 als gekoppeld stel",
+     "RTM",
+     "1 september 1959 · toestand 1953",
+     "J.H. Niehorster · NVBS Railatlas",
+     "Controleer hergebruik bij de collectie",
+     "https://nvbs.com/zoekresultaten-2-2/?qr=MBS&ca=nvbstop&pn=1&li=20&ocr=true&es=true&lt=grid&di=15",
+     "Schaal 1 op 65. Motorwagen uit D I. Zijaanzicht en plattegrond van beide bakken met overgang. De postafdeling hoort bij de RTM."
+    ],
+    [
+     "BMAT1109-061",
+     "Bouwtekeningen",
+     "Tekening",
+     "BMAT1109-061 · AB4 van de Maas-Buurtspoorweg",
+     "MBS",
+     "8 mei 1959 · toestand 1928",
+     "R. de Laat · NVBS Railatlas",
+     "Controleer hergebruik bij de collectie",
+     "https://nvbs.com/zoekresultaten-2-2/?qr=MBS&ca=nvbstop&pn=1&li=20&ocr=true&es=true&lt=grid&di=10",
+     "Schaal 1 op 65. Rijtuig uit de serie 1–10. De balkons en de afstand tussen de draaistelcentra verschillen van AB14."
+    ],
+    [
+     "MBS12",
+     "MBS",
+     "Tekening",
+     "Het eindpunt bij de Stationsweg vóór de verlegging",
+     "Nijmegen",
+     "1912 · ontwerp",
+     "Bouwtekeningen Maas-Buurtspoorweg via R. Liebrand",
+     "Controleer hergebruik bij de collectie",
+     "https://www.maas-buurtspoorweg.nl/bouwtekeningen.html",
+     "Station linksonder. MBS rood, Maas en Waal geel, GTN groen. Op deze uitsnede zijn geen stempel en bladnummer te zien."
+    ],
+    [
+     "PGNC19101025",
+     "Bouwtekeningen",
+     "Krant",
+     "Een bestelling uit Arnhem in de Nijmeegse krant",
+     "Arnhem",
+     "25 oktober 1910",
+     "Provinciale Geldersche en Nijmeegsche Courant, blz. 1 · Regionaal Archief Nijmegen",
+     "Controleer hergebruik bij de collectie",
+     "https://studiezaal.nijmegen.nl/detail.php?id=2204585574",
+     "De plaatsnaam boven het bericht bepaalt over welk trambedrijf het gaat. Dertien motorwagens uit Düsseldorf en acht van Allan voor Arnhem."
+    ],
+    [
+     "NVM2074003",
+     "Bouwtekeningen",
+     "Modeltekening",
+     "20.74.003 · Zijaanzicht van een RTM-motorwagen",
+     "RTM en MBS",
+     "Aanvulling uit 2014",
+     "J.F. Smit en G.J. Volgers · NVM",
+     "Controleer hergebruik bij de collectie",
+     "https://www.modelbouwtekeningen.nl/nl/nvm-2074003-rtm-motorrijtuigen-m65-67-68-ex-maasbu.html",
+     "De catalogus noemt M 65, 67 en 68. De aanvulling voor H0 betreft de MBS-uitvoering. Dit voorbeeld toont één zijde."
+    ],
+    [
+     "NVM2075021",
+     "Bouwtekeningen",
+     "Modeltekening",
+     "20.75.021 · Bak, balkons en plattegrond van het rijtuig",
+     "MBS en RTM",
+     "Ongedateerd",
+     "J.F. Smit · NVM",
+     "Controleer hergebruik bij de collectie",
+     "https://www.modelbouwtekeningen.nl/nl/nvm-2075021-aanhrijtuig-mbs-1-11-12-14-rtm-411-421.html",
+     "Schaal 1 op 32. Dit nummer is ook opgenomen in de RTM-inventaris. De catalogus omvat meerdere typen. AB14 met stuurstand is hier niet afzonderlijk geïdentificeerd."
+    ],
+    [
+     "SAR779",
+     "Bouwtekeningen",
+     "Inventaris",
+     "Allan & Co · Rotterdam, toegang 779",
+     "Rotterdam",
+     "1912–1969 · inventaris 2024",
+     "C. de Ronde · Stadsarchief Rotterdam",
+     "Online raadpleging",
+     "https://stadsarchief.rotterdam.nl/zoeken-archieven?mivast=184&mizig=210&miadt=184&miview=inv2&milang=nl&micode=779&minr=72715573",
+     "39 beschrijvingen, onder meer Siemens en het orderboek van de meubelfabriek. Geen afzonderlijk MBS-voertuigblad geïdentificeerd."
+    ],
+    [
+     "ZA551",
+     "Bouwtekeningen",
+     "Inventaris",
+     "RTM · tekeningen van trammaatschappijen op de eilanden",
+     "Middelburg",
+     "1880–1967 · inventaris 1992",
+     "H.A.M. van Schagen en T.A. Sondermeijer · Zeeuws Archief",
+     "Archiefbeschrijving",
+     "https://opendata.archieven.nl/dataset/700C02BEC779405185DB15F30E440CA1",
+     "Open inventaris 551. Inzage op microfiche. De XML-inventaris bevat beschrijvingen en verwijzingen naar de stukken."
+    ],
+    [
+     "ZA551M68",
+     "Bouwtekeningen",
+     "Archiefbeschrijving",
+     "M 68 uit Diesel III · plan, aggregaat en tractieschema",
+     "RTM",
+     "17 oktober 1949 · goedkeuring",
+     "Zeeuws Archief · 551, 357–359",
+     "Online raadpleging",
+     "https://hdl.handle.net/21.12113/AFEFA9BED980496FA616772CA946E100",
+     "Goedkeuring 83472/80077 voor drie lichtdrukken. De drie beschrijvingen zijn gecontroleerd. Geen openbare scans bij deze nummers."
+    ],
+    [
+     "ZA551REG",
+     "Bouwtekeningen",
+     "Archiefbeschrijving",
+     "Staat van goedgekeurde tekeningen van motorwagens",
+     "Middelburg",
+     "1949–1954 · bijgehouden tot 1956",
+     "Zeeuws Archief · 551, 2330",
+     "Online raadpleging",
+     "https://hdl.handle.net/21.12113/68C6DD3468A14C9FA8C4C6B9D2D0A77D",
+     "Omvat 357–359. Kan de brug leggen naar het RTM-nummer op het eigenlijke blad. Alleen de beschrijving was zichtbaar."
+    ],
+    [
+     "RTMPLAN26",
+     "Bouwtekeningen",
+     "Collectieplan",
+     "Het tekeningenarchief van het RTM-museum",
+     "Ouddorp en Middelharnis",
+     "31 december 2025",
+     "C.C. Blitz · Stichting v/h Rotterdamsche Tramweg Maatschappij",
+     "Archiefbeschrijving",
+     "https://rtm-ouddorp.nl/wp-content/uploads/documentatie/Beleidsplan_RTM_2026-2031_V1.pdf#page=16",
+     "Paragraaf 5.2 vermeldt originele tekeningen en bedrijfsreproducties, ook van verdwenen materieel. Geen uitsplitsing per tekening."
+    ],
+    [
+     "RTMMOTOR",
+     "Bouwtekeningen",
+     "Materieelstaat",
+     "De twee motorwagens met nummer 68 en het onderstel van 1806",
+     "RTM",
+     "Ongedateerd",
+     "RTM-museum Ouddorp",
+     "Archiefbeschrijving",
+     "https://rtm-ouddorp.nl/wp-content/uploads/2023/05/OVERZICHT-MOTORMATERIEEL.pdf#page=2",
+     "Blz. 1, 2 en 4. De eerste M 68 komt uit D IV, de tweede uit D III. Het tweede onderstel ging naar de Bergeend."
+    ],
+    [
+     "RTM67F",
+     "MBS",
+     "Foto",
+     "M 67 met zijdeur, ventilatierooster en draaistel",
+     "RTM-museum",
+     "Museumtoestand, opnamedatum onbekend",
+     "RTM-museum Ouddorp · tractievoertuigen",
+     "Controleer hergebruik bij de collectie",
+     "https://rtm-ouddorp.nl/wp-content/uploads/2021/11/Screenshot-2021-11-05-at-01.27.56.png",
+     "Deze herbouwde wagen stamt uit D IV. Vergelijk de stand van de deur en de houten kop met de opname van D III."
+    ],
+    [
+     "RTM417F",
+     "MBS",
+     "Foto",
+     "AB 417 · balkon, treden, handgrepen en koppeling",
+     "RTM-museum",
+     "Museumtoestand, opnamedatum onbekend",
+     "RTM-museum Ouddorp · rijtuigen",
+     "Controleer hergebruik bij de collectie",
+     "https://rtm-ouddorp.nl/wp-content/uploads/2021/11/Screenshot-2021-11-10-at-19.30.25.png",
+     "Voormalige AB6. Twee treden, handgrepen en slangen aan het balkoneinde. Geen stuurstand van AB14."
+    ],
+    [
+     "F94081",
+     "GTN",
+     "Foto",
+     "8 · drie brede zijramen bij de wissel",
+     "Nijmegen · bij het Poortwachtershuis",
+     "1935–1940",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/2528975491",
+     "De bestuurder buigt voor de kop bij de wissel. Let op de smalle hoekruiten, de drie brede salonramen en de korte afstand tussen de assen. Een mast valt voor de beugel."
+    ],
+    [
+     "GN5026",
+     "GTN",
+     "Foto",
+     "Keizer Karelplein · eiland en bovenleiding",
+     "Nijmegen · vanaf de St. Annastraat",
+     "1935",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/57426",
+     "De tram staat rechts van het langgerekte eiland. Volg de rijdraad tussen de hoge masten naar de Van Schaeck Mathonsingel. Deze halte ligt een plein vóór het station."
+    ],
+    [
+     "F14541",
+     "GTN",
+     "Foto",
+     "Keizer Karelplein · de tram in de boog",
+     "Nijmegen · vanaf de Van Schaeck Mathonsingel",
+     "1936",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/360535",
+     "Een fietser rijdt voor de camera. Zoek links de tram, met het balkon al voorbij de hoek van het plantsoen. Let op de ruimte die de wagenbak inneemt naast de auto."
+    ],
+    [
+     "F56393",
+     "GTN",
+     "Foto",
+     "Lijn 1 · dak van bovenaf",
+     "Nijmegen · Van Schaeck Mathonsingel",
+     "1936–1940",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/356572",
+     "De vier grote salonramen zijn bijna recht van opzij te zien. Op het dak staan beugels en een lang reclamebord. Het nummer lijkt 23. Het huis van Vitalis links helpt de opname te plaatsen."
+    ],
+    [
+     "F93345",
+     "GTN",
+     "Foto",
+     "7 · boog bij de richtingpijl",
+     "Nijmegen · Stationsplein",
+     "1935–1940",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/2528700532",
+     "Op de kop staan een 7 en de bestemming Hengstdal. Kijk naar de greep naast de trede en het wapen onder het middelste zijraam. Het hoekhuis achter de tram en de pijl rechts komen ook voor op foto 119 van Noviomagus."
+    ],
+    [
+     "F91745",
+     "GTN",
+     "Foto",
+     "Beide wachthuisjes en de ruimte voor de ingang",
+     "Nijmegen · Stationsplein",
+     "1939–1941",
+     "Rembrandt · Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/2529069417",
+     "Links vooraan staat het lage MBS-wachtlokaal. Dichter bij de stationsgevel staat de kiosk van de stadstram. De bus geeft een indruk van het overige verkeer. De datering loopt door tot 1941."
+    ],
+    [
+     "F56451",
+     "GTN",
+     "Foto",
+     "24 · op het spoor tussen de auto’s",
+     "Nijmegen · bij het Mariaplein",
+     "1935–1938",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/10409",
+     "Volg de rails vanaf de voorgrond naar de kop. Op de lijnschijf staat 1. Vergelijk de breedte van de kop met de ruimte tot de stoeprand en de fietsers."
+    ],
+    [
+     "F93100",
+     "GTN",
+     "Foto",
+     "24 · twee beugels boven het dak",
+     "Nijmegen · bij Huize Belvoir",
+     "1935–1940",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/2487323559",
+     "Kijk waar de twee beugels aan het dak vastzitten en welke kant ze op hellen. De lijst onder de ramen loopt van de ene instap tot de andere. De onderste rand van de bak valt deels in de schaduw."
+    ],
+    [
+     "F56459",
+     "GTN",
+     "Foto",
+     "2 · St. Anna boven het wagennummer",
+     "Nijmegen · Burchtstraat",
+     "1935",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/13217",
+     "De lampen flankeren het cijfer 2. Boven het dak staat lijn 1. Zoek links de reclame voor Blue Band en Verkade om de kijkrichting met F67612 te vergelijken."
+    ],
+    [
+     "F67612",
+     "GTN",
+     "Foto",
+     "21 · St. Anna tussen fietsers en karren",
+     "Nijmegen · Burchtstraat",
+     "1938",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/135627",
+     "De schaarbeugel staat boven het dak. Een fietser en een handkar staan vlak naast de kop. Het bord St. Anna wijkt af van het bijschrift bij de lijnhistorie."
+    ],
+    [
+     "F56458",
+     "GTN",
+     "Foto",
+     "Lijn 1 · de boog in de Burchtstraat",
+     "Nijmegen · Burchtstraat",
+     "1935",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/10364",
+     "Tussen de bestelwagen en de auto draait de tram het straatbeeld in. De wisselende onderlinge afstand van de spoorstaven in beeld laat zien wat de kijkhoek doet."
+    ],
+    [
+     "F39338",
+     "GTN",
+     "Foto",
+     "23 · Hengstdal naast de winkel van Gerzon",
+     "Nijmegen · Korte Burchtstraat",
+     "1935–1940",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/2202899680",
+     "Links staan handkarren, rechts de stoeprand. De kop is vrij te zien, inclusief de lampen en de donkere onderrand. Vergelijk de plek van het koersbord met de foto van de extra tram."
+    ],
+    [
+     "F56402",
+     "GTN",
+     "Foto",
+     "26 · vier ramen en open instap",
+     "Nijmegen · lijn 1",
+     "1935",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/344894",
+     "Onder de vier ramen zie je de uitsparingen van het onderstel en de wielranden. Rechts staat een man op het balkon. Vergelijk zijn voeten met de brede trede en de onderste lijst langs de wagenbak."
+    ],
+    [
+     "F56404",
+     "GTN",
+     "Foto",
+     "23 · na vertrek bij het Hunnerpark",
+     "Nijmegen · Hunnerpark",
+     "1936",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/161075",
+     "Een mast valt vóór de zijwand. Kijk naar de positie van de lijnschijf en de twee lampen ten opzichte van het eiland op de voorgrond. De foto geeft geen snelheid."
+    ],
+    [
+     "F93212",
+     "GTN",
+     "Foto",
+     "32 · naast het wachthuisje",
+     "Nijmegen · eindpunt Hengstdal",
+     "1935–1944",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/2519474815",
+     "De kop staat vlak bij het huisje. Boven de wagen zie je de schaarbeugel tussen de bomen. De datering loopt tot 1944. Deze wagen behoort tot een andere serie dan 21–26."
+    ],
+    [
+     "F93681",
+     "GTN",
+     "Foto",
+     "5 · open instap en koersbord",
+     "Nijmegen · bij het eindpunt Hengstdal",
+     "1938–1952",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/2528765710",
+     "Het koersbord St. Anna en de 5 zijn leesbaar. Kijk in de donkere deuropening naar het uniform en de verticale handgreep. Het archief laat het jaar open tussen 1938 en 1952."
+    ],
+    [
+     "L45415",
+     "GTN",
+     "Foto",
+     "29 · reizigers langs het tramstel",
+     "Lijn 2 · locatie onzeker",
+     "1936",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/5639",
+     "Het lijncijfer 2 en het wagennummer 29 zijn zichtbaar. Achter de motorwagen volgt een tweede bak. De groep bij de instap laat de verhouding tussen treeplank en straat zien."
+    ],
+    [
+     "F56474",
+     "GTN",
+     "Foto",
+     "2 · bergspoor tussen de bomen",
+     "Bergspoor · bij Notre Dame des Anges",
+     "1937",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/367532",
+     "De wagen is hier veel kleiner in beeld dan op F56459. Het archief noemt motorwagen 2. Gebruik de foto voor de ligging van het spoor in de boog, alleen als vergelijking met lijn 1."
+    ],
+    [
+     "F90792",
+     "GTN",
+     "Foto",
+     "28 · instap bij de halte in Beek",
+     "Beek · Rijksstraatweg",
+     "1936–1942",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/2528701076",
+     "Het nummer 28, de smalle hoekruit, het bord naast de instap en de schaarbeugel zijn goed te onderscheiden. De archiefperiode loopt tot 1942. Lijn 2 reed hier naar Berg en Dal."
+    ],
+    [
+     "F56590",
+     "GTN",
+     "Foto",
+     "Vanuit het gangpad naar het handwiel",
+     "Nijmegen · in de tram",
+     "1950",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/242693",
+     "Aan het eind van het gangpad staat rechts een handwiel met spaken. Vergelijk de boog van de tussenwand, de raamstijlen en de leuningen. De serie is onbekend."
+    ],
+    [
+     "F56591",
+     "GTN",
+     "Foto",
+     "Rugleuningen en de lichtstrook in het plafond",
+     "Nijmegen · in de tram",
+     "1950",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/242699",
+     "Links staan twee stoelen naast elkaar en rechts één. De lange lichtstrook loopt midden over het gebogen plafond. Dit interieur is in 1950 gefotografeerd."
+    ],
+    [
+     "F56585",
+     "GTN",
+     "Foto",
+     "Remise · onderstel zonder wagenbak",
+     "Nijmegen · tramremise",
+     "1930",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/229913",
+     "De wielen steken boven de langsliggers uit. Volg de dwarsverbindingen en de plaats van de assen tussen de liggers. Op de achtergrond staan andere wagens. Het type onderstel is onbekend."
+    ],
+    [
+     "F93101",
+     "GTN",
+     "Foto",
+     "3 · bestuurder achter glas en conducteur op de trede",
+     "Nijmegen · bij Peek & Cloppenburg",
+     "1951-03-16–1955",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/2487326747",
+     "De bestuurder is door de voorruit te zien, de conducteur staat bij de achterste instap. Let op de twee verschillende posities en de uitstekende koppeling. Na de oorlog opgenomen."
+    ],
+    [
+     "F93312",
+     "GTN",
+     "Foto",
+     "40 en bijwagen 204 na verbouwing",
+     "Nijmegen · Hunnerpark",
+     "1949-08-09",
+     "Bonthuis, Jan · Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/2528802015",
+     "De vroegere 24 rijdt nu als 40. Vergelijk de vouwdeuren en de schaarbeugel rechts met F93100. De lage bijwagen 204 links heeft een open instap. Beide wagens zijn na de oorlog gewijzigd."
+    ],
+    [
+     "GN11212",
+     "MBS",
+     "Foto",
+     "Diesel I · EL106 schuin van voren",
+     "Bij de Plasmolensche Hof volgens het bijschrift",
+     "1934–1940",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/278988",
+     "Het driehoekige vlak ligt tussen de voorruit en het lage schort. Volg de verticale stijlen onder de vensters, het rooster en de overgang naar het hogere rijtuigdak. Het archief noemt EL106."
+    ],
+    [
+     "GN45211",
+     "MBS",
+     "Foto",
+     "Reizigers op de trede van de tram naar Venlo",
+     "Maas-Buurtspoorweg · plaats onzeker",
+     "1940–1943",
+     "Regionaal Archief Nijmegen",
+     "Public Domain Mark 1.0",
+     "https://hdl.handle.net/21.12122/2528682004",
+     "Links staat een I op de zijwand. Kijk naar de handgreep, de smalle trede onder de instap en het open balkon van het volgende rijtuig. De foto is van na 1939. De rijtuignummers zijn onzeker."
+    ],
+    [
+     "GTN4KB",
+     "GTN",
+     "Foto",
+     "4 · tussen fietsers en een bestelwagen",
+     "Nijmegen · Korte Burchtstraat",
+     "circa 1935",
+     "Onbekend · Gemeente Tram Nijmegen",
+     "Bekijk bij de collectie · controleer hergebruik",
+     "https://www.gemeentetramnijmegen.nl/gtn-lijn-1.html#u4659_img",
+     "Bijna recht van voren. Volg het lijncijfer op het dak, het bord onder de voorruit en het cijfer 4 tussen de lampen. De straat versmalt naar enkelspoor."
+    ],
+    [
+     "GTN21KB",
+     "GTN",
+     "Foto",
+     "21 · koersbord St. Anna",
+     "Nijmegen · Burchtstraat",
+     "circa 1938",
+     "Onbekend · Gemeente Tram Nijmegen",
+     "Bekijk bij de collectie · controleer hergebruik",
+     "https://www.gemeentetramnijmegen.nl/gtn-lijn-1.html#u4672_img",
+     "Op de zichtbare kop staat St. Anna, terwijl het bijschrift Hengstdal noemt. Gebruik de positie van het bord en de onderlinge afstand van de koplampen. De rijrichting blijft open."
+    ],
+    [
+     "GTN23KL",
+     "GTN",
+     "Foto",
+     "23 · lijnschijf boven de voorruit",
+     "Nijmegen · Keizer Lodewijkplein",
+     "1938",
+     "Onbekend · Gemeente Tram Nijmegen",
+     "Bekijk bij de collectie · controleer hergebruik",
+     "https://www.gemeentetramnijmegen.nl/gtn-lijn-1.html#u4582_img",
+     "De lijnschijf met 1 steekt boven de dakrand uit. De donkere instap ligt net achter de afgeschuinde hoek. Een mast valt voor de zijwand."
+    ],
+    [
+     "GTN31SP",
+     "GTN",
+     "Foto",
+     "31 · halte met Hotel Esplanade op de achtergrond",
+     "Nijmegen · Stationsplein",
+     "12 juli 1950",
+     "E.J. Bouman volgens het bijschrift · Gemeente Tram Nijmegen",
+     "Bekijk bij de collectie · controleer hergebruik",
+     "https://www.gemeentetramnijmegen.nl/gtn-lijn-1.html#u4802_img",
+     "Vier brede ruiten en de terugliggende instap staan vrijwel van opzij in beeld. Latere halteomgeving en ander wagennummer dan 23."
+    ],
+    [
+     "GTN8SP",
+     "GTN",
+     "Foto",
+     "8 · instap en dak op het Stationsplein",
+     "Nijmegen · Stationsplein",
+     "15 augustus 1948",
+     "J.A. Bonthuis · NVBS 129.328C",
+     "Bekijk bij de collectie · controleer hergebruik",
+     "https://nvbs.com/app/uploads/2018/09/Expo_27_8.jpg",
+     "Drie salonruiten, het stadswapen boven de lijst en het nummer eronder. De schaarbeugel en de achtergrond zijn naoorlogs vergelijkingsmateriaal."
+    ],
+    [
+     "MBS106SP",
+     "MBS",
+     "Foto",
+     "Diesel I · met gesloten goederenwagen",
+     "Nijmegen · Stationsplein",
+     "1936 volgens de lijnhistorie",
+     "Collectie NVBS via Gemeente Tram Nijmegen",
+     "Bekijk bij de collectie · controleer hergebruik",
+     "https://www.gemeentetramnijmegen.nl/mbs.html#u1862_img",
+     "Links de kop van EL106, rechts van het rijtuig de korte goederenwagen. De drie delen staan in één beeld met de stationsgevel. Het bijschrift leidt het jaar af uit de spoorligging en de rijtuigwissel."
+    ],
+    [
+     "MBS103SP",
+     "MBS",
+     "Foto",
+     "Diesel IV · excursietram met EL101",
+     "Nijmegen · station",
+     "24 oktober 1937",
+     "Collectie NVBS · Maas-Buurtspoorweg 100 jaar, foto 02",
+     "Bekijk bij de collectie · controleer hergebruik",
+     "https://nvbs.com/app/uploads/2018/06/Expo_14_3.jpg",
+     "EL103 met een lichte driehoek, vier zijruiten naast elkaar en een groot rooster. Achter de motorwagen staan EL101 en twee rijtuigen. Alleen voor de bijzondere rit."
+    ],
+    [
+     "MBS104SP",
+     "MBS",
+     "Foto",
+     "Diesel III · stuurstandrijtuig en goederenwagen 212",
+     "Nijmegen · Stationsplein",
+     "circa 1938",
+     "Collectie Van Donselaar · NVBS, foto 03",
+     "Bekijk bij de collectie · controleer hergebruik",
+     "https://nvbs.com/app/uploads/2018/09/Expo_14_4.jpg",
+     "Links de afgesneden goederenwagen, in het midden het lange rijtuig, rechts de motorwagen. Volg het verhoogde dak en het opschrift op de zijwand. AB13 volgens het bijschrift, nummer op deze weergave onvoldoende leesbaar."
+    ],
+    [
+     "MBS106VE",
+     "MBS",
+     "Foto",
+     "Diesel I · twee fronten op het remiseterrein",
+     "Venlo · remiseterrein",
+     "30 juni 1936",
+     "Collectie MBS · NVBS, foto 12",
+     "Bekijk bij de collectie · controleer hergebruik",
+     "https://nvbs.com/app/uploads/2018/09/Expo_14_13.jpg",
+     "Vergelijk de cabinehoek, de bel en de onderste plaat met de kop rechts in beeld. Het bijschrift vermeldt AB143. Houd het rijtuignummer open en vergelijk TramFan, blad 37."
+    ],
+    [
+     "MBSAB1NM",
+     "MBS",
+     "Foto",
+     "AB1 · instap, zijwand en daklichten",
+     "Nijmegen · Van Diemerbroeckstraat",
+     "6 juli 1941",
+     "Collectie NVBS via Gemeente Tram Nijmegen",
+     "Bekijk bij de collectie · controleer hergebruik",
+     "https://www.gemeentetramnijmegen.nl/mbs.html#u1940_img",
+     "Links is de trede met de deuropening goed vrij. Onder de ramen staat II. Boven de zijwand is de smalle rij daklichten te volgen. Rijtuig zonder stuurstand."
+    ],
+    [
+     "MBSBORD",
+     "MBS",
+     "Foto",
+     "Naambord Maas-Buurtspoorweg",
+     "Los detail",
+     "ongedateerd",
+     "R. Liebrand · NVBS, foto 05",
+     "Bekijk bij de collectie · controleer hergebruik",
+     "https://nvbs.com/app/uploads/2018/09/Expo_14_6.jpg",
+     "Lees de hoekige lettervormen, het kader en de bevestigingspunten langs boven- en onderrand. Het losse bord levert geen maat voor de rijtuigwand."
+    ],
+    [
+     "MBSGOED",
+     "MBS",
+     "Foto",
+     "Goederenwagens · zijdeur en ventilatieroosters",
+     "Venlo · remiseterrein",
+     "2 augustus 1940",
+     "Collectie MBS · NVBS, foto 13",
+     "Bekijk bij de collectie · controleer hergebruik",
+     "https://nvbs.com/app/uploads/2018/09/Expo_14_14.jpg",
+     "De open schuifdeur maakt de breedte van de opening zichtbaar. Vergelijk de staanders met de gesloten wagen ernaast. Wagen 212 is hier niet aangewezen."
+    ],
+    [
+     "MBSAS67",
+     "MBS",
+     "Foto",
+     "Draaistel van M 67 · aspot en veer",
+     "Ouddorp · RTM",
+     "7 augustus 2010",
+     "R. Liebrand · NVBS, foto 15",
+     "Bekijk bij de collectie · controleer hergebruik",
+     "https://nvbs.com/app/uploads/2018/09/Expo_14_16.jpg",
+     "Opschrift M.B.S. op de aspot, schroefveer links en spaakwiel erachter. De gerestaureerde wagen helpt bij de vorm van de onderdelen. De toestand van 1937 vraagt afzonderlijk bewijs."
+    ],
+    [
+     "GTNNOV093",
+     "GTN",
+     "Foto",
+     "22 · langs het halte-eiland",
+     "Nijmegen · Stationsplein",
+     "6 mei 1936",
+     "W. Cramer · Noviomagus · Rob Geurts en E.J. Bouwman · 093",
+     "Bekijk bij de collectie · controleer hergebruik",
+     "https://www.noviomagus.nl/Gastredactie/Geurts/Bouwman/Tram/Def/Def/cwdata/1936%20093.html",
+     "De donkere instappen liggen aan de uiteinden van de rij van vier salonramen. Volg de lage perronrand onder beide treden. Een smalle paal staat in beeld vlak bij de kop."
+    ],
+    [
+     "GTNNOV096",
+     "GTN",
+     "Foto",
+     "4 · zijwand voor het stationsgebouw",
+     "Nijmegen · Stationsplein",
+     "1936",
+     "Noviomagus · Rob Geurts en E.J. Bouwman · 096",
+     "Bekijk bij de collectie · controleer hergebruik",
+     "https://www.noviomagus.nl/Gastredactie/Geurts/Bouwman/Tram/Def/Def/cwdata/1936%20096.html",
+     "Drie brede zijramen tussen twee donkere instappen. Het bord op het eiland rechts staat vrij van de wagen. Gebruik de mast en de stationskap voor de kijkrichting."
+    ],
+    [
+     "GTNNOV100",
+     "GTN",
+     "Foto",
+     "26 · twee sporen in de boog",
+     "Nijmegen · Stationsplein",
+     "1936",
+     "Noviomagus · Rob Geurts en E.J. Bouwman · 100",
+     "Bekijk bij de collectie · controleer hergebruik",
+     "https://www.noviomagus.nl/Gastredactie/Geurts/Bouwman/Tram/Def/Def/cwdata/1936%20100.html",
+     "Vier spoorstaven lopen op de voorgrond de boog in. Verbind de sporen met de plaats van de halte. Het nummer volgt uit het bijschrift."
+    ],
+    [
+     "GTNNOV116",
+     "GTN",
+     "Foto",
+     "25 · bak in de boog",
+     "Nijmegen · Stationsplein",
+     "1938",
+     "Noviomagus · Rob Geurts en E.J. Bouwman · 116",
+     "Bekijk bij de collectie · controleer hergebruik",
+     "https://www.noviomagus.nl/Gastredactie/Geurts/Bouwman/Tram/Def/Def/cwdata/1938%20116.html",
+     "Let op het verschil tussen de rechte raamstrook en de gebogen rails, en op de fietser voor de achterste instap. Het nummer volgt uit het bijschrift."
+    ],
+    [
+     "GTNNOV106",
+     "GTN",
+     "Foto",
+     "23 · EXTRA TRAM op lijn 1",
+     "Nijmegen · Stationsplein",
+     "1938",
+     "B. Boomsma · Noviomagus · Rob Geurts en E.J. Bouwman · 106",
+     "Bekijk bij de collectie · controleer hergebruik",
+     "https://www.noviomagus.nl/Gastredactie/Geurts/Bouwman/Tram/Def/Def/cwdata/1938%20106.html",
+     "De lijnschijf 1 en het bord EXTRA TRAM zijn tegelijk zichtbaar. Bekijk de koppeling, de greep en de openingen in het onderstel. Geen bewijs voor een vaste vertrektijd."
+    ],
+    [
+     "GTNNOV119",
+     "GTN",
+     "Foto",
+     "7 · bij de richtingpijl",
+     "Nijmegen · Stationsplein",
+     "1939",
+     "Noviomagus · Rob Geurts en E.J. Bouwman · 119",
+     "Bekijk bij de collectie · controleer hergebruik",
+     "https://www.noviomagus.nl/Gastredactie/Geurts/Bouwman/Tram/Def/Def/cwdata/1939%20119.html",
+     "De lijnschijf en de twee beugels steken af tegen de lucht. Volg de binnenste rail onder de kop. Rechts op het eiland staat een ronde richtingpijl."
+    ],
+    [
+     "GTNNOV102",
+     "GTN",
+     "Foto",
+     "8 · recht van voren",
+     "Nijmegen · Berg en Dalseweg",
+     "1937",
+     "Noviomagus · Rob Geurts en E.J. Bouwman · 102",
+     "Bekijk bij de collectie · controleer hergebruik",
+     "https://www.noviomagus.nl/Gastredactie/Geurts/Bouwman/Tram/Def/Def/cwdata/1937%20102.html",
+     "De lampen flankeren het cijfer 8. Vergelijk de drie voorruiten en de positie van het koersbord met F94081."
+    ],
+    [
+     "GTNNOV104",
+     "GTN",
+     "Foto",
+     "32 · schaarbeugel en open instap op lijn 3",
+     "Nijmegen · Korenbeurs",
+     "27 juni 1937",
+     "W. Cramer · Noviomagus · Rob Geurts en E.J. Bouwman · 104",
+     "Bekijk bij de collectie · controleer hergebruik",
+     "https://www.noviomagus.nl/Gastredactie/Geurts/Bouwman/Tram/Def/Def/cwdata/1937%20104.html",
+     "Lijn 3 bij de Korenbeurs. Vergelijk de ene schaarbeugel met de twee klapbeugels van wagen 22. Afzonderlijke serie."
+    ],
+    [
+     "MBSL63",
+     "MBS",
+     "Boek",
+     "Stoomlocs 46 en 47 en Diesel II",
+     "Nijmegen · Stationsplein en Van Diemerbroeckstraat",
+     "1926, 1936 en 1941",
+     "Collectie NVBS via R. Liebrand, Langs de lijn, blz. 63, afb. 1-131 t/m 1-133",
+     "Bekijk bij de collectie · controleer hergebruik",
+     "http://limburgseondernemersgeschiedenis.nl/wp-content/uploads/2017/08/1_langs_de_lijn__DEF1.pdf#page=32",
+     "Middelste opname ook bekend als F56327 (RAN, 1935). De twee andere tonen de locomotieven en de rijtuigen in de Van Diemerbroeckstraat."
+    ]
+   ]
+  },
+  "MBS-diensten.csv": {
+   "title": "Dienstregeling van de MBS",
+   "group": "Gegevensbestanden",
+   "action": "Open tabel",
+   "rows": [
+    [
+     "Bron",
+     "Vanaf",
+     "Richting",
+     "Kolom",
+     "Molenstraat",
+     "Stationsplein",
+     "Malden-Z",
+     "Mook",
+     "Gennep",
+     "Venlo-NS",
+     "Tekens",
+     "Vervoer",
+     "Beperking",
+     "Opmerking"
+    ],
+    [
+     "MW37",
+     "1936-10-04",
+     "uit",
+     "3",
+     "",
+     "08:36",
+     "08:57",
+     "09:08",
+     "09:32",
+     "11:13",
+     "",
+     "tram",
+     "",
+     "Druk 8.36"
+    ],
+    [
+     "MW37",
+     "1936-10-04",
+     "uit",
+     "4",
+     "10:00",
+     "10:07",
+     "10:19",
+     "10:28",
+     "10:45",
+     "",
+     "A",
+     "bus",
+     "",
+     "Arcen 11.00 vormt een afzonderlijke rit"
+    ],
+    [
+     "MW37",
+     "1936-10-04",
+     "uit",
+     "5",
+     "",
+     "11:10",
+     "11:28",
+     "11:37",
+     "12:00",
+     "",
+     "A.Ma.",
+     "tram",
+     "alleen maandag",
+     "Vergelijk legenda"
+    ],
+    [
+     "MW37",
+     "1936-10-04",
+     "uit",
+     "7",
+     "",
+     "12:30",
+     "12:48",
+     "12:57",
+     "13:20",
+     "15:10",
+     "",
+     "tram",
+     "",
+     "Gennep verder 13.30"
+    ],
+    [
+     "MW37",
+     "1936-10-04",
+     "uit",
+     "8",
+     "",
+     "14:30",
+     "14:48",
+     "14:57",
+     "15:20",
+     "",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MW37",
+     "1936-10-04",
+     "uit",
+     "9",
+     "15:25",
+     "15:30",
+     "15:44",
+     "15:53",
+     "16:10",
+     "17:50",
+     "A",
+     "bus",
+     "",
+     "Zoek aansluiting of doorgaande rit in Gennep"
+    ],
+    [
+     "MW37",
+     "1936-10-04",
+     "uit",
+     "10",
+     "",
+     "16:40",
+     "16:58",
+     "17:07",
+     "17:30",
+     "",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MW37",
+     "1936-10-04",
+     "uit",
+     "11",
+     "17:40",
+     "17:45",
+     "17:59",
+     "18:08",
+     "18:25",
+     "",
+     "A",
+     "bus",
+     "",
+     ""
+    ],
+    [
+     "MW37",
+     "1936-10-04",
+     "uit",
+     "12",
+     "",
+     "18:50",
+     "19:08",
+     "19:17",
+     "19:40",
+     "21:15",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MW37",
+     "1936-10-04",
+     "uit",
+     "13",
+     "20:10",
+     "20:15",
+     "20:29",
+     "20:38",
+     "20:55",
+     "",
+     "A",
+     "bus",
+     "",
+     ""
+    ],
+    [
+     "MW37",
+     "1936-10-04",
+     "uit",
+     "14",
+     "",
+     "21:30",
+     "21:48",
+     "21:57",
+     "22:20",
+     "",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MW37",
+     "1936-10-04",
+     "uit",
+     "15",
+     "",
+     "23:30",
+     "23:48",
+     "23:57",
+     "24:20",
+     "",
+     "2",
+     "tram",
+     "alleen zon- en feestdagen",
+     "24.20 is de volgende dag"
+    ],
+    [
+     "MW37",
+     "1936-10-04",
+     "in",
+     "1",
+     "",
+     "07:27",
+     "07:03",
+     "06:53",
+     "06:30",
+     "",
+     "1",
+     "tram",
+     "uitgezonderd zon- en feestdagen",
+     ""
+    ],
+    [
+     "MW37",
+     "1936-10-04",
+     "in",
+     "2",
+     "",
+     "08:15",
+     "07:54",
+     "07:44",
+     "07:25",
+     "",
+     "2",
+     "tram",
+     "alleen zon- en feestdagen",
+     ""
+    ],
+    [
+     "MW37",
+     "1936-10-04",
+     "in",
+     "3",
+     "",
+     "08:45",
+     "08:20",
+     "08:10",
+     "07:45",
+     "06:15",
+     "3",
+     "tram",
+     "alleen marktdagen te Nijmegen",
+     "Teken bij vertrek Gennep"
+    ],
+    [
+     "MW37",
+     "1936-10-04",
+     "in",
+     "4",
+     "08:45",
+     "08:40",
+     "08:27",
+     "08:18",
+     "08:00",
+     "",
+     "NMa",
+     "bus?",
+     "geen maandag",
+     "Afgeleid uit Molenstraat. Busletter ontbreekt"
+    ],
+    [
+     "MW37",
+     "1936-10-04",
+     "in",
+     "5",
+     "",
+     "10:32",
+     "10:10",
+     "10:00",
+     "09:37",
+     "08:05",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MW37",
+     "1936-10-04",
+     "in",
+     "7",
+     "",
+     "13:25",
+     "13:05",
+     "12:55",
+     "12:30",
+     "11:07",
+     "A(1)",
+     "open",
+     "1 bij Venlo",
+     "Bus uit Venlo. Vervoer na Gennep onduidelijk"
+    ],
+    [
+     "MW37",
+     "1936-10-04",
+     "in",
+     "8",
+     "14:25",
+     "14:20",
+     "14:07",
+     "13:58",
+     "13:40",
+     "",
+     "A",
+     "bus",
+     "",
+     ""
+    ],
+    [
+     "MW37",
+     "1936-10-04",
+     "in",
+     "10",
+     "",
+     "16:32",
+     "16:12",
+     "16:03",
+     "15:40",
+     "14:00",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MW37",
+     "1936-10-04",
+     "in",
+     "11",
+     "17:25",
+     "17:20",
+     "17:07",
+     "16:58",
+     "16:40",
+     "",
+     "A",
+     "bus",
+     "",
+     ""
+    ],
+    [
+     "MW37",
+     "1936-10-04",
+     "in",
+     "12",
+     "",
+     "18:32",
+     "18:12",
+     "18:03",
+     "17:40",
+     "",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MW37",
+     "1936-10-04",
+     "in",
+     "13",
+     "19:25",
+     "19:20",
+     "19:07",
+     "18:58",
+     "18:40",
+     "",
+     "A",
+     "bus",
+     "",
+     ""
+    ],
+    [
+     "MW37",
+     "1936-10-04",
+     "in",
+     "14",
+     "",
+     "20:32",
+     "20:12",
+     "20:03",
+     "19:40",
+     "18:00",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MW37",
+     "1936-10-04",
+     "in",
+     "16",
+     "",
+     "23:15",
+     "22:52",
+     "22:43",
+     "20:20",
+     "",
+     "2",
+     "open",
+     "alleen zon- en feestdagen",
+     "Druk 20.20 gevolgd door Ottersum 22.26. Niet simuleren"
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "uit",
+     "4",
+     "07:30",
+     "07:35",
+     "07:49",
+     "07:58",
+     "08:15",
+     "",
+     "1",
+     "bus",
+     "uitgezonderd zon- en feestdagen",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "uit",
+     "5",
+     "",
+     "08:35",
+     "08:53",
+     "09:03",
+     "09:25",
+     "11:05",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "uit",
+     "6",
+     "09:30",
+     "09:35",
+     "09:49",
+     "09:58",
+     "10:15",
+     "",
+     "",
+     "bus",
+     "",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "uit",
+     "7",
+     "",
+     "10:35",
+     "10:53",
+     "11:03",
+     "11:25",
+     "",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "uit",
+     "8",
+     "11:30",
+     "11:35",
+     "11:49",
+     "11:58",
+     "12:15",
+     "",
+     "",
+     "bus",
+     "",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "uit",
+     "9",
+     "",
+     "12:35",
+     "12:53",
+     "13:03",
+     "13:25",
+     "15:05",
+     "",
+     "tram",
+     "",
+     "Gennep verder 13.30"
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "uit",
+     "10",
+     "13:30",
+     "13:35",
+     "13:49",
+     "13:58",
+     "14:15",
+     "",
+     "",
+     "bus",
+     "",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "uit",
+     "11",
+     "",
+     "14:35",
+     "14:53",
+     "15:03",
+     "15:25",
+     "",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "uit",
+     "12",
+     "15:30",
+     "15:35",
+     "15:49",
+     "15:58",
+     "16:15",
+     "17:50",
+     "",
+     "bus",
+     "",
+     "Overgang in Gennep controleren"
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "uit",
+     "13",
+     "",
+     "16:35",
+     "16:53",
+     "17:03",
+     "17:25",
+     "",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "uit",
+     "14",
+     "",
+     "17:35",
+     "17:53",
+     "18:03",
+     "18:25",
+     "",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "uit",
+     "15",
+     "",
+     "18:45",
+     "19:03",
+     "19:13",
+     "19:35",
+     "21:10",
+     "",
+     "tram",
+     "",
+     "Druk 18.45"
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "uit",
+     "16",
+     "",
+     "19:35",
+     "19:53",
+     "20:03",
+     "20:25",
+     "",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "uit",
+     "17",
+     "",
+     "20:35",
+     "20:53",
+     "21:03",
+     "21:25",
+     "",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "uit",
+     "18",
+     "",
+     "21:35",
+     "21:53",
+     "22:03",
+     "22:25",
+     "",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "uit",
+     "19",
+     "",
+     "23:35",
+     "23:53",
+     "00:03",
+     "00:25",
+     "",
+     "2",
+     "tram",
+     "alleen zon- en feestdagen",
+     "Mook en Gennep volgende dag"
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "in",
+     "1",
+     "07:20",
+     "07:15",
+     "07:02",
+     "06:53",
+     "06:35",
+     "",
+     "",
+     "bus",
+     "",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "in",
+     "3",
+     "",
+     "08:25",
+     "08:04",
+     "07:55",
+     "07:35",
+     "",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "in",
+     "4",
+     "09:20",
+     "09:15",
+     "09:02",
+     "08:53",
+     "08:35",
+     "",
+     "A.Ma.",
+     "bus",
+     "alleen maandag",
+     "Teken boven kolom controleren"
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "in",
+     "5",
+     "",
+     "10:25",
+     "10:04",
+     "09:55",
+     "09:35",
+     "08:05",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "in",
+     "6",
+     "11:20",
+     "11:15",
+     "11:02",
+     "10:53",
+     "10:35",
+     "",
+     "",
+     "bus",
+     "",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "in",
+     "7",
+     "",
+     "12:25",
+     "12:04",
+     "11:55",
+     "11:35",
+     "",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "in",
+     "8",
+     "13:20",
+     "13:15",
+     "13:02",
+     "12:53",
+     "12:35",
+     "11:07",
+     "",
+     "bus",
+     "",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "in",
+     "10",
+     "",
+     "14:25",
+     "14:04",
+     "13:55",
+     "13:35",
+     "",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "in",
+     "11",
+     "15:20",
+     "15:15",
+     "15:02",
+     "14:53",
+     "14:35",
+     "",
+     "",
+     "bus",
+     "",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "in",
+     "12",
+     "",
+     "16:25",
+     "16:04",
+     "15:55",
+     "15:35",
+     "14:00",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "in",
+     "13",
+     "",
+     "17:25",
+     "17:04",
+     "16:55",
+     "16:35",
+     "",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "in",
+     "14",
+     "",
+     "18:25",
+     "18:04",
+     "17:55",
+     "17:35",
+     "",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "in",
+     "15",
+     "",
+     "19:25",
+     "19:04",
+     "18:55",
+     "18:35",
+     "",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "in",
+     "16",
+     "",
+     "20:25",
+     "20:04",
+     "19:55",
+     "19:35",
+     "18:00",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "in",
+     "17",
+     "",
+     "21:25",
+     "21:04",
+     "20:55",
+     "20:35",
+     "",
+     "",
+     "tram",
+     "",
+     ""
+    ],
+    [
+     "MZ37",
+     "1937-05-22",
+     "in",
+     "19",
+     "",
+     "23:30",
+     "23:09",
+     "23:00",
+     "22:40",
+     "",
+     "",
+     "tram",
+     "",
+     ""
+    ]
+   ]
+  },
+  "Ritten.csv": {
+   "title": "NS-ritten in Nijmegen",
+   "group": "Gegevensbestanden",
+   "action": "Open tabel",
+   "rows": [
+    [
+     "Trein",
+     "Uit",
+     "Aankomst",
+     "Vertrek",
+     "Naar",
+     "Klasse",
+     "Tabel",
+     "Blad",
+     "Beperking",
+     "Controlepunt"
+    ],
+    [
+     "3150",
+     "",
+     "",
+     "06:00",
+     "Kesteren",
+     "123",
+     "23",
+     "137",
+     "werkdagen",
+     "Ressen-Bemmel 06:06 aan 06:07 af"
+    ],
+    [
+     "1424",
+     "",
+     "",
+     "06:26",
+     "Kleef",
+     "23",
+     "24",
+     "140",
+     "",
+     "Kranenburg 07:22 DE en Kleef 07:43 DE"
+    ],
+    [
+     "2009",
+     "",
+     "",
+     "06:48",
+     "Venlo",
+     "23",
+     "24",
+     "140",
+     "werkdagen",
+     "Mook-Middelaar 06:57 en Cuijk 07:03"
+    ],
+    [
+     "203",
+     "Den Bosch",
+     "07:06",
+     "07:13",
+     "Arnhem",
+     "123",
+     "25",
+     "151",
+     "werkdagen",
+     "Oss 06:41 en Arnhem 07:31"
+    ],
+    [
+     "652",
+     "Arnhem",
+     "07:21",
+     "07:25",
+     "Den Bosch",
+     "123",
+     "25",
+     "146",
+     "",
+     "Elst 07:10 en Oss 07:49"
+    ],
+    [
+     "1609",
+     "Wijchen",
+     "07:39",
+     "07:55",
+     "Arnhem",
+     "123",
+     "25",
+     "151",
+     "werkdagen",
+     "Wijchen 07:27 en Ressen-Bemmel 08:02"
+    ],
+    [
+     "1620",
+     "Arnhem",
+     "07:45",
+     "",
+     "",
+     "23",
+     "25",
+     "146",
+     "werkdagen",
+     "Ressen-Bemmel 07:37"
+    ],
+    [
+     "1614",
+     "",
+     "",
+     "07:51",
+     "Den Bosch",
+     "123",
+     "25",
+     "146",
+     "",
+     "Wijchen 08:00 en Oss 08:23"
+    ],
+    [
+     "107",
+     "",
+     "",
+     "08:29",
+     "Geldermalsen",
+     "123",
+     "23",
+     "137",
+     "",
+     "Tiel 09:01"
+    ],
+    [
+     "1622",
+     "Arnhem",
+     "08:29",
+     "",
+     "",
+     "23",
+     "25",
+     "146",
+     "",
+     "Ressen-Bemmel 08:21"
+    ],
+    [
+     "704",
+     "Arnhem",
+     "08:45",
+     "08:48",
+     "Den Bosch",
+     "123",
+     "25",
+     "146",
+     "",
+     "Oss 09:12"
+    ],
+    [
+     "1617",
+     "Wijchen",
+     "08:50",
+     "",
+     "",
+     "123",
+     "25",
+     "151",
+     "marktdag q",
+     "Wijchen 08:38"
+    ],
+    [
+     "803",
+     "",
+     "",
+     "08:51",
+     "Venlo",
+     "123",
+     "24",
+     "140",
+     "",
+     "Cuijk 09:05"
+    ],
+    [
+     "D138",
+     "Arnhem",
+     "08:56",
+     "09:01",
+     "Den Bosch",
+     "123",
+     "25",
+     "147",
+     "",
+     "Arnhem 08:38 en Den Bosch 09:39"
+    ],
+    [
+     "209",
+     "Den Bosch",
+     "09:00",
+     "09:09",
+     "Arnhem",
+     "123",
+     "25",
+     "151",
+     "",
+     "Oss 08:35 en Arnhem 09:27"
+    ],
+    [
+     "D273",
+     "Arnhem",
+     "09:01",
+     "",
+     "",
+     "123",
+     "25",
+     "147",
+     "",
+     "Arnhem 08:43. Zie ook 115B blz. 400"
+    ],
+    [
+     "D164",
+     "",
+     "",
+     "09:18",
+     "Kleef",
+     "123",
+     "24",
+     "140",
+     "",
+     "Kleef 10:25 DE. Zie ook 115B blz. 400"
+    ],
+    [
+     "1626",
+     "Arnhem",
+     "09:24",
+     "",
+     "",
+     "23",
+     "25",
+     "147",
+     "",
+     "Elst 09:14"
+    ],
+    [
+     "1621",
+     "",
+     "",
+     "09:36",
+     "Arnhem",
+     "123",
+     "25",
+     "152",
+     "",
+     "Elst 09:45"
+    ],
+    [
+     "204",
+     "Arnhem",
+     "09:52",
+     "09:56",
+     "Den Bosch",
+     "123",
+     "25",
+     "147",
+     "",
+     "Elst 09:41 en Wijchen 10:06"
+    ],
+    [
+     "385",
+     "",
+     "",
+     "09:58",
+     "Venlo",
+     "123",
+     "24",
+     "140",
+     "",
+     "Cuijk 10:12"
+    ],
+    [
+     "671",
+     "Wijchen",
+     "10:04",
+     "10:09",
+     "Arnhem",
+     "123",
+     "25",
+     "152",
+     "werkdagen",
+     "Wijchen 09:53 en Elst 10:18"
+    ],
+    [
+     "295",
+     "Kleef",
+     "10:17",
+     "",
+     "",
+     "23",
+     "24",
+     "144",
+     "",
+     "Kranenburg 10:39 DE"
+    ],
+    [
+     "1632",
+     "Arnhem",
+     "10:25",
+     "",
+     "",
+     "23",
+     "25",
+     "147",
+     "",
+     "Ressen-Bemmel 10:17"
+    ],
+    [
+     "1623",
+     "",
+     "",
+     "10:35",
+     "Arnhem",
+     "23",
+     "25",
+     "152",
+     "",
+     "Ressen-Bemmel 10:42"
+    ],
+    [
+     "296",
+     "",
+     "",
+     "10:39",
+     "Kleef",
+     "23",
+     "24",
+     "140",
+     "",
+     "Kranenburg 11:37 DE"
+    ],
+    [
+     "2016",
+     "Venlo",
+     "10:58",
+     "",
+     "",
+     "23",
+     "24",
+     "144",
+     "",
+     "Mook-Middelaar 10:49"
+    ],
+    [
+     "213",
+     "Wijchen",
+     "11:05",
+     "11:08",
+     "Arnhem",
+     "123",
+     "25",
+     "152",
+     "",
+     "Wijchen 10:54 en Elst 11:17"
+    ],
+    [
+     "1634",
+     "Arnhem",
+     "11:24",
+     "",
+     "",
+     "23",
+     "25",
+     "147",
+     "",
+     "Elst 11:14"
+    ],
+    [
+     "1625",
+     "",
+     "",
+     "11:32",
+     "Arnhem",
+     "23",
+     "25",
+     "152",
+     "",
+     "Ressen-Bemmel 11:39"
+    ],
+    [
+     "206",
+     "Arnhem",
+     "11:48",
+     "11:57",
+     "Den Bosch",
+     "123",
+     "25",
+     "147",
+     "",
+     "Arnhem 11:30 en Wijchen 12:07"
+    ],
+    [
+     "387",
+     "",
+     "",
+     "11:58",
+     "Venlo",
+     "123",
+     "24",
+     "141",
+     "werkdagen",
+     "Cuijk 12:12"
+    ],
+    [
+     "705",
+     "Den Bosch",
+     "12:03",
+     "12:14",
+     "Arnhem",
+     "123",
+     "25",
+     "152",
+     "20 dec t/m 12 jan",
+     "Oss 11:39 en Arnhem 12:35"
+    ],
+    [
+     "384",
+     "Venlo",
+     "12:05",
+     "12:08",
+     "Kesteren",
+     "123",
+     "24",
+     "144",
+     "",
+     "Cuijk 11:49 en Kesteren 12:29 aan 12:30 af"
+    ],
+    [
+     "1642",
+     "Arnhem",
+     "12:24",
+     "",
+     "",
+     "23",
+     "25",
+     "147",
+     "",
+     "Elst 12:14"
+    ],
+    [
+     "1419",
+     "Kleef",
+     "13:18",
+     "",
+     "",
+     "23",
+     "24",
+     "144",
+     "",
+     "Kranenburg 13:40 DE"
+    ],
+    [
+     "1644",
+     "Arnhem",
+     "13:25",
+     "",
+     "",
+     "123",
+     "25",
+     "148",
+     "",
+     "Ressen-Bemmel 13:17"
+    ],
+    [
+     "1730",
+     "Venlo",
+     "14:14",
+     "",
+     "",
+     "23",
+     "24",
+     "144",
+     "",
+     "Mook-Middelaar 14:05"
+    ],
+    [
+     "1448",
+     "",
+     "",
+     "14:29",
+     "Kleef",
+     "23",
+     "24",
+     "141",
+     "",
+     "Kranenburg 15:25 DE"
+    ],
+    [
+     "1737",
+     "",
+     "",
+     "14:30",
+     "Venlo",
+     "23",
+     "24",
+     "141",
+     "",
+     "Mook-Middelaar 14:40"
+    ]
+   ]
+  },
+  "Tekeningen.csv": {
+   "title": "Bouwtekeningen van trams",
+   "group": "Gegevensbestanden",
+   "action": "Open tabel",
+   "rows": [
+    [
+     "Bedrijf",
+     "Groep",
+     "Collectienummer",
+     "Blad",
+     "Datering",
+     "Schaal",
+     "Afdruk",
+     "Beeld",
+     "Onderdeel",
+     "Inzet",
+     "Bron",
+     "Pagina",
+     "Publicatiescan"
+    ],
+    [
+     "GTN",
+     "GTN",
+     "2.28.203-1a",
+     "T3156",
+     "1940-02-12",
+     "1:20",
+     "W",
+     "ZK",
+     "21–30, aanzichten",
+     "Kop en raamritme. Ook 1b. Exemplaar 1c alleen in de oudere lijst",
+     "GTN2026",
+     "6",
+     ""
+    ],
+    [
+     "GTN",
+     "GTN",
+     "2.28.203-2a",
+     "T3132",
+     "1948-02-14",
+     "1:10",
+     "W",
+     "ZKLDH",
+     "21–30, aanzichten en doorsneden",
+     "Papier brokkelt af. Bekijk eerst 2b en 2c",
+     "GTN2026",
+     "6",
+     ""
+    ],
+    [
+     "GTN",
+     "GTN",
+     "2.28.203-2b",
+     "T3132",
+     "1948-02-14",
+     "1:10",
+     "W",
+     "ZKLDH",
+     "21–30, aanzichten en doorsneden",
+     "Weyer met vraagteken. Controleer titelstrook en stempel",
+     "GTN2026",
+     "6",
+     ""
+    ],
+    [
+     "GTN",
+     "GTN",
+     "2.28.203-2c",
+     "T3132",
+     "1948-02-14",
+     "1:10",
+     "W",
+     "ZKLDH",
+     "21–30, ook plattegrond",
+     "Weyer met vraagteken. Alleen de lijst uit 2022 vermeldt twee bladen. Controleer banken en beugels",
+     "GTN2026",
+     "6",
+     ""
+    ],
+    [
+     "GTN",
+     "GTN",
+     "2.28.203-4",
+     "T4010",
+     "",
+     "",
+     "W",
+     "",
+     "21–30, verlichting",
+     "Lichtgroepen en schakeling. Geen datering",
+     "GTN2026",
+     "6",
+     ""
+    ],
+    [
+     "GTN",
+     "GTN",
+     "2.28.203-5",
+     "T4001",
+     "1928-09-07",
+     "",
+     "W",
+     "",
+     "21–25, schakeling",
+     "Eerste keus voor de controller van 23 en 25",
+     "GTN2026",
+     "6",
+     ""
+    ],
+    [
+     "GTN",
+     "GTN",
+     "2.28.203-6",
+     "T4006",
+     "1917-08-02",
+     "",
+     "W",
+     "",
+     "26–30, schakeling",
+     "Vergelijk de andere overgang naar parallel",
+     "GTN2026",
+     "6",
+     ""
+    ],
+    [
+     "GTN",
+     "GTN",
+     "2.28.203-7",
+     "SSW C1B14728*",
+     "1926-03-18",
+     "1:5",
+     "W",
+     "",
+     "21–30, schakelkast",
+     "Herkomst volgens de lijst van 2026. In 2022 stond hier C1B54728. Controleer de kast en het nummer op het blad",
+     "GTN2026",
+     "6",
+     ""
+    ],
+    [
+     "GTN",
+     "GTN",
+     "2.28.203-3",
+     "E.J. Bouwman",
+     "1953-12-12",
+     "",
+     "W",
+     "ZKH",
+     "21–26 en 27–30, aanzichten en indeling",
+     "Vergelijk de seriegrenzen en de plaats van de banken met 25. Naoorlogs",
+     "GTN2026",
+     "6",
+     ""
+    ],
+    [
+     "GTN",
+     "GTN",
+     "2.28.203-11",
+     "J.F. Smit",
+     "1947-11-03",
+     "1:40",
+     "B",
+     "ZKDH",
+     "21–30 en mogelijk 31–33",
+     "Controleer per aanzicht de serie. De inventaris waarschuwt voor verschillen",
+     "GTN2026",
+     "6",
+     ""
+    ],
+    [
+     "GTN",
+     "GTN",
+     "2.28.202-1",
+     "E.J. Bouwman",
+     "1951-05-14",
+     "",
+     "W",
+     "ZKH",
+     "1–8, kleine wagens",
+     "Indeling en kop vergelijken met de drie zijramen van de kleine Weyer-wagens",
+     "GTN2026",
+     "6",
+     ""
+    ],
+    [
+     "GTN",
+     "GTN",
+     "2.28.202-3",
+     "T4011",
+     "",
+     "",
+     "W",
+     "",
+     "1–8, verlichting",
+     "Kleine serie gescheiden houden",
+     "GTN2026",
+     "6",
+     ""
+    ],
+    [
+     "GTN",
+     "GTN",
+     "2.28.204-2",
+     "H. de Rook",
+     "",
+     "diverse",
+     "T+W",
+     "",
+     "31–33, zeven potloodbladen van onderdelen",
+     "Onderstel, motor, rem en stroomafnemer. Geen bevestigde fabrieksbladen van de serie 21–26",
+     "GTN2026",
+     "6",
+     ""
+    ],
+    [
+     "GTN",
+     "GTN",
+     "2.28.204-4",
+     "T4034",
+     "1939-02-03",
+     "n.v.t.",
+     "W",
+     "",
+     "31–32, verlichting",
+     "Controleer lichtgroepen per wagen na de ombouw tot eenmanswagen",
+     "GTN2026",
+     "6",
+     ""
+    ],
+    [
+     "GTN",
+     "GTN",
+     "2.28.204-5",
+     "T4031",
+     "1932-02-18",
+     "n.v.t.",
+     "W",
+     "",
+     "33, verlichting",
+     "Vergelijk met het latere T4034 van de andere twee wagens",
+     "GTN2026",
+     "6",
+     ""
+    ],
+    [
+     "GTN",
+     "GTN",
+     "2.28.205-1",
+     "Teciwera 044.4805",
+     "1949-01-18",
+     "1:50",
+     "W",
+     "ZK",
+     "Schets Samenstelling Plan B",
+     "Vergelijk met het ontwerp van januari 1949. Identiteit van de afbeeldingen nog open",
+     "GTN2026",
+     "6",
+     ""
+    ],
+    [
+     "GTN",
+     "GTN",
+     "2.28.302-1",
+     "T3172",
+     "1944-05",
+     "1:20",
+     "W",
+     "Z",
+     "201–205, open bijwagens uit Amsterdam",
+     "Schets zonder maatcijfers, later dan de peilperiode",
+     "GTN2026",
+     "7",
+     ""
+    ],
+    [
+     "GTN",
+     "GTN",
+     "2.28.203-9a",
+     "T3183",
+     "1949-06-07",
+     "1:20",
+     "W",
+     "H",
+     "Plattegrond 40, voorheen 24",
+     "Herkomst CK. Vergelijk met de indeling op BMAT1128-706 uit de Railatlas",
+     "GTN2026",
+     "6",
+     ""
+    ],
+    [
+     "GTN",
+     "GTN",
+     "2.28.203-9b",
+     "T3183",
+     "1949-06-07",
+     "1:20",
+     "W",
+     "H",
+     "Plattegrond 40, voorheen 24",
+     "Tweede exemplaar. Alleen voor de verbouwde wagen",
+     "GTN2026",
+     "6",
+     ""
+    ],
+    [
+     "MBS",
+     "MBS",
+     "2.87.201-1",
+     "365",
+     "",
+     "1:50",
+     "B",
+     "ZH",
+     "D I en D II, geheel",
+     "Relatie motorbak en stuurstandrijtuig. In de oudere lijst 2.87.201-1a",
+     "MBS2026",
+     "3",
+     ""
+    ],
+    [
+     "MBS",
+     "MBS",
+     "2.87.201-2",
+     "",
+     "brief 1939-07-18",
+     "1:20",
+     "Z",
+     "ZKLDH",
+     "D I en D II, motorwagens uit LE106 en LE105",
+     "Verkleind tot 1 op 33. D III valt buiten deze beschrijving",
+     "MBS2026",
+     "3",
+     ""
+    ],
+    [
+     "MBS",
+     "MBS",
+     "2.87.202-1",
+     "",
+     "brief 1939-07-18",
+     "1:20",
+     "Z",
+     "ZKLDH",
+     "D IV en D V uit LE103 en LE102",
+     "Verkleind tot 1 op 33. Ander aantal aangedreven assen dan bij D III",
+     "MBS2026",
+     "3",
+     ""
+    ],
+    [
+     "MBS",
+     "MBS",
+     "2.87.301-2a",
+     "Allan ST841 16901",
+     "",
+     "1:20",
+     "W",
+     "ZKLDH",
+     "AB1–10",
+     "Balkons en scheidingswanden van de gewone rijtuigen",
+     "MBS2026",
+     "3",
+     ""
+    ],
+    [
+     "MBS",
+     "MBS",
+     "2.87.302-1",
+     "Allan ST841 16902",
+     "",
+     "1:20 en 1:5",
+     "B",
+     "H",
+     "AB11–14, bakverdeling",
+     "Mogelijk offerte. Vergelijk met het gewijzigde plan",
+     "MBS2026",
+     "3",
+     ""
+    ],
+    [
+     "MBS",
+     "MBS",
+     "2.87.302-2",
+     "Allan ST906 25901",
+     "",
+     "1:20",
+     "W",
+     "ZKLDH",
+     "AB11–14, gewijzigde uitvoering",
+     "Voor de verbouwing. Vergelijk met ST841 16901. In de oudere lijst als zwartdruk aangeduid",
+     "MBS2026",
+     "3",
+     ""
+    ],
+    [
+     "MBS",
+     "MBS",
+     "2.87.302-3",
+     "",
+     "brief 1939-07-18",
+     "1:20",
+     "Z",
+     "ZKLH",
+     "AB12–14 met stuurstand",
+     "Verkleind tot 1 op 33. Bepaal welke balkonruimte voor de machinist is gebruikt",
+     "MBS2026",
+     "3",
+     ""
+    ],
+    [
+     "MBS",
+     "MBS",
+     "2.87.402-1a",
+     "Allan ST842 17001",
+     "",
+     "1:20",
+     "W",
+     "ZKH",
+     "LE101–106, post en bagage",
+     "Witdruk van het type waaruit EL104 is verbouwd. Controleer het onderstel en de oorspronkelijke zijwand",
+     "MBS2026",
+     "4",
+     ""
+    ],
+    [
+     "MBS",
+     "MBS",
+     "2.87.402-1b",
+     "Allan ST842 17001",
+     "voorwaardelijk goedgekeurd 1913-07-08",
+     "1:20",
+     "Z",
+     "ZKH",
+     "LE101–106, post en bagage",
+     "Zwartdruk verkleind tot 1 op 57. Zoek ook op EL104",
+     "MBS2026",
+     "4",
+     ""
+    ],
+    [
+     "MBS",
+     "MBS",
+     "2.87.102-1",
+     "Hohenzollern",
+     "brief 1912-09-27 en 1912-10-11",
+     "1:10",
+     "Z",
+     "ZKDH",
+     "Stoomlocs 40–45",
+     "Verschillend verkleind. Alleen de oudere lijst noemt zes vellen. Niet toepassen op 46–47",
+     "MBS2026",
+     "3",
+     ""
+    ],
+    [
+     "RTM",
+     "RTM",
+     "2.69.211-1",
+     "6801 622-01",
+     "1949-04",
+     "1:20",
+     "W",
+     "ZKLDH",
+     "Tweede M 68 uit D III, voorheen LE104",
+     "Verkleind tot 1 op 42. Aanzichten, doorsneden en vloerplan. Vergelijk met Zeeuws Archief 551, nr. 357",
+     "RTM2026",
+     "6",
+     ""
+    ],
+    [
+     "RTM",
+     "RTM",
+     "2.69.210-1",
+     "30-03",
+     "",
+     "1:25",
+     "W",
+     "ZKH",
+     "Verbouwing M 67 uit eerste M 68, voorheen D IV en LE103",
+     "Controleer de afwijkende afscheiding van de machineruimte",
+     "RTM2026",
+     "6",
+     ""
+    ],
+    [
+     "RTM",
+     "RTM",
+     "2.69.213-1",
+     "689-1",
+     "10 maart, jaartal onvolledig",
+     "",
+     "W",
+     "ZKH",
+     "M 1806 na de herbouw",
+     "Verkleind tot 1 op 43. Slechte kopie volgens de inventaris",
+     "RTM2026",
+     "6",
+     ""
+    ],
+    [
+     "RTM",
+     "RTM",
+     "2.69.208-1",
+     "418.02",
+     "1953-04",
+     "1:20",
+     "W",
+     "ZKLH",
+     "M 65 uit D I, voorheen LE106",
+     "Verkleind tot 1 op 38. Goedgekeurd op 26 november 1953. Vergelijk de koppeling",
+     "RTM2026",
+     "6",
+     ""
+    ],
+    [
+     "RTM",
+     "RTM",
+     "2.69.209-1",
+     "340-2",
+     "1952-06-04",
+     "",
+     "W",
+     "ZKH",
+     "M 66 uit D II, voorheen LE105",
+     "Verkleind tot 1 op 40. De goedkeuring van 5 november 1952 sluit aan bij Zeeuws Archief 551, nr. 400",
+     "RTM2026",
+     "6",
+     ""
+    ],
+    [
+     "RTM",
+     "RTM",
+     "2.69.311-1",
+     "287.04 TTZZ 458",
+     "1954-11",
+     "1:20",
+     "W",
+     "ZKH",
+     "AB422–423M, in deze lijst ex AB13–14",
+     "Verkleind tot 1 op 50. Goedkeuring van 4 januari 1955 komt overeen met Zeeuws Archief 551, nr. 458. Herkomst per wagen verifiëren",
+     "RTM2026",
+     "8",
+     ""
+    ],
+    [
+     "RTM",
+     "RTM",
+     "2.69.311-2",
+     "339.2 TTZZ 457",
+     "1952-06-04",
+     "1:20",
+     "W",
+     "KH",
+     "AB423M, gewijzigde plattegrond",
+     "Verkleind tot 1 op 50. Voor 16 oktober 1952 vermeldt Zeeuws Archief 551, nr. 457 een andere schaal. Titelstrook nodig",
+     "RTM2026",
+     "8",
+     ""
+    ],
+    [
+     "RTM",
+     "RTM",
+     "2.69.311-4",
+     "NVM J.F. Smit 20.75.021",
+     "",
+     "1:32",
+     "W",
+     "ZKADH",
+     "Modeltekening van de rijtuigen RTM 411–423 uit MBS 1–14",
+     "Nummer sluit aan op het openbare modelbouwvoorbeeld. Let op de verschillende balkons",
+     "RTM2026",
+     "8",
+     ""
+    ],
+    [
+     "NS",
+     "3600",
+     "1.05.104-1",
+     "De Ingenieur",
+     "publicatie 1910",
+     "1:30",
+     "W",
+     "ZH",
+     "NCS 71–78, overzicht",
+     "Serieoverzicht vóór de verbouwingen",
+     "SNRNS",
+     "34",
+     "NCSI"
+    ],
+    [
+     "NS",
+     "3600",
+     "1.05.104-4",
+     "De Ingenieur",
+     "publicatie 1910",
+     "1:30",
+     "W",
+     "BL",
+     "NCS 71–78, onderstel",
+     "Ligging drijfwerk en frame van boven en langs",
+     "SNRNS",
+     "34",
+     "NCSIII"
+    ],
+    [
+     "NS",
+     "3600",
+     "1.05.104-5",
+     "De Ingenieur",
+     "publicatie 1910",
+     "1:3 en 1:6",
+     "W",
+     "LD",
+     "NCS 71–78, stoomschuiven",
+     "Controleer voor de stoomverdeling het type schuif en de poorten",
+     "SNRNS",
+     "34",
+     "NCSII"
+    ],
+    [
+     "NS",
+     "3600",
+     "1.05.104-6",
+     "Maffei 50696",
+     "1910-06-03",
+     "1:10",
+     "B",
+     "ZKBLDH",
+     "NCS 71–72, cilinder",
+     "Meet cilinderassen en hoek. Controleer toepassing bij de latere machines",
+     "SNRNS",
+     "34",
+     ""
+    ],
+    [
+     "NS",
+     "3600",
+     "1.05.104-7",
+     "Maffei 50722",
+     "1910-06-03",
+     "1:10",
+     "B",
+     "LD",
+     "NCS 71–72, ketel",
+     "Oorspronkelijk profiel en vuurkist",
+     "SNRNS",
+     "34",
+     ""
+    ],
+    [
+     "NS",
+     "3600",
+     "1.05.104-8",
+     "Maffei 50724",
+     "1910-06-03",
+     "1:5",
+     "B",
+     "D",
+     "NCS 71–72, oververhitter",
+     "Controle van de oorspronkelijke keteluitrusting",
+     "SNRNS",
+     "34",
+     ""
+    ],
+    [
+     "NS",
+     "3600",
+     "1.05.104-9",
+     "Maffei 51037",
+     "1910-06-03",
+     "1:1",
+     "B",
+     "LDH",
+     "NCS 71–72, regulateurkop",
+     "Detail van de stoomtoevoer",
+     "SNRNS",
+     "34",
+     ""
+    ],
+    [
+     "NS",
+     "3600",
+     "1.05.104-10",
+     "Maffei 51057",
+     "1910-06-03",
+     "1:20",
+     "B",
+     "ZBLD",
+     "NCS 71–72, voorste draaistel",
+     "Draaipunt en bewegingsruimte onder de ketel",
+     "SNRNS",
+     "34",
+     ""
+    ],
+    [
+     "NS",
+     "3600",
+     "1.05.104-11",
+     "Maffei 51070",
+     "1910-06-03",
+     "1:10",
+     "B",
+     "ZKBH",
+     "NCS 71–72, tender",
+     "Controleer de vorm aan de hand van de gefotografeerde blauwdruk",
+     "SNRNS",
+     "34",
+     ""
+    ],
+    [
+     "NS",
+     "3600",
+     "1.05.104-12",
+     "Karskens",
+     "1936-03-10",
+     "1:20",
+     "W",
+     "Z",
+     "NS 3601–3608, profiel",
+     "Vergelijk met 3607 in 1937. Ook transparant onder nummer 13",
+     "SNRNS",
+     "34",
+     ""
+    ],
+    [
+     "NS",
+     "Locs",
+     "1.03.107-2",
+     "Beyer Peacock 75618",
+     "1936-12-21",
+     "1:8",
+     "B",
+     "L",
+     "NS 3700, leidingen",
+     "L37282IV / 3217III. De nummerreeks omvat 3747",
+     "SNRNS",
+     "24",
+     ""
+    ],
+    [
+     "NS",
+     "Locs",
+     "1.03.107-7",
+     "L37002I H1272",
+     "1934-04-17",
+     "1:20",
+     "T",
+     "KALDH",
+     "NS 3721–3772, wijziging",
+     "Controle van beide koppen en de langssnede van de 3747",
+     "SNRNS",
+     "24",
+     ""
+    ],
+    [
+     "NS",
+     "Locs",
+     "1.03.107-15",
+     "Beyer Peacock 75729",
+     "wijziging 1936-05",
+     "1:8",
+     "B",
+     "LD",
+     "NS 3721–3784, tender",
+     "L37298VI. Toets kolenbak en waterreservoir aan de foto uit 1935",
+     "SNRNS",
+     "24",
+     ""
+    ],
+    [
+     "NS",
+     "Locs",
+     "1.03.107-21",
+     "Beyer Peacock 80874",
+     "",
+     "1:1",
+     "B",
+     "ZLDH",
+     "NS 3701–3772, aspot",
+     "3193a. Geleiding en lagerplaats",
+     "SNRNS",
+     "24",
+     ""
+    ],
+    [
+     "NS",
+     "Locs",
+     "1.03.108-2",
+     "L17001IIII",
+     "1915-07",
+     "1:10",
+     "W",
+     "LH",
+     "NS 1701–1835, maatplan",
+     "Maten in millimeters. Controleer tegen depotfoto 1832",
+     "SNRNS",
+     "25",
+     ""
+    ],
+    [
+     "NS",
+     "Rijtuigen",
+     "1.07.404-2",
+     "VP70283II",
+     "1935-10",
+     "1:20",
+     "B",
+     "ZKLDH",
+     "D IV 7521–7525, bagage",
+     "Kandidaat voor de eerste wagen. Geen toewijzing aan 384",
+     "SNRNS",
+     "63",
+     ""
+    ],
+    [
+     "NS",
+     "Rijtuigen",
+     "1.07.312-1",
+     "VP61181",
+     "1930-05",
+     "1:20",
+     "B",
+     "ZKALDH",
+     "C6401–6470, algemeen plan",
+     "Eerste keus voor een geklonken C12c in 1937",
+     "SNRNS",
+     "60",
+     ""
+    ],
+    [
+     "NS",
+     "Rijtuigen",
+     "1.07.312-2",
+     "VP61181II",
+     "1939-01-13",
+     "1:20",
+     "W",
+     "ZKALDH",
+     "C6401–6470, latere versie",
+     "Vergelijk wijzigingen per deur, bank en onderstel",
+     "SNRNS",
+     "60",
+     ""
+    ],
+    [
+     "NS",
+     "Rijtuigen",
+     "1.07.311-1",
+     "Werkspoor GO23960",
+     "",
+     "1:100",
+     "B",
+     "ZH",
+     "AB7201–7221 en C7201–7206",
+     "A33. Vergelijk de ovaalramers met museumobject AB7205",
+     "SNRNS",
+     "60",
+     ""
+    ]
+   ]
+  },
+  "RTM-bladen.csv": {
+   "title": "Zeeuwse archiefbeschrijvingen",
+   "group": "Gegevensbestanden",
+   "action": "Open tabel",
+   "rows": [
+    [
+     "Toegang",
+     "Nummer",
+     "Groep",
+     "Voertuig",
+     "Onderdeel",
+     "Catalogusperiode",
+     "Schaal",
+     "Goedkeuring",
+     "Kenmerk",
+     "VergelekenMetNVBS",
+     "Aandachtspunt",
+     "Controle",
+     "Vindplaats"
+    ],
+    [
+     "Zeeuws Archief 551",
+     "357",
+     "357-359",
+     "M 68 uit D III",
+     "Zijaanzicht, front en doorsneden",
+     "1949",
+     "1:20",
+     "17 oktober 1949",
+     "83472/80077",
+     "2.69.211-1",
+     "Mogelijk hetzelfde plan. De Zeeuwse beschrijving vermeldt geen RTM-bladnummer",
+     "Detailpagina zonder openbare scan",
+     "https://hdl.handle.net/21.12113/E67B869F9D234248849156925542563A"
+    ],
+    [
+     "Zeeuws Archief 551",
+     "358",
+     "357-359",
+     "M 68 uit D III",
+     "Draagframe van het aggregaat",
+     "1949",
+     "1:10",
+     "17 oktober 1949",
+     "83472/80077",
+     "",
+     "Steunpunten van de machineopstelling na de ombouw controleren",
+     "Detailpagina zonder openbare scan",
+     "https://hdl.handle.net/21.12113/E4318D9EB7EE4CA0910617E273B96D8A"
+    ],
+    [
+     "Zeeuws Archief 551",
+     "359",
+     "357-359",
+     "M 68 uit D III",
+     "Tractie en zwakstroom",
+     "1949",
+     "",
+     "17 oktober 1949",
+     "83472/80077",
+     "",
+     "Hoofdstroom en bediening volgen. De tweede stuurstand is van de RTM",
+     "Detailpagina zonder openbare scan",
+     "https://hdl.handle.net/21.12113/89E6859C7DCA4FCC8762A9DBB2761EF7"
+    ],
+    [
+     "Zeeuws Archief 551",
+     "418",
+     "418-420",
+     "M 1806 uit M 68",
+     "Zijaanzicht, front en doorsnede",
+     "1954/1956",
+     "",
+     "10 maart 1954",
+     "V-1b/053164",
+     "2.69.213-1",
+     "Onderstel hergebruikt. Nieuwe opbouw",
+     "Detailpagina zonder openbare scan",
+     "https://hdl.handle.net/21.12113/7C55B99B49F743F680DEB19A7FA80595"
+    ],
+    [
+     "Zeeuws Archief 551",
+     "419",
+     "418-420",
+     "M 1806",
+     "Remschema",
+     "1956",
+     "",
+     "27 juli 1956",
+     "V-1b/095371",
+     "",
+     "Latere remuitrusting",
+     "Detailpagina zonder openbare scan",
+     "https://hdl.handle.net/21.12113/42D6D79EA3074290B39AE2C5CA9AEC48"
+    ],
+    [
+     "Zeeuws Archief 551",
+     "420",
+     "418-420",
+     "M 1806",
+     "Installatieschema van bureau J.H. Nanninga",
+     "1954/1956",
+     "",
+     "5 augustus 1954",
+     "V-1b/056831",
+     "",
+     "Vergelijk de elektrische installatie met 359",
+     "Detailpagina zonder openbare scan",
+     "https://hdl.handle.net/21.12113/FDF1ECD0E38545069A8933CAC257FC5B"
+    ],
+    [
+     "Zeeuws Archief 551",
+     "457",
+     "457-459",
+     "422 en 423",
+     "Front en doorsnede",
+     "1952",
+     "1:25",
+     "16 oktober 1952",
+     "",
+     "2.69.311-2",
+     "NVBS noemt 423M en 1 op 20. Controleer de schaal op het blad",
+     "Detailpagina zonder openbare scan",
+     "https://hdl.handle.net/21.12113/2ECEAF02FB6941BFB1DA51B91522872B"
+    ],
+    [
+     "Zeeuws Archief 551",
+     "458",
+     "457-459",
+     "422 en 423",
+     "Herzien algemeen plan",
+     "1954",
+     "",
+     "4 januari 1955",
+     "V1B/062135",
+     "2.69.311-1",
+     "Nummer en goedkeuring sluiten aan bij TTZZ 458",
+     "Detailpagina zonder openbare scan",
+     "https://hdl.handle.net/21.12113/E93D5B904B004DF3B24F8EAC503B8318"
+    ],
+    [
+     "Zeeuws Archief 551",
+     "459",
+     "457-459",
+     "422 en 423",
+     "Remschema",
+     "1953",
+     "",
+     "4 november 1953",
+     "V1B/049535",
+     "",
+     "Remverbinding met bijbehorende motorwagen vergelijken",
+     "Detailpagina zonder openbare scan",
+     "https://hdl.handle.net/21.12113/69285398A71043ADAB05185D731501A4"
+    ],
+    [
+     "Zeeuws Archief 551",
+     "403",
+     "403-404",
+     "M 65 uit D I",
+     "Aanzichten en doorsneden",
+     "1953",
+     "",
+     "26 november 1953",
+     "V-1b/050187",
+     "2.69.208-1",
+     "Zelfde goedkeuringsdatum als in de NVBS-lijst. Gekoppeld aan 422",
+     "Inventarisbeschrijving, geen scan gecontroleerd",
+     "https://hdl.handle.net/21.12113/1D00F736D6F44650918F48B67643FC11"
+    ],
+    [
+     "Zeeuws Archief 551",
+     "404",
+     "403-404",
+     "M 65",
+     "Remschema",
+     "1953",
+     "",
+     "27 augustus, jaar ontbreekt",
+     "V1b/057484",
+     "",
+     "Vergelijk met 459",
+     "Inventarisbeschrijving, geen scan gecontroleerd",
+     "https://hdl.handle.net/21.12113/8ABCAB881078489EA3AC65A31954E3A2"
+    ],
+    [
+     "Zeeuws Archief 551",
+     "400",
+     "400-402",
+     "M 66 uit D II",
+     "Ombouw, aanzichten en doorsnede",
+     "1952",
+     "",
+     "5 november 1952",
+     "",
+     "2.69.209-1",
+     "Goedkeuringsdatum komt overeen. Gekoppeld aan 423",
+     "Inventarisbeschrijving, geen scan gecontroleerd",
+     "https://hdl.handle.net/21.12113/2240D897F117493EA4939A69E330B0F1"
+    ],
+    [
+     "Zeeuws Archief 551",
+     "401",
+     "400-402",
+     "M 66",
+     "Remschema",
+     "1952/1953",
+     "",
+     "27 augustus 1954",
+     "V-1b/057483",
+     "",
+     "Vergelijk met 459",
+     "Inventarisbeschrijving, geen scan gecontroleerd",
+     "https://hdl.handle.net/21.12113/79ED43BD3C1E4601810F33860285011A"
+    ],
+    [
+     "Zeeuws Archief 551",
+     "402",
+     "400-402",
+     "M 66",
+     "Motoropstelling en verwarming",
+     "1952/1953",
+     "1:20",
+     "2 april 1952",
+     "V-1b/034838",
+     "",
+     "Andere motorwagen dan D III",
+     "Inventarisbeschrijving, geen scan gecontroleerd",
+     "https://hdl.handle.net/21.12113/040CA0A991614AB88B82283E5B1AF415"
+    ],
+    [
+     "Zeeuws Archief 551",
+     "360",
+     "360-363",
+     "M 67 uit D IV",
+     "Aanzichten en doorsnede van de ombouw",
+     "1949/1953",
+     "1:25",
+     "16 november 1949",
+     "",
+     "2.69.210-1",
+     "Vergelijk met de eerste M 68 na brand en herbouw",
+     "Inventarisbeschrijving, geen scan gecontroleerd",
+     "https://hdl.handle.net/21.12113/31DCE4F95F4F41AEA586CCC750ADBD62"
+    ],
+    [
+     "Zeeuws Archief 551",
+     "361",
+     "360-363",
+     "M 67",
+     "Verlichting",
+     "1949/1953",
+     "",
+     "16 november 1949",
+     "",
+     "",
+     "Bedrading van de museumwagen kan opnieuw zijn gewijzigd",
+     "Inventarisbeschrijving, geen scan gecontroleerd",
+     "https://hdl.handle.net/21.12113/B2BB93A7C0044375BCCB6E86F3473F0A"
+    ],
+    [
+     "Zeeuws Archief 551",
+     "362",
+     "360-363",
+     "M 67",
+     "Dieselelektrische aandrijving",
+     "1949/1953",
+     "",
+     "16 november 1949",
+     "",
+     "",
+     "Vergelijk met 359. De aandrijving van D IV veranderde bij de herbouw",
+     "Inventarisbeschrijving, geen scan gecontroleerd",
+     "https://hdl.handle.net/21.12113/261EA267AA38461DBA31453BBFFAA6EF"
+    ],
+    [
+     "Zeeuws Archief 551",
+     "363",
+     "360-363",
+     "M 67",
+     "Remschema",
+     "1949/1953",
+     "",
+     "12 november 1953",
+     "V1b/049773",
+     "",
+     "Valt buiten de goedkeuring van 1949",
+     "Inventarisbeschrijving, geen scan gecontroleerd",
+     "https://hdl.handle.net/21.12113/AE726FAAB984401EB2FA4D8FEC4887A3"
+    ],
+    [
+     "Zeeuws Archief 551",
+     "443",
+     "443-445",
+     "415 naar BPD 1631",
+     "Ombouw van het rijtuig, aanzichten en doorsnede",
+     "1951",
+     "1:20",
+     "8 mei 1952",
+     "V1B/035875",
+     "",
+     "Verbouwing van een ander MBS-rijtuig",
+     "Inventarisbeschrijving, geen scan gecontroleerd",
+     "https://hdl.handle.net/21.12113/826FE951A1A74E73B943014D4C1B3718"
+    ],
+    [
+     "Zeeuws Archief 551",
+     "444",
+     "443-445",
+     "BPD 1631",
+     "Remschema",
+     "1952",
+     "",
+     "31 maart 1952",
+     "",
+     "",
+     "Vergelijk met 460",
+     "Inventarisbeschrijving, geen scan gecontroleerd",
+     "https://hdl.handle.net/21.12113/C0754982B5C44A68B29C3332DBF99207"
+    ],
+    [
+     "Zeeuws Archief 551",
+     "445",
+     "443-445",
+     "BPD 1631",
+     "Bevestiging van de schokbrekers",
+     "1953",
+     "",
+     "5 maart 1953",
+     "V1B/043615",
+     "",
+     "Controle van de ophanging na ombouw",
+     "Inventarisbeschrijving, geen scan gecontroleerd",
+     "https://hdl.handle.net/21.12113/E6787503ADD3488EA4D839554AC0DF20"
+    ],
+    [
+     "Zeeuws Archief 551",
+     "460",
+     "1.3.3",
+     "416, 417 en 1631",
+     "Remschema",
+     "1953",
+     "",
+     "20 januari 1954",
+     "V1B/051742",
+     "",
+     "Vergelijk met het bewaarde rijtuig 417, voorheen AB6",
+     "Inventarisbeschrijving, geen scan gecontroleerd",
+     "https://hdl.handle.net/21.12113/04F34240A12E4E15B8A7A9F55B7E08F7"
+    ]
+   ]
   }
  },
  "facts": {
