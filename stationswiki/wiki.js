@@ -5200,17 +5200,30 @@ const Finesse = (() => {
     rows[(rows.indexOf(e.target) + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length].focus()
   })
   // Laat de invoer en het toetsenbord op hun plaats als alleen het filter wijzigt.
+  // Safari kan de focus tussen aanraken en klikken weghalen.
+  let aangeraakt = null
+  find.addEventListener('pointerdown', (e) => {
+    aangeraakt = smal.matches && document.activeElement === q ? e.target.closest('[data-scope]') : null
+  })
+  function vergeetTik() {
+    aangeraakt = null
+  }
+  find.addEventListener('pointercancel', vergeetTik)
+  find.addEventListener('close', vergeetTik)
   find.addEventListener('mousedown', (e) => {
     if (document.activeElement === q && e.target.closest('[data-scope],#wisTerm,#toetsenWeg'))
       e.preventDefault()
   })
   find.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-scope]')
+    const doorTypen = btn === aangeraakt
+    vergeetTik()
     if (btn) {
       scope = btn.dataset.scope
       search()
       if (root.dataset.input === 'keyboard') choice.querySelector('[aria-pressed=true]')?.focus()
-      else if (!smal.matches) q.focus({ preventScroll: true })
+      else if (!smal.matches || (doorTypen && document.activeElement !== q))
+        q.focus({ preventScroll: true })
     } else if (e.target === find) {
       const r = find.getBoundingClientRect()
       if (e.clientX < r.left || e.clientY < r.top || e.clientX > r.right || e.clientY > r.bottom)
