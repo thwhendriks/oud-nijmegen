@@ -1,5 +1,9 @@
 # Stationswiki Nijmegen · 1935–1939
 
+Op de [startpagina](https://thwhendriks.github.io/oud-nijmegen/stationswiki/) kun je de wiki doorzoeken, de maquette openen of via drie foto’s van het Stationsplein naar het middenperron gaan. De omslagfoto toont de rij op het plein rond 1930. Tik op het foto-icoon voor de [bron bij het Regionaal Archief Nijmegen, F45955](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#bronnen/F45955). **Recent bekeken** toont maximaal drie bezochte pagina’s uit hetzelfde tabblad.
+
+Op je telefoon staan **Start**, **Ruimtes**, **Kaart**, **Bronnen** en **Onderzoek** onderaan. Je vindt **Tram en trein** op de startpagina, in het menu en onder Onderzoek. Het menu en de inhoudsopgave kun je naar rechts wegvegen. Op een liggende telefoon staan de instellingen naast de kaart.
+
 [Stationshal](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#B1-04) · [Ruimtes en gebouwen](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#ruimtes) · [Plattegrond](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#kaart) · [Foto’s en bronnen](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#bronnen) · [Onderzoek](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#onderzoek) · [Tram en trein](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/tram-en-trein) · [3D-model](https://thwhendriks.github.io/oud-nijmegen/proef-volledig/)
 
 Bekijk de [loketten in de vestibule](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#B1-04), de [trap op het middenperron](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#C5-01) of het [tramhuisje](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#GTN). Veeg over de foto of gebruik de miniaturen en de pijltjestoetsen. **Vergelijk** plaatst twee beelden naast elkaar. Op een telefoon wissel je met de knoppen A en B. Via **Herkomst en origineel** kom je bij het archief.
