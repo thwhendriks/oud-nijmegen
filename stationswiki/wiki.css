@@ -12399,6 +12399,13 @@ body.plek #paper #place .roomTabs {
   }
 }
 @media (max-width: 610px), (max-width: 930px) and (max-height: 520px) {
+  /* De doorschijnende werkbalk van Safari laat ook het gebied ónder
+    het zichtbare venster zien. Laat het zoekblad daar doorlopen. */
+  #find[open]::backdrop {
+    background: #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
   #find[open] {
     inset: var(--boven, 0px) 0 auto;
     margin: 0;
