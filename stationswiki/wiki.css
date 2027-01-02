@@ -6740,7 +6740,7 @@ code {
   position: relative;
   margin: 0 16px 10px;
 }
-.zoekveld .ic {
+.zoekveld > .ic {
   width: 18px;
   height: 18px;
   position: absolute;
@@ -6748,6 +6748,10 @@ code {
   top: 50%;
   transform: translateY(-50%);
   color: var(--teal);
+  pointer-events: none;
+}
+.zoekveld button {
+  display: none;
 }
 #find #q {
   display: block;
@@ -6942,9 +6946,6 @@ code {
   #reader details.credit summary {
     min-height: 44px;
   }
-  #find [data-close] {
-    margin-block: -7px;
-  }
   .foldBtn {
     min-width: 44px;
     top: -9px;
@@ -6959,12 +6960,6 @@ code {
   }
 }
 @media (max-width: 610px) {
-  #find {
-    inset: max(8px, env(safe-area-inset-top)) 0 auto;
-    width: calc(100vw - 16px);
-    max-width: 100%;
-    max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  }
   #searchScope {
     padding-inline: 10px;
     gap: 1px;
@@ -12000,79 +11995,6 @@ body.plek #paper #place .roomTabs {
   #outlineTray .closeTray {
     right: max(12px, env(safe-area-inset-right));
   }
-  #find {
-    max-height: calc(
-      var(--zicht, 100dvh) - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
-    );
-    inset: calc(var(--boven, 0px) + max(8px, env(safe-area-inset-top))) 0 auto;
-  }
-  #find .line,
-  #find .zoekveld,
-  #find #searchScope {
-    flex-shrink: 0;
-  }
-  #find .keyHelp {
-    display: none;
-  }
-  #find #results {
-    min-height: 0;
-    flex: 1;
-    overflow-y: auto;
-    scrollbar-width: thin;
-  }
-  #find #searchScope {
-    overflow-x: auto;
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
-  }
-  #find #searchScope button {
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-}
-@media (max-width: 610px) {
-  #find[open] {
-    margin: 0;
-    inset: var(--boven, 0px) 0 auto;
-    border: 0;
-    box-shadow: none;
-    border-radius: 0;
-    width: 100%;
-    max-width: none;
-    height: var(--zicht, 100dvh);
-    max-height: var(--zicht, 100dvh);
-    padding: max(4px, env(safe-area-inset-top)) 0 env(safe-area-inset-bottom);
-  }
-  #find .line {
-    margin: 0 var(--outer) 6px;
-  }
-  #find #findlabel {
-    font-size: 18px;
-  }
-  #find .line button {
-    padding-left: 10px;
-    font-size: 15px;
-    font-weight: 520;
-  }
-  #find .zoekveld {
-    margin-inline: var(--outer);
-  }
-  #find #results {
-    padding-bottom: 20px;
-  }
-  #find #results a {
-    min-height: 56px;
-    font-size: 15px;
-  }
-  #find #results a small {
-    font-size: 13px;
-  }
-  #find #searchScope {
-    padding-inline: calc(var(--outer) - 6px);
-  }
-  #find #searchScope button {
-    font-size: 14px;
-  }
 }
 @media (max-width: 365px) {
   #phoneNav {
@@ -12087,10 +12009,6 @@ body.plek #paper #place .roomTabs {
   #bookbar #backPage[hidden] + #stationMerk {
     width: 24px;
     margin-right: 5px;
-  }
-  #find #searchScope button {
-    padding-inline: 6px;
-    font-size: 13px;
   }
 }
 @media (max-height: 520px) and (max-width: 930px) {
@@ -12119,15 +12037,6 @@ body.plek #paper #place .roomTabs {
   }
   #navigationTray #mast #indexTree {
     overflow-y: visible;
-  }
-  #find .line {
-    margin-block: 0;
-  }
-  #find .zoekveld {
-    margin-top: 0;
-  }
-  #find[open] {
-    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   }
 }
 /* Op een liggende telefoon neemt de kaart de volle hoogte naast de bediening in. */
@@ -12234,6 +12143,365 @@ body.plek #paper #place .roomTabs {
   #phoneNav a,
   #phoneNav a i,
   #phoneNav a i::before {
+    transition: none;
+  }
+}
+/* Zoeken · alleen de lijst scrolt. Alle knoppen blijven boven het toetsenbord. */
+@media (max-width: 930px) {
+  #find[open] {
+    --rand: clamp(12px, 4vw, 18px);
+    --afstand: max(8px, env(safe-area-inset-top));
+    --ruimte: calc(var(--zicht, 100dvh) - var(--afstand) - max(8px, env(safe-area-inset-bottom)));
+    position: fixed;
+    inset: calc(var(--boven, 0px) + var(--afstand)) 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas: 'veld sluiten' 'filters filters' 'treffers treffers';
+    align-items: center;
+    height: min(660px, var(--ruimte));
+    max-height: var(--ruimte);
+    padding: 10px 0 0;
+    margin: 0 auto;
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+  #find .line {
+    display: contents;
+  }
+  #find #findlabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  #find .line [data-close] {
+    grid-area: sluiten;
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0 4px 0 2px;
+    padding: 0 11px;
+    background: transparent;
+    font: 550 15px/1.3 var(--sans);
+    color: var(--teal);
+    border-radius: 8px;
+  }
+  #find .zoekveld {
+    grid-area: veld;
+    min-width: 0;
+    margin: 0 0 0 var(--rand);
+  }
+  #find .zoekveld > .ic {
+    left: 14px;
+    color: var(--sub);
+  }
+  #find #q {
+    appearance: none;
+    -webkit-appearance: none;
+    min-width: 0;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 41px 0 42px;
+    line-height: 1.35;
+    letter-spacing: -0.012em;
+    font-weight: 450;
+    background: var(--wash);
+    border: 1px solid transparent;
+    border-radius: 12px;
+    box-shadow: none;
+  }
+  #find #q:focus {
+    border-color: #8eb6a9;
+    box-shadow: 0 0 0 2px #1164500e;
+    background: #f8fbfa;
+  }
+  #find #q::placeholder {
+    color: #5d6e67;
+    opacity: 1;
+  }
+  #find #q::-webkit-search-cancel-button,
+  #find #q::-webkit-search-decoration {
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  #find .zoekveld button {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    inset: 0 0 auto auto;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    transition: transform 125ms var(--ease-out);
+    outline-offset: -3px;
+  }
+  #find #wisTerm .ic {
+    width: 18px;
+    height: 18px;
+    background: #62776f;
+    color: white;
+    stroke-width: 2.4;
+    border-radius: 50%;
+    padding: 3px;
+  }
+  #find #toetsenWeg {
+    left: 0;
+    right: auto;
+    color: var(--teal);
+  }
+  #find #toetsenWeg svg {
+    width: 22px;
+    height: 22px;
+  }
+  #find .zoekveld:has(#toetsenWeg:not([hidden])) > .ic {
+    visibility: hidden;
+  }
+  #find .zoekveld button:active {
+    transform: scale(0.91);
+  }
+  #find #searchScope {
+    grid-area: filters;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    padding: 4px calc(var(--rand) - 6px) 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  #find #searchScope button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 0 auto;
+    white-space: nowrap;
+    position: relative;
+    background: none;
+    color: var(--sub);
+    padding: 0 6px;
+    min-height: 44px;
+    border-radius: 10px;
+    font: 500 14px/1.15 var(--sans);
+    letter-spacing: -0.012em;
+  }
+  #find #searchScope button::after {
+    content: '';
+    position: absolute;
+    inset: 6px 0;
+    border-radius: 9px;
+    z-index: -1;
+  }
+  #find #searchScope button[aria-pressed='true'] {
+    color: #0a5b49;
+    font-weight: 630;
+    isolation: isolate;
+  }
+  #find #searchScope button[aria-pressed='true']::after {
+    background: var(--tint);
+  }
+  #find #searchScope button:active {
+    color: var(--teal);
+    background: var(--wash);
+  }
+  #find #searchScope button span {
+    font-size: 12px;
+  }
+  #find #results {
+    grid-area: treffers;
+    align-self: stretch;
+    min-height: 0;
+    min-width: 0;
+    margin: 0;
+    padding: 0 7px max(16px, env(safe-area-inset-bottom));
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scroll-padding-block: 6px;
+    overscroll-behavior: contain;
+    overscroll-behavior-x: none;
+    overflow-anchor: none;
+  }
+  #find #searchScope[hidden] ~ #results {
+    margin-top: 9px;
+  }
+  #find #results h3 {
+    margin: 11px 0 2px;
+    padding: 0 calc(var(--rand) - 4px);
+    font: 560 13px/1.35 var(--sans);
+    letter-spacing: 0;
+  }
+  #find #results a {
+    min-height: 54px;
+    padding: 7px calc(var(--rand) - 4px);
+    gap: 12px;
+    font-size: 15px;
+    line-height: 1.32;
+    letter-spacing: -0.012em;
+    border-radius: 10px;
+  }
+  #find #results a > span {
+    flex: 1;
+    min-width: 0;
+  }
+  #find #results a .treffer {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    overflow: hidden;
+  }
+  #find #results a small {
+    font-size: 13px;
+    line-height: 1.35;
+    letter-spacing: 0;
+    margin-top: 2px;
+  }
+  #find #results a > .ic:first-child {
+    color: #457566;
+    width: 19px;
+    height: 19px;
+  }
+  #find #results a > .ic:last-child,
+  #find .keyHelp {
+    display: none;
+  }
+  #find #results button {
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 540;
+  }
+  #find #results .emptySearch {
+    margin: 0;
+    padding: 18px var(--rand);
+    font-size: 15px;
+  }
+  #find .emptySearch button {
+    display: block;
+    padding: 0;
+  }
+  #find #results :is(button, a):active,
+  #find .line button:active {
+    background-color: var(--tint);
+    color: var(--teal);
+  }
+}
+@media (max-width: 930px) and (hover: none) {
+  #find:has(#q:focus) #results a:first-of-type:not(:active) {
+    background: none;
+    color: var(--dark);
+  }
+}
+@media (max-width: 610px), (max-width: 930px) and (max-height: 520px) {
+  #find[open] {
+    inset: var(--boven, 0px) 0 auto;
+    margin: 0;
+    width: 100%;
+    max-width: none;
+    height: var(--zicht, 100dvh);
+    max-height: var(--zicht, 100dvh);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: max(9px, env(safe-area-inset-top)) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  }
+}
+@media (max-width: 530px) {
+  #find #searchScope button span {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  #find .line [data-close] {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+  #find #searchScope button {
+    padding-inline: 5px;
+    font-size: 13px;
+  }
+  #find #results a {
+    gap: 9px;
+  }
+}
+@media (max-width: 930px) {
+  #find[open][data-kort] {
+    inset: var(--boven, 0px) 0 auto;
+    border-radius: 0;
+    width: 100%;
+    max-width: none;
+    padding: max(3px, env(safe-area-inset-top)) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    height: var(--zicht);
+    max-height: var(--zicht);
+    --rand: 10px;
+    border: none;
+  }
+  #find[data-kort] #searchScope {
+    padding-block: 0;
+  }
+  #find[data-kort] #searchScope button span {
+    display: none;
+  }
+  #find[data-kort] #results a {
+    min-height: 46px;
+    padding-block: 4px;
+  }
+  #find[data-kort] #results h3 {
+    margin: 4px 0 1px;
+  }
+  #find[data-kort] #results a .treffer {
+    -webkit-line-clamp: 1;
+  }
+  #find[data-laag] #results a small {
+    display: none;
+  }
+  #find[data-laag] #results h3:first-child {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    height: 1px;
+  }
+  #find[data-laag] #results .emptySearch {
+    padding-block: 7px;
+  }
+}
+@media (min-width: 660px) and (max-width: 930px) {
+  #find[open][data-kort]:has(#searchScope:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'veld filters sluiten' 'treffers treffers treffers';
+    grid-template-rows: auto minmax(0, 1fr);
+    row-gap: 4px;
+  }
+  #find[data-kort] #searchScope {
+    margin-left: 7px;
+    padding: 0;
+  }
+  #find[data-kort] #searchScope button {
+    padding-inline: 7px;
+    font-size: 13px;
+  }
+  #find[data-kort] #results a {
+    min-height: 44px;
+  }
+  #find[data-kort] #results a > span {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  #find[data-kort] #results a small {
+    display: block;
+    flex: none;
+    max-width: 40%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #find .zoekveld button {
     transition: none;
   }
 }
