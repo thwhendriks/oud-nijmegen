@@ -449,6 +449,12 @@ document.addEventListener(
       target.setAttribute(attr, s.img)
       return
     }
+    // Als een buurbeeld ontbreekt, blijft de actieve foto in de kijker staan.
+    const buur = target.closest('.veegBuur')
+    if (buur) {
+      buur.innerHTML = ico('images')
+      return
+    }
     const box = target.closest('.shot,.print,#canvas,button[data-image]')
     if (!box) {
       const el = target.closest('svg[role="img"]') || target
@@ -665,6 +671,8 @@ function figure(id, i) {
   )
 }
 function paint() {
+  kijkVeeg.stop()
+  kijkVeeg.bereidVoor()
   $('canvas').scrollTo(0, 0)
   const u = album[idx],
     s = S[u.ref]
@@ -734,6 +742,7 @@ $('whole').onclick = () => {
   paint()
 }
 function magnify(n) {
+  kijkVeeg.stop()
   const c = $('canvas'),
     x = (c.scrollLeft + c.clientWidth / 2) / c.scrollWidth,
     y = (c.scrollTop + c.clientHeight / 2) / c.scrollHeight
@@ -3609,18 +3618,28 @@ const Plek = (() => {
       .join('')
     return `<div class="film"><div class="beeldStrook">${opties}</div>${next(-1, 'left', 'Vorig')}<label class="selectSlide" title="Kies een beeld">${n + 1} / ${imgs.length}${slotMenu(d, i, 'Kies een beeld')}</label>${next(1, 'right', 'Volgend')}</div>`
   }
+  // Dezelfde uitsnede en hetzelfde kader tijdens en na een veegbeweging.
+  function beeldmaat(d, i) {
+    const eerste = d.uses[beelden(d)[0]],
+      u = d.uses[i]
+    const [w, h] = afmeting(isLoket(u) ? u : eerste)
+    return isLoket(u) || isLoket(eerste) ? w / h : Math.min(1.86, Math.max(1.34, w / h))
+  }
+  function afdruk(d, i) {
+    const u = d.uses[i],
+      ratio = beeldmaat(d, i)
+    const [bw, bh] = afmeting(u)
+    const vult = isPhoto(u) && !isLoket(u) && Math.abs(Math.log(bw / bh / ratio)) < 0.145
+    return vult
+      ? med(u).replace('<svg viewBox', '<svg preserveAspectRatio="xMidYMid slice" viewBox')
+      : med(u)
+  }
   function foto(d, i) {
     const imgs = beelden(d),
       u = d.uses[i],
-      s = S[u.ref],
-      hal = isLoket(u)
-    const [w, h] = afmeting(hal ? u : d.uses[imgs[0]])
-    const ratio = hal || isLoket(d.uses[imgs[0]]) ? w / h : Math.min(1.86, Math.max(1.34, w / h))
-    const [bw, bh] = afmeting(u)
-    const vult = isPhoto(u) && !hal && Math.abs(Math.log(bw / bh / ratio)) < 0.145
-    const plaat = vult
-      ? med(u).replace('<svg viewBox', '<svg preserveAspectRatio="xMidYMid slice" viewBox')
-      : med(u)
+      hal = isLoket(u),
+      ratio = beeldmaat(d, i),
+      plaat = afdruk(d, i)
     const label = [aanduiding(u), datum(u)].filter(Boolean).join(' · ')
     return `<figure class="photoplate" style="--beeldmaat:${ratio}">
    <div class="original ${hal ? 'loket' : ''}">
@@ -3717,7 +3736,7 @@ const Plek = (() => {
       .filter(isPhoto)
       .sort((a, b) => rang(a) - rang(b) || Number(!S[a.ref].img) - Number(!S[b.ref].img))
   }
-  return { beelden, foto, beschrijf, kern, bewijs, bronnen }
+  return { beelden, afdruk, foto, beschrijf, kern, bewijs, bronnen }
 })()
 
 // De sleutel is een stabiele dossiercode. Naam, aantallen en beeldmateriaal
@@ -5367,6 +5386,180 @@ const Startpagina = (() => {
   return { open }
 })()
 
+// Eén fotoreeks voor het dossier en de grote kijker. Pas na het uitrollen
+// veranderen de bron, de selectie en het adres. Zo blijft de pagina tijdens
+// de beweging buiten de renderlus, ook bij het snel doorbladeren van scans.
+function veegReeks(root, lees, raakvlak, { alleenAanraking = false } = {}) {
+  const rustig = matchMedia('(prefers-reduced-motion: reduce)')
+  let baan,
+    vinger,
+    frame,
+    slikKlik = false,
+    laden,
+    voorraad = []
+  const rond = (nr, n) => ((nr % n) + n) % n
+
+  // Bereid uitsluitend de twee buren voor. De URL komt uit de echte afdruk,
+  // zodat ook IIIF-uitsneden en de lichtere lokale scans uit de cache komen.
+  function vergeet() {
+    clearTimeout(laden)
+    voorraad = []
+  }
+  function bereidVoor() {
+    vergeet()
+    if (!matchMedia('(any-pointer:coarse)').matches || navigator.connection?.saveData) return
+    laden = setTimeout(() => {
+      const foto = lees()
+      if (!foto) return
+      const bron = document.createElement('template')
+      for (const stap of foto.aantal === 2 ? [1] : [-1, 1]) {
+        bron.innerHTML = foto.beeld(stap)
+        const el = bron.content.querySelector('image,img')
+        const src = el?.getAttribute('href') || el?.getAttribute('src')
+        if (!src || voorraad.some((i) => i.getAttribute('src') === src)) continue
+        const img = new Image()
+        img.decoding = 'async'
+        img.fetchPriority = 'low'
+        img.src = src
+        img.decode?.().catch(() => {})
+        voorraad.push(img)
+      }
+    }, 180)
+  }
+  function stop() {
+    cancelAnimationFrame(frame)
+    vinger = null
+    if (!baan) return
+    baan.midden.style.translate = ''
+    for (const el of baan.buren.values()) el.remove()
+    baan.vak.classList.remove('veegt')
+    baan = null
+  }
+  function buren(b) {
+    // Ook bij opnieuw vastpakken blijven alleen de nabije foto's in beeld.
+    for (const [nr, el] of b.buren) {
+      if (Math.abs(nr - b.doel) > 2) {
+        el.remove()
+        b.buren.delete(nr)
+      }
+    }
+    for (const nr of [b.doel - 1, b.doel, b.doel + 1]) {
+      if (!nr || b.buren.has(nr)) continue
+      const el = document.createElement('span')
+      el.className = 'veegBuur'
+      el.setAttribute('aria-hidden', 'true')
+      el.inert = true
+      el.innerHTML = b.beeld(nr)
+      b.vak.append(el)
+      b.buren.set(nr, el)
+    }
+  }
+  function teken(b, x) {
+    b.x = x
+    b.midden.style.translate = x + 'px 0'
+    for (const [nr, el] of b.buren) el.style.transform = 'translate3d(' + (nr * b.stap + x) + 'px,0,0)'
+  }
+  function land(b, snelheid) {
+    const eind = -b.doel * b.stap,
+      verschil = b.x - eind
+    const klaar = () => {
+      stop()
+      if (b.doel % b.aantal) b.kies(b.doel % b.aantal)
+    }
+    if (rustig.matches || Math.abs(verschil) < 0.5) return klaar()
+    // Kritisch gedempte veer, met de snelheid van de laatste vingerbeweging.
+    // De positie hangt af van tijd, niet van het aantal frames op 60 of 120 Hz.
+    const start = performance.now(),
+      k = b.doel ? 0.031 : 0.039
+    const v =
+      Math.sign(verschil) *
+      Math.max(-k * Math.abs(verschil), Math.min(1.6, snelheid * Math.sign(verschil)))
+    const verder = (nu) => {
+      if (!b.midden.isConnected) return stop()
+      const t = Math.max(0, nu - start)
+      const rest = (verschil + (v + k * verschil) * t) * Math.exp(-k * t)
+      if (Math.abs(rest) < 0.4 || t > 310) return klaar()
+      teken(b, eind + rest)
+      frame = requestAnimationFrame(verder)
+    }
+    frame = requestAnimationFrame(verder)
+  }
+  function onthoud(p, e) {
+    const spoor = p.spoor
+    spoor.push([e.clientX, e.timeStamp])
+    // Houd één meetpunt vóór het venster vast. Een trager scherm levert
+    // soms maar twee of drie verplaatsingen voor een korte veeg.
+    while (spoor.length > 2 && e.timeStamp - spoor[1][1] > 80) spoor.shift()
+  }
+  root.addEventListener('pointerdown', (e) => {
+    if (!e.isPrimary || vinger) return stop()
+    slikKlik = false
+    if (alleenAanraking && e.pointerType !== 'touch') return
+    const el = raakvlak(e.target)
+    if (e.button !== 0 || !el) return stop()
+    const foto = baan || lees()
+    if (!foto) return
+    cancelAnimationFrame(frame)
+    vinger = { id: e.pointerId, x: e.clientX, y: e.clientY, begin: baan?.x || 0, foto, spoor: [] }
+    onthoud(vinger, e)
+    el.setPointerCapture(e.pointerId)
+  })
+  root.addEventListener('pointermove', (e) => {
+    const p = vinger
+    if (!p || p.id !== e.pointerId) return
+    const dx = e.clientX - p.x,
+      dy = e.clientY - p.y
+    if (!p.horizontaal) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 6) return
+      if (Math.abs(dy) > Math.abs(dx)) {
+        vinger = null
+        if (baan) land(baan, 0)
+        return
+      }
+      p.horizontaal = true
+      if (!baan) {
+        const stap = p.foto.vak.getBoundingClientRect().width + 8
+        baan = { ...p.foto, stap, doel: 0, buren: new Map() }
+        baan.vak.classList.add('veegt')
+      }
+      buren(baan)
+    }
+    onthoud(p, e)
+    teken(baan, p.begin + dx)
+  })
+  function los(e) {
+    const p = vinger
+    if (!p || p.id !== e.pointerId) return
+    vinger = null
+    const b = baan
+    if (!b) return
+    slikKlik = true
+    if (e.type !== 'pointerup' || !p.horizontaal) return land(b, 0)
+    onthoud(p, e)
+    const dx = e.clientX - p.x
+    const [vorige, t] = p.spoor[e.timeStamp - p.spoor[0][1] > 135 ? 1 : 0]
+    const v = (e.clientX - vorige) / Math.max(12, e.timeStamp - t)
+    const ver = Math.abs(dx) >= Math.min(84, b.stap * 0.25)
+    const snel = Math.abs(dx) >= 14 && Math.abs(v) > 0.42 && dx * v > 0
+    // Een korte veeg telt mee. Terugtrekken voor loslaten annuleert de wissel.
+    if ((ver || snel) && !(dx * v < 0 && Math.abs(v) > 0.42)) b.doel -= Math.sign(dx)
+    land(b, Math.max(-3, Math.min(3, v)))
+  }
+  for (const evt of ['pointerup', 'pointercancel', 'lostpointercapture']) root.addEventListener(evt, los)
+  root.addEventListener(
+    'click',
+    (e) => {
+      if (slikKlik && e.detail && raakvlak(e.target)) {
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        slikKlik = false
+      }
+    },
+    true,
+  )
+  return { stop, bereidVoor, vergeet, rond }
+}
+
 // Navigatie en bediening van de lezersversie.
 document.querySelectorAll('[data-icon]').forEach((x) => (x.innerHTML = ico(x.dataset.icon)))
 const groep = $('roomGroup'),
@@ -5704,6 +5897,21 @@ function route() {
 // Beeldvullend lezen. Ingezoomd verplaats je het blad, op overzicht wissel je van foto.
 const doek = $('canvas'),
   vingers = new Map()
+const kijkVeeg = veegReeks(
+  doek,
+  () => {
+    const midden = doek.querySelector(':scope>svg,:scope>img')
+    if (!$('viewer').open || album.length < 2 || zoom !== 1 || !midden) return
+    return {
+      vak: doek,
+      midden,
+      aantal: album.length,
+      beeld: (n) => med(album[kijkVeeg.rond(idx + n, album.length)]),
+      kies: step,
+    }
+  },
+  (el) => !el.closest('button,a,[data-point],[tabindex]') && doek,
+)
 let beweging
 function beginGebaar() {
   const [p, q] = vingers.values()
@@ -5719,7 +5927,8 @@ doek.addEventListener('pointerdown', (e) => {
   if (e.target.closest('button,a,[data-point]') || e.button !== 0) return
   vingers.set(e.pointerId, [e.clientX, e.clientY])
   beginGebaar()
-  if (!e.target.closest('[tabindex]')) doek.setPointerCapture(e.pointerId)
+  if (!e.target.closest('[tabindex]') && !doek.hasPointerCapture(e.pointerId))
+    doek.setPointerCapture(e.pointerId)
 })
 doek.addEventListener('pointermove', (e) => {
   if (!vingers.has(e.pointerId)) return
@@ -5736,19 +5945,13 @@ for (const evt of ['pointerup', 'pointercancel', 'lostpointercapture'])
       beginGebaar()
       return
     }
-    const [x, y] = beweging.p
-    if (
-      evt === 'pointerup' &&
-      zoom === 1 &&
-      album.length > 1 &&
-      Math.abs(e.clientX - x) > Math.max(58, Math.abs(e.clientY - y) * 1.6)
-    )
-      step(e.clientX > x ? -1 : 1)
   })
 doek.addEventListener('dblclick', (e) => {
   if (!e.target.closest('button,a')) magnify(zoom > 1 ? 1 / zoom : 2)
 })
 $('viewer').addEventListener('close', () => {
+  kijkVeeg.stop()
+  kijkVeeg.vergeet()
   vingers.clear()
   doek.replaceChildren()
 })
@@ -6077,10 +6280,35 @@ const Beeld = (() => {
     },
     true,
   )
-  // Alleen een horizontale veeg over de afdruk wisselt van beeld. De pagina
-  // blijft verticaal schuifbaar en twee vingers blijven voor browserzoom.
-  let sleep,
-    slikKlik = false
+  // Gebruik de eigen beeldvolgorde van de ruimte, ook bij niet-aaneensluitende broncodes.
+  const reeks = veegReeks(
+    place,
+    () => {
+      const knop = place.querySelector('.photoplate .print[data-image]')
+      if (place.hidden || !knop || !place.querySelector('.film')) return
+      const d = C[chosen],
+        ids = Plek.beelden(d),
+        index = ids.indexOf(+knop.dataset.image)
+      if (ids.length < 2 || index < 0 || !knop.firstElementChild) return
+      const nummer = (n) => ids[reeks.rond(index + n, ids.length)]
+      return {
+        vak: knop.closest('.original'),
+        midden: knop.firstElementChild,
+        aantal: ids.length,
+        beeld: (n) => Plek.afdruk(d, nummer(n)),
+        kies: (n) => {
+          const knop = place.querySelector(
+            n > 0 ? '.film>.icon:last-child' : '.film>.icon:first-of-type',
+          )
+          const hash = roomLink(d, nummer(n))
+          remember(knop, hash)
+          Navigatie.navigate('film', hash)
+        },
+      }
+    },
+    (el) => el.closest('.photoplate .print[data-image]'),
+    { alleenAanraking: true },
+  )
   function wissel(richting) {
     place.querySelector(richting > 0 ? '.film>.icon:last-child' : '.film>.icon:first-of-type')?.click()
   }
@@ -6097,64 +6325,9 @@ const Beeld = (() => {
     e.preventDefault()
     wissel(e.key === 'ArrowRight' ? 1 : -1)
   })
-  function stopSleep() {
-    if (sleep) sleep.el.style.transform = ''
-    sleep = null
-  }
-  place.addEventListener('pointerdown', (e) => {
-    slikKlik = false
-    stopSleep()
-    const el = e.target.closest('.photoplate .print')
-    if (e.pointerType !== 'touch' || !e.isPrimary || !el || !place.querySelector('.film')) return
-    sleep = { el, id: e.pointerId, x: e.clientX, y: e.clientY, horizontaal: false }
-    el.setPointerCapture(e.pointerId)
-  })
-  place.addEventListener('pointermove', (e) => {
-    if (!sleep || sleep.id !== e.pointerId) return
-    const dx = e.clientX - sleep.x,
-      dy = e.clientY - sleep.y
-    if (!sleep.horizontaal) {
-      if (Math.abs(dx) + Math.abs(dy) < 8) return
-      if (Math.abs(dy) > Math.abs(dx)) return stopSleep()
-      sleep.horizontaal = true
-    }
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-      sleep.el.style.transform = `translateX(${Math.max(-46, Math.min(46, dx * 0.32))}px)`
-  })
-  place.addEventListener('pointerup', (e) => {
-    if (!sleep || sleep.id !== e.pointerId) return
-    const { el, x, horizontaal } = sleep,
-      dx = e.clientX - x,
-      oud = el.style.transform
-    stopSleep()
-    if (!horizontaal) return
-    slikKlik = true
-    if (Math.abs(dx) >= 42) {
-      wissel(dx < 0 ? 1 : -1)
-      Finesse.animate(
-        place.querySelector('.original .print'),
-        [
-          { transform: `translateX(${dx < 0 ? 18 : -18}px)`, opacity: 0.8 },
-          { transform: 'none', opacity: 1 },
-        ],
-        160,
-      )
-    } else if (oud) Finesse.animate(el, [{ transform: oud }, { transform: 'none' }], 145)
-  })
-  for (const event of ['pointercancel', 'lostpointercapture']) place.addEventListener(event, stopSleep)
-  place.addEventListener(
-    'click',
-    (e) => {
-      if (slikKlik && e.detail && e.target.closest('.original')) {
-        e.preventDefault()
-        e.stopImmediatePropagation()
-        slikKlik = false
-      }
-    },
-    true,
-  )
   function page() {
-    stopSleep()
+    reeks.stop()
+    reeks.bereidVoor()
     pairObserver.disconnect()
     picker.close()
     const previous = restore
